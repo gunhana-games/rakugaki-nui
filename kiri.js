@@ -45,7 +45,7 @@ function drawCut() {
   const n = NPX, im = og.createImageData(AW, AH), m = new Uint8Array(n), o = new Uint32Array(im.data.buffer), E = 0xff783cf2, A = 0xbe8a68f2, B = 0x6e8a68f2; for (const c of D.cut) { const s = shown(c); for (let i = 0; i < n; i++) if (s[i]) m[i] = 1; }
   for (let i = 0; i < n; i++) if (m[i]) o[i] = !(m[i - 3] && m[i + 3] && m[i - 3 * AW] && m[i + 3 * AW]) ? E : (i % AW + (i / AW | 0)) % 18 < 8 ? A : B;
   cutC = cutC || NUI.mk(AW, AH); cutC.getContext('2d').putImageData(im, 0, 0); og.drawImage(cutC, 0, 0);
-  const z = D.zoom ? 0.5 : 1; for (const c of D.cut) if (c.pts) { for (const [s, w] of [['#fff', 7], ['#f2688a', 3.5]]) { og.strokeStyle = s; og.lineWidth = w * z; ring(og, c.pts); og.stroke(); } for (const p of c.pts) knobAt(p, z); }
+  const z = fine1(); for (const c of D.cut) if (c.pts) { for (const [s, w] of [['#fff', 7], ['#f2688a', 3.5]]) { og.strokeStyle = s; og.lineWidth = w * z; ring(og, c.pts); og.stroke(); } for (const p of c.pts) knobAt(p, z); }
 }
 function knobAt(p, z) { og.fillStyle = '#fff'; og.strokeStyle = '#f2688a'; og.lineWidth = 3 * z; og.beginPath(); og.arc(p.x, p.y, 12 * z, 0, 7); og.fill(); og.stroke(); og.fillStyle = '#f2688a'; og.beginPath(); og.arc(p.x, p.y, 5 * z, 0, 7); og.fill(); }
 // 絵を調べる。on = 描いてある所、sky = 絵の外、run = たて・よこの細い方の幅（線か面かの見分けに使う）、sil = 絵の形ぜんぶの広さ
@@ -117,27 +117,27 @@ function addForm(pts) {
 }
 // 指のあとを、少ない点の輪にする。角の所と、ほどよい間かくに点をおく
 function thinOut(l) {
-  const o = [{ ...l[0] }], fill = (a, b) => { const s = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 6); for (let k = 1; k <= s; k++) o.push({ x: lerp(a.x, b.x, k / s), y: lerp(a.y, b.y, k / s) }); }; for (const p of l) { const a = o[o.length - 1]; if (Math.hypot(p.x - a.x, p.y - a.y) > 3) fill(a, p); } fill(o[o.length - 1], l[0]);
+  const z = fine1(), o = [{ ...l[0] }], fill = (a, b) => { const s = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (6 * z)); for (let k = 1; k <= s; k++) o.push({ x: lerp(a.x, b.x, k / s), y: lerp(a.y, b.y, k / s) }); }; for (const p of l) { const a = o[o.length - 1]; if (Math.hypot(p.x - a.x, p.y - a.y) > 3 * z) fill(a, p); } fill(o[o.length - 1], l[0]);
   const n = o.length, N = clamp(Math.round(n / 9), 5, 14), bend = i => { const a = o[(i - 4 + n) % n], b = o[i], c = o[(i + 4) % n]; return Math.abs(turnOf(Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x))); }, pick = []; for (let k = 0; k < N; k++) { let best = -1, v = -1; for (let i = Math.floor(k * n / N); i < Math.floor((k + 1) * n / N); i++) { const b = bend(i) + 0.3 * (1 - Math.abs((i - k * n / N) / (n / N) * 2 - 1)); if (b > v) { v = b; best = i; } } if (best >= 0) pick.push(best); } return pick.filter((i, k) => !k || i - pick[k - 1] > 3).map(i => ({ ...o[i] }));
 }
 /* 指の動き */
 function cutDown(p, e) {
-  const r = D.zoom ? 13 : 24; for (const c of D.cut) if (c.pts) { const k = c.pts.findIndex(q => Math.hypot(q.x - p.x, q.y - p.y) < r); if (k >= 0) { st = { id: e.pointerId, cut: 'pt', c, k }; return; } }
+  const r = 24 * fine1(); for (const c of D.cut) if (c.pts) { const k = c.pts.findIndex(q => Math.hypot(q.x - p.x, q.y - p.y) < r); if (k >= 0) { st = { id: e.pointerId, cut: 'pt', c, k }; return; } }
   for (const c of D.cut) if (c.pts) for (let i = 0; i < c.pts.length; i++) for (let t = 0.1; t < 1; t += 0.1) { const q = onRing(c.pts, i, t); if (Math.hypot(q.x - p.x, q.y - p.y) < r * 0.5) { c.pts.splice(i + 1, 0, { x: p.x, y: p.y }); st = { id: e.pointerId, cut: 'pt', c, k: i + 1 }; remask(c); drawOv(); return; } }
   const i = clamp(p.y | 0, 0, AH - 1) * AW + clamp(p.x | 0, 0, AW - 1), c = D.cut.find(c => c.pts && c[i]); st = { id: e.pointerId, far: 0, p0: p, last: p }; if (c) { st.cut = 'mv'; st.c = c; } else if (D.way === 'maru') st.cut = 'maru'; else { st.cut = 'loop'; st.loop = [p]; }
 }
 function cutMove(p) {
-  if (st.p0) st.far = Math.max(st.far, Math.hypot(p.x - st.p0.x, p.y - st.p0.y)); const redo = () => { if (st.wait) return; st.wait = 1; const s = st; requestAnimationFrame(() => { s.wait = 0; if (st === s && D.cut) { remask(s.c); drawOv(); } }); };
+  if (st.p0) st.far = Math.max(st.far, Math.hypot(p.x - st.p0.x, p.y - st.p0.y)); const z = fine1(), redo = () => { if (st.wait) return; st.wait = 1; const s = st; requestAnimationFrame(() => { s.wait = 0; if (st === s && D.cut) { remask(s.c); drawOv(); } }); };
   if (st.cut === 'pt') { st.c.pts[st.k] = { x: clamp(p.x, 0, AW), y: clamp(p.y, 0, AH) }; redo(); return; }
-  if (st.cut === 'mv') { if (st.far > 8) { for (const q of st.c.pts) { q.x += p.x - st.last.x; q.y += p.y - st.last.y; } st.last = p; redo(); } return; }
-  if (st.cut === 'maru') { if (st.far > 14) { st.pts = oval(st.p0, p); drawOv(); for (const pts of D.sym ? [st.pts, st.pts.map(q => ({ x: AW - q.x, y: q.y }))] : [st.pts]) for (const [s, w] of [['#fff', 8], ['#f2688a', 4]]) { og.strokeStyle = s; og.lineWidth = w; ring(og, pts); og.stroke(); } } return; }
-  const l = st.loop, a = l[l.length - 1]; l.push(p); if (st.far > 14) { og.lineCap = 'round'; for (const [c, w] of [['#fff', 9], ['#f2688a', 5]]) { og.strokeStyle = c; og.lineWidth = w; og.beginPath(); (c === '#fff' ? [a, p] : l.slice(-3)).forEach((v, i) => og[i ? 'lineTo' : 'moveTo'](v.x, v.y)); og.stroke(); } }
+  if (st.cut === 'mv') { if (st.far > 8 * z) { for (const q of st.c.pts) { q.x += p.x - st.last.x; q.y += p.y - st.last.y; } st.last = p; redo(); } return; }
+  if (st.cut === 'maru') { if (st.far > 14 * z) { st.pts = oval(st.p0, p); drawOv(); for (const pts of D.sym ? [st.pts, st.pts.map(q => ({ x: AW - q.x, y: q.y }))] : [st.pts]) for (const [s, w] of [['#fff', 8], ['#f2688a', 4]]) { og.strokeStyle = s; og.lineWidth = w * z; ring(og, pts); og.stroke(); } } return; }
+  const l = st.loop, a = l[l.length - 1]; l.push(p); if (st.far > 14 * z) { og.lineCap = 'round'; for (const [c, w] of [['#fff', 9], ['#f2688a', 5]]) { og.strokeStyle = c; og.lineWidth = w * z; og.beginPath(); (c === '#fff' ? [a, p] : l.slice(-3)).forEach((v, i) => og[i ? 'lineTo' : 'moveTo'](v.x, v.y)); og.stroke(); } }
 }
 function oval(a, p) { let w = p.x - a.x, h = p.y - a.y; const A = Math.abs(w), B = Math.abs(h); if (Math.abs(A - B) < Math.max(A, B) * 0.16) { const m = (A + B) / 2; w = Math.sign(w) * m; h = Math.sign(h) * m; } return [0, 1, 2, 3, 4, 5, 6, 7].map(k => ({ x: a.x + w / 2 + Math.cos(k * Math.PI / 4) * w / 2, y: a.y + h / 2 + Math.sin(k * Math.PI / 4) * h / 2 })); }
 function cutUp(s, off) {
-  if (!D.cut) return; if (off) { ui(); return; }
-  if (s.cut === 'pt' || s.cut === 'mv' && s.far > 8) { remask(s.c, true); if (s.c.count < 60) D.cut = D.cut.filter(c => c !== s.c && c !== s.c.pair); else if (s.c.bad) note('それだと、ほとんどぜんぶだよ'); sfx('pick', 0.7); ui(); return; }
-  if (s.cut === 'mv') { dropCut(s.c); return; } if (s.cut === 'maru' && s.pts) { addForm(s.pts); return; } if (s.cut === 'loop' && s.far > 14) { addForm(thinOut(s.loop)); return; }
+  if (!D.cut) return; if (off) { ui(); return; } const z = fine1();
+  if (s.cut === 'pt' || s.cut === 'mv' && s.far > 8 * z) { remask(s.c, true); if (s.c.count < 60) D.cut = D.cut.filter(c => c !== s.c && c !== s.c.pair); else if (s.c.bad) note('それだと、ほとんどぜんぶだよ'); sfx('pick', 0.7); ui(); return; }
+  if (s.cut === 'mv') { dropCut(s.c); return; } if (s.cut === 'maru' && s.pts) { addForm(s.pts); return; } if (s.cut === 'loop' && s.far > 14 * z) { addForm(thinOut(s.loop)); return; }
   const was = cutAt(s.p0); if (was) { dropCut(was); return; } if (D.way === 'same') sameCut(s.p0); else if (D.way === 'tap') pickCut(s.p0); else { note(CUTSAY[D.way][0]); ui(); }
 }
 /* 押す：ひげのような線はその1本だけ、線でかこんだ所は中の色とまわりの線ごと */
@@ -293,8 +293,8 @@ function warpPaint(w, V, cv, cx = AW / 2, cy = AH / 2, k = 1) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = P[j * (N + 1) + i], b = P[j * (N + 1) + i + 1], c = P[(j + 1) * (N + 1) + i], e = P[(j + 1) * (N + 1) + i + 1]; tri(a, b, c); tri(b, e, c); } g.putImageData(im, 0, 0);
 }
 function warpDraw() { const w = D.warp; warpPaint(w, warpNet(w), w.c); }
-function drawWarp() { const w = D.warp, z = D.zoom ? 0.5 : 1; og.save(); og.shadowColor = '#3a1c10b0'; og.shadowBlur = 5; og.drawImage(w.c, 0, 0); if (w.m.length > 1) { og.translate(AW, 0); og.scale(-1, 1); og.drawImage(w.c, 0, 0); } og.restore(); og.strokeStyle = '#f2688a'; og.lineWidth = 2.5 * z; og.setLineDash([7, 6]); og.beginPath(); w.pts.forEach((p, i) => og[i ? 'lineTo' : 'moveTo'](p.x, p.y)); if (!w.thin) og.closePath(); og.stroke(); og.setLineDash([]); for (const p of w.pts) knobAt(p, z * 1.2); }
-function warpDown(p, e) { const w = D.warp; let k = -1, m = D.zoom ? 22 : 44; w.pts.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < m) { m = d; k = i; } }); if (k < 0) { note('丸い点を、引っぱってね'); return; } st = { id: e.pointerId, warp: k, dx: w.pts[k].x - p.x, dy: w.pts[k].y - p.y, was: w.pts.map(q => ({ ...q })) }; }
+function drawWarp() { const w = D.warp, z = fine1(); og.save(); og.shadowColor = '#3a1c10b0'; og.shadowBlur = 5; og.drawImage(w.c, 0, 0); if (w.m.length > 1) { og.translate(AW, 0); og.scale(-1, 1); og.drawImage(w.c, 0, 0); } og.restore(); og.strokeStyle = '#f2688a'; og.lineWidth = 2.5 * z; og.setLineDash([7, 6]); og.beginPath(); w.pts.forEach((p, i) => og[i ? 'lineTo' : 'moveTo'](p.x, p.y)); if (!w.thin) og.closePath(); og.stroke(); og.setLineDash([]); for (const p of w.pts) knobAt(p, z * 1.2); }
+function warpDown(p, e) { const w = D.warp; let k = -1, m = 44 * fine1(); w.pts.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < m) { m = d; k = i; } }); if (k < 0) { note('丸い点を、引っぱってね'); return; } st = { id: e.pointerId, warp: k, dx: w.pts[k].x - p.x, dy: w.pts[k].y - p.y, was: w.pts.map(q => ({ ...q })) }; }
 // となりの点も少しついてくるので、なめらかな形になる
 function warpMove(p) { const w = D.warp, s = st, n = s.was.length, a = s.was[s.warp], mx = clamp(p.x + s.dx, 4, AW - 4) - a.x, my = clamp(p.y + s.dy, 4, AH - 4) - a.y; w.pts = s.was.map((q, i) => { const d = w.thin ? Math.abs(i - s.warp) : Math.min(Math.abs(i - s.warp), n - Math.abs(i - s.warp)), k = w.thin ? Math.max(0, 1 - d / Math.max(s.warp, n - 1 - s.warp)) ** 2 : [1, 0.25][d] || 0; return { x: q.x + mx * k, y: q.y + my * k }; }); if (s.wait) return; s.wait = 1; requestAnimationFrame(() => { s.wait = 0; if (D.warp === w) { warpDraw(); drawOv(); } }); }
 function endWarp(ok) {
