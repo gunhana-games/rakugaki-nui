@@ -116,7 +116,10 @@
   #card .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 2px 4px 0; }
   #name { font: inherit; font-size: 21px; color: #5a3f38; border: 0; border-bottom: 2px dotted #e7a3b3; background: transparent; width: 100%; min-width: 0; padding: 0 0 2px; outline: none; border-radius: 0; -webkit-user-select: text; user-select: text; }
   #price { font-size: 23px; color: #e23f63; white-space: nowrap; }
-  #line { font-size: 15px; line-height: 1.55; margin: 7px 4px 3px; } #line span { color: #d65a78; font-size: 12px; margin-right: 6px; }
+  #price.roll { opacity: .55; } #price.pop { animation: pricePop .45s cubic-bezier(.2, 1.6, .4, 1); } @keyframes pricePop { 0% { transform: scale(1.7) rotate(-6deg); } 100% { transform: none; } }
+  #lineBox { display: block; margin: 6px 4px 2px; } #lineBox span { display: block; color: #d65a78; font-size: 12px; line-height: 16px; } #canWrite { float: right; font: 11px/16px "RnMaru"; color: #8a6a58; -webkit-text-stroke: 0; } #canWrite.off { visibility: hidden; } #price.long { font-size: 19px; }
+  #line { display: block; width: 100%; height: 52px; font: inherit; font-size: 16px; line-height: 24px; color: #5a3f38; border: 0; border-bottom: 2px dotted #e7a3b3; background: transparent; padding: 0; outline: none; resize: none; overflow: hidden; border-radius: 0; -webkit-text-stroke: inherit; -webkit-user-select: text; user-select: text; }
+  #card ::placeholder { color: #5a3f38; opacity: .5; } #card input:focus, #card textarea:focus { border-bottom: 2px solid #f0688c; }
   #orig { position: absolute; right: 12px; top: -74px; width: 70px; height: 77px; background: #fffdf7; transform: rotate(5deg); box-shadow: 0 3px 8px #5a2f3a50; border: 3px solid #fffdf7; opacity: 0; transition: opacity .3s .3s; } body.carded #orig { opacity: 1; }
   #btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; } #btns { flex-wrap: nowrap; gap: 6px; } #btns button { padding: 11px 10px; font-size: 13px; white-space: nowrap; } #btns .main { font-size: 15px; padding: 12px 15px; }
   #after { display: flex; flex-direction: column; gap: 8px; width: 100%; opacity: 0; transition: opacity .3s .15s; } body.carded #after { opacity: 1; }
@@ -183,7 +186,7 @@
     </div>
   </div>
   <div id="shop" class="scr">
-    <div id="card"><canvas id="orig" width="200" height="220"></canvas><div class="top"><input id="name" maxlength="14" spellcheck="false" autocomplete="off" aria-label="ぬいぐるみの名前"><div id="price"></div></div><div id="line"></div></div>
+    <div id="card"><canvas id="orig" width="200" height="220"></canvas><div class="top"><input id="name" maxlength="14" spellcheck="false" autocomplete="off" aria-label="ぬいぐるみの名前"><div id="price"></div></div><label id="lineBox"><span>ひとこと<i id="canWrite">名前もひとことも、押すと書けるよ</i></span><textarea id="line" rows="2" maxlength="40" spellcheck="false" autocomplete="off"></textarea></label></div>
     <div id="after">
       <div id="btns"><button id="again" class="main">もう1つ作る</button><button id="save">画像を保存</button><button id="share">Xでシェア</button><button id="toShelf2">たな</button></div>
       <div id="msg"></div>
@@ -198,14 +201,14 @@
 <div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
 
 <script src="three.min.js?v=2"></script>
-<script src="scenes.js?v=27"></script>
-<script src="nurie.js?v=27"></script>
-<script src="font.js?v=27"></script>
-<script src="audio.js?v=27"></script>
-<script src="tex.js?v=27"></script>
-<script src="cloth.js?v=27"></script>
-<script src="nui.js?v=27"></script>
-<script src="kiri.js?v=27"></script>
+<script src="scenes.js?v=29"></script>
+<script src="nurie.js?v=29"></script>
+<script src="font.js?v=29"></script>
+<script src="audio.js?v=29"></script>
+<script src="tex.js?v=29"></script>
+<script src="cloth.js?v=29"></script>
+<script src="nui.js?v=29"></script>
+<script src="kiri.js?v=29"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -627,7 +630,7 @@ async function title() {
 }
 
 /* ---- 縫う・綿をつめる ---- */
-function startMake() {
+function startMake() { needKanji();
   if (D.side === 2) return addPiece(); D.side = 0; D.sel = null; if (tabOf() !== 'wata') T.how = 'in'; const n = NUI.make({ art, parts: PAGE[0].parts, artB: PAGE[1].drawn ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[S.cloth], edge: S.edge });
   if (!n) { ui(); note(PAGE[0].drawn ? WORDS.tooSmall : WORDS.empty); sfx('undo', 0.6); return; }
   setNui(n); go('make'); S.phase = 'cut'; S.puff = 0.03; S.shown = 0.03; S.vPuff = 0; S.hold = null; S.past = []; S.item = null; S.spin = 0; S.last = S.gain && S.gain.url === art.toDataURL() ? S.gain : null; if (S.last) n.unpack(S.last.g); n.u.uFur.value = 0.004; n.puff(0.03); n.parts.forEach(p => { p.o.visible = false; }); planStitches(n);
@@ -723,22 +726,40 @@ function flash(a) { if (calm) return; const f = $('flash'); f.style.transition =
 /* ---- お店の札 ---- */
 function choose(list, t) { const ok = list.filter(v => v.when(t)), sum = ok.reduce((a, v) => a + v.w, 0); let r = Math.random() * sum; for (const v of ok) { r -= v.w; if (r <= 0) return pickOne(v.list); } return pickOne(ok[0].list); }
 function fresh(k, f) { let v; for (let i = 0; i < 12; i++) { v = f(); if (!rack.some(r => r[k] === v)) break; } return v; }   // 棚にある物と同じ言葉は、なるべく出さない
+// 値段。絵と部品から数を1つ作り、それでえらぶ（何度やり直しても、同じ絵なら変わらない）
+function priceTag(usual) {
+  let h = 2166136261; for (const s of [art.toDataURL(), PAGE[1].drawn ? artB.toDataURL() : '', JSON.stringify([PAGE[0].parts, PAGE[1].parts].map(l => l.map(p => [p.id, Math.round(p.x), Math.round(p.y), Math.round(p.s)])))]) for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h = (h ^ h >>> 13) >>> 0;
+  let r = h % 1000 / 1000 * PRICES.reduce((a, v) => a + v.w, 0); for (const v of PRICES) { r -= v.w; if (r < 0) return v.list ? v.list[(h / 1000 | 0) % v.list.length] : yen(usual); } return yen(usual);
+}
+const priceSize = it => priceOf(it).length > 7 ? 'long' : '', yen = n => n.toLocaleString('en-US') + '円', priceOf = it => typeof it.price === 'number' ? yen(it.price) : it.price;
 function makeItem() {
   const n = S.nui, t = { ...n.traits, eyes: [...PAGE[0].parts, ...PAGE[1].parts].filter(p => p.id === 'eye' || p.id === 'goro' || p.id === 'button').length, parts: PAGE[0].parts.length + PAGE[1].parts.length, puff: S.puff * n.shape.mean() };
   let price = 680 + t.area * 2600 + t.colors * 60 + t.parts * 45 + t.puff * 320 + S.cloth * 40; price = Math.round(price / 100) * 100 - 20;
-  return { id: Date.now(), v: 2, paper, name: fresh('name', () => choose(POP.names, t)), line: fresh('line', () => t.eyes === 0 && hasFace() ? pickOne(POP.lines[POP.lines.length - 1].list) : choose(POP.lines, t)), price, cloth: S.cloth, edge: S.edge, puff: S.puff, gain: n.pack(), parts: JSON.parse(JSON.stringify(PAGE[0].parts)), art: art.toDataURL('image/png'), partsB: JSON.parse(JSON.stringify(PAGE[1].parts)), artB: PAGE[1].drawn ? artB.toDataURL('image/png') : '', arts: Object.fromEntries([...PAGE[0].parts, ...PAGE[1].parts].filter(p => p.id === 'kaita').map(p => { const { url, n, px, py, dx, dy } = NUI.ARTS[p.a]; return [p.a, { url, n, px, py, dx, dy }]; })) };
+  const name = fresh('name', () => choose(POP.names, t)), line = fresh('line', () => t.eyes === 0 && hasFace() ? pickOne(POP.lines[POP.lines.length - 1].list) : choose(POP.lines, t));
+  return { id: Date.now(), v: 2, paper, name, line, idea: { name, line }, price: priceTag(price), cloth: S.cloth, edge: S.edge, puff: S.puff, gain: n.pack(), parts: JSON.parse(JSON.stringify(PAGE[0].parts)), art: art.toDataURL('image/png'), partsB: JSON.parse(JSON.stringify(PAGE[1].parts)), artB: PAGE[1].drawn ? artB.toDataURL('image/png') : '', arts: Object.fromEntries([...PAGE[0].parts, ...PAGE[1].parts].filter(p => p.id === 'kaita').map(p => { const { url, n, px, py, dx, dy } = NUI.ARTS[p.a]; return [p.a, { url, n, px, py, dx, dy }]; })) };
 }
 // 目の部品がなくても、ペンで顔を描いていることがある（中ほどに小さな別の色があれば、顔とみなす）
 function hasFace() { const n = S.nui; return n.traits.colors > 1 || n.traits.dark > 0; }
 function toShop() {
-  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; S.item = makeItem(); S.saved = false; go('shop'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
+  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; S.item = makeItem(); S.saved = false; S.roll = 1; go('shop'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
   body.y = 1.5; body.v = 0; body.air = true; Object.assign(turn, { y: 0, v: 0 }); sfx('shop', 0.7);
 }
 function fillCard() {
-  const it = S.item; $('name').value = it.name; $('price').textContent = it.price + '円'; $('line').innerHTML = `<span>店長より</span>${it.line}`;
+  const it = S.item, idea = it.idea || {}; for (const k of ['name', 'line']) { $(k).value = it[k] === idea[k] ? '' : it[k]; $(k).placeholder = idea[k] || WORDS.blank[k]; } $('price').textContent = priceOf(it); $('price').className = priceSize(it); $('canWrite').className = $('name').value || $('line').value ? 'off' : '';
   const c = $('orig').getContext('2d'); c.clearRect(0, 0, 200, 220); $('orig').style.background = it.paper || ''; const im = new Image(); im.onload = () => { c.drawImage(im, 0, 0, 200, 220); c.save(); c.scale(1 / 3, 1 / 3); drawUnder(c, it.parts); c.restore(); }; im.src = it.art;
 }
-$('name').addEventListener('input', () => { if (S.item) { S.item.name = $('name').value || 'なまえなし'; saveItem(); S.card = null; } }); $('name').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('name').blur(); });
+// 名前とひとこと。変換中の Enter では閉じない。空にしたら、うすい字の言葉にもどる
+for (const k of ['name', 'line']) {
+  $(k).addEventListener('input', () => { const v = $(k).value.replace(/\n/g, ''); if (v !== $(k).value) $(k).value = v; if (S.item) { S.item[k] = v.trim() || (S.item.idea || {})[k] || WORDS.blank[k]; saveItem(); S.card = null; } $('canWrite').className = 'off'; });
+  $(k).addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $(k).blur(); } });
+}
+// 札がついた時、値段がくるくる回って決まる
+function rollPrice() {
+  S.roll = 0; const it = S.item, el = $('price'), end = () => { el.textContent = priceOf(it); el.className = 'pop ' + priceSize(it); sfx('part', 0.7); }; if (calm) { el.textContent = priceOf(it); return; }
+  const t0 = performance.now(); el.className = 'roll'; const f = () => { if (S.item !== it || S.scr !== 'shop') { el.className = priceSize(it); return; } if (performance.now() - t0 > 1100) return end(); el.textContent = yen(Math.floor(10 ** (1 + Math.random() * 5))); sfx('sew', 0.35); setTimeout(f, 75); }; f();
+}
+// 手書きの書体の、漢字の分。お店に出る前に、後から読みこむ（最初の読みこみを重くしないため）
+let kanji = null; function needKanji() { return kanji = kanji || new Promise(ok => { const s = document.createElement('script'); s.src = 'kanji.js?v=1'; s.onload = () => { const f = new FontFace('RnHand', `url(data:font/woff2;base64,${KANJI_DATA})`, { unicodeRange: 'U+2000-FFEF' }); f.load().then(() => { document.fonts.add(f); ok(); }, ok); }; s.onerror = ok; document.head.append(s); }); }
 
 // 画面の大きさを変えずに、裏で1枚描く（棚の小さな写しと、シェア用の画像）
 function photo(c, w, h) {
@@ -762,7 +783,7 @@ function putPast() {
   past.clear(); const list = rack.filter(r => !S.item || r.id !== S.item.id).slice(0, 4), half = (S.nui ? S.nui.w : 1.4) / 2;
   list.forEach((r, i) => { if (!r.thumb) return; const t = thumbTex[r.id] = thumbTex[r.id] || new THREE.TextureLoader().load(r.thumb.u); t.colorSpace = THREE.SRGBColorSpace; const s = r.thumb.m * 0.62, o = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: 0xd8cdcb, depthWrite: false })); const k = i % 2 ? -1 : 1; o.position.set(k * (half + 0.6 + (i >> 1) * 1.05), s / 2 - 0.15 * 0.62, -1.45 - (i >> 1) * 0.08); o.renderOrder = -1; past.add(o); });
 }
-function openShelf(from) { S.from = from; $('rack').innerHTML = rack.map((r, i) => `<div data-i="${i}"><img src="${r.thumb ? r.thumb.u : ''}" alt=""><span></span></div>`).join('') + (rack.length ? '<div class="e"></div>'.repeat(Math.max(0, Math.max(12, Math.ceil(rack.length / 3) * 3) - rack.length)) : '<p style="grid-column:1/4;text-align:center;line-height:2;margin-top:30%">まだ、なにもいません。<br>1ぴき作ると、ここに並びます。</p>'); document.querySelectorAll('#rack span').forEach((s, i) => { s.textContent = rack[i].name; }); sfx('btn', 0.6); go('shelf'); }
+function openShelf(from) { S.from = from; needKanji(); $('rack').innerHTML = rack.map((r, i) => `<div data-i="${i}"><img src="${r.thumb ? r.thumb.u : ''}" alt=""><span></span></div>`).join('') + (rack.length ? '<div class="e"></div>'.repeat(Math.max(0, Math.max(12, Math.ceil(rack.length / 3) * 3) - rack.length)) : '<p style="grid-column:1/4;text-align:center;line-height:2;margin-top:30%">まだ、なにもいません。<br>1ぴき作ると、ここに並びます。</p>'); document.querySelectorAll('#rack span').forEach((s, i) => { s.textContent = rack[i].name; }); sfx('btn', 0.6); go('shelf'); }
 $('rack').onclick = e => { const d = e.target.closest('[data-i]'); if (d) revive(rack[+d.dataset.i]); };
 const load = u => new Promise(ok => { if (!u) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
 // 前の版の「あし・うで・みみ・まる」を、今の部品に読みかえる
@@ -808,7 +829,7 @@ function step(dt) {
   else if (S.phase === 'stuff' && S.hold) stuffing1(dt);
   if (S.scr === 'make') { const a = (S.puff - S.shown) * 130 - S.vPuff * 13; S.vPuff += a * dt; S.shown = Math.max(0.02, S.shown + S.vPuff * dt); u.uFur.value = n.furMax * clamp(0.04 + smooth(0.1, 0.55, S.shown), 0.04, 1); n.puff(S.shown); stitch.visible = S.shown < 0.3; desk.position.z = -Math.max(0, Math.max(n.back * S.shown, smooth(0.5, 1, S.shown) * n.w / 2) - 0.34); n.group.position.z = 0; } else n.group.position.z = Math.max(0, Math.max(n.w / 2, n.back * S.puff) - 1.5) - clamp(n.front - 0.95, 0, 0.7);
   if (S.phase === 'drop' && body.air) { body.v -= 13 * dt; body.y += body.v * dt; if (body.y <= 0) { body.y = 0; body.air = false; sq.s = body.v * 1.5; body.v = 0; sfx('land', 1); S.phase = 'show'; S.t = 0; } }
-  if (S.phase === 'show' && S.t > 0.45 && !document.body.classList.contains('carded')) { document.body.classList.add('carded'); sfx('tag', 0.8); if (!S.item.thumb) S.wantSave = 1; }
+  if (S.phase === 'show' && S.t > 0.45 && !document.body.classList.contains('carded')) { document.body.classList.add('carded'); sfx('tag', 0.8); if (S.roll) { rollPrice(); } if (!S.item.thumb) S.wantSave = 1; }
   if (S.wantSave && S.t > 1.1) { S.wantSave = 0; saveItem(); }
   spring(sq, 1, 190, 9, dt); sq.v = clamp(sq.v, 0.55, 1.4); if (S.phase !== 'title') spring(lean, 0, 120, 6, dt); lean.v = clamp(lean.v, -0.4, 0.4); spring(poke, poke.on ? 0.3 : 0, 260, poke.on ? 24 : 11, dt);
   if (!drag) { turn.v *= Math.exp(-dt * 3.2); turn.y += turn.v * dt; if (Math.abs(turn.v) >= 0.4) turn.home = turn.y; if (S.phase !== 'title' && Math.abs(turn.v) < 0.4) { if (S.scr === 'shop') turn.home = Math.round(turn.y / Math.PI) * Math.PI; const h = turn.home + (S.scr === 'shop' && !calm ? Math.sin(S.t * 0.8) * 0.13 : 0); turn.y += (h - turn.y) * (1 - Math.exp(-dt * (S.scr === 'make' ? 7 : 2.2))); } }
@@ -843,17 +864,17 @@ function shareCard() {
   g.save(); g.translate(878, 178); g.rotate(0.075); g.shadowColor = '#5a2f3a66'; g.shadowBlur = 22; g.shadowOffsetY = 8; g.fillStyle = '#fffdf7'; g.fillRect(-138, -150, 276, 302); g.shadowColor = 'transparent'; g.fillStyle = it.paper || '#fffdf7'; g.fillRect(-126, -140, 252, 277); g.drawImage(sheet, -126, -140, 252, 277); g.fillStyle = '#f8b9c6cc'; g.rotate(-0.05); g.fillRect(-56, -172, 112, 40); g.restore();
   // 札
   g.fillStyle = '#f4c3cb'; g.fillRect(0, GH, W, H - GH); g.save(); g.translate(W / 2, 1158); g.rotate(-0.012); g.shadowColor = '#5a2f3a55'; g.shadowBlur = 24; g.shadowOffsetY = 8; g.fillStyle = '#fff7c9'; g.fillRect(-490, -140, 980, 270); g.shadowColor = 'transparent'; g.strokeStyle = '#f08ba2'; g.lineWidth = 5; g.strokeRect(-476, -126, 952, 242);
-  const ink = (t, x, y) => { g.strokeStyle = g.fillStyle; g.lineWidth = 2; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillText(t, x, y); }; g.textBaseline = 'alphabetic'; g.fillStyle = '#5a3f38'; let fs = 62; const price = it.price + '円'; g.font = '66px "RnHand"'; const pw = g.measureText(price).width; do { g.font = `${fs}px "RnHand"`; fs -= 2; } while (g.measureText(it.name).width > 870 - pw && fs > 24); ink(it.name, -442, -38); g.textAlign = 'right'; g.fillStyle = '#e23f63'; g.font = '66px "RnHand"'; ink(price, 444, -36);
+  const ink = (t, x, y) => { g.strokeStyle = g.fillStyle; g.lineWidth = 2; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillText(t, x, y); }; g.textBaseline = 'alphabetic'; g.fillStyle = '#5a3f38'; let fs = 62; const price = priceOf(it); g.font = '66px "RnHand"'; const pw = g.measureText(price).width; do { g.font = `${fs}px "RnHand"`; fs -= 2; } while (g.measureText(it.name).width > 870 - pw && fs > 24); ink(it.name, -442, -38); g.textAlign = 'right'; g.fillStyle = '#e23f63'; g.font = '66px "RnHand"'; ink(price, 444, -36);
   g.textAlign = 'left'; g.fillStyle = '#5a3f38'; g.font = '37px "RnHand"'; const lines = []; let cur = ''; for (const ch of it.line) { if (g.measureText(cur + ch).width > 880 && !'、。'.includes(ch)) { lines.push(cur); cur = ''; } cur += ch; } lines.push(cur); lines.slice(0, 2).forEach((l, i) => ink(l, -442, (lines.length > 1 ? 30 : 48) + i * 54)); g.restore();
   g.fillStyle = '#5a3f38'; g.textAlign = 'center'; g.font = '30px "RnPop"'; g.fillText('らくがきぬい', W / 2 - 160, 1331); g.font = '27px "RnMaru"'; g.fillText('gunhana.com/rakugaki-nui', W / 2 + 130, 1330); return c;
 }
 const touch = () => matchMedia('(pointer: coarse)').matches, pageUrl = () => location.protocol.startsWith('http') ? 'https://gunhana.com/rakugaki-nui/' : '';
-function cardBlob() { const r = Math.cos(turn.y) < -0.3; if (!S.card || S.cardRear !== r) { S.cardRear = r; const c = shareCard(); S.card = new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92)); } return S.card; }
+function cardBlob() { const r = Math.cos(turn.y) < -0.3; if (!S.card || S.cardRear !== r) { S.cardRear = r; S.card = needKanji().then(() => new Promise(ok => shareCard().toBlob(ok, 'image/jpeg', 0.92))); } return S.card; }
 async function shareImage(text) { if (!touch() || !navigator.canShare) return false; const b = await cardBlob(), file = new File([b], 'rakugaki-nui.jpg', { type: 'image/jpeg' }); if (!navigator.canShare({ files: [file] })) return false; try { await navigator.share(text ? { files: [file], text } : { files: [file] }); return true; } catch (e) { return e.name === 'AbortError'; } }
 $('save').onclick = async () => { sfx('btn', 0.6); if (await shareImage('')) return; const b = await cardBlob(), url = URL.createObjectURL(b); if (touch()) { $('viewImg').src = url; $('viewer').style.display = 'flex'; return; } const a = document.createElement('a'); a.href = url; a.download = 'rakugaki-nui.jpg'; a.click(); };
 $('close').onclick = () => { $('viewer').style.display = 'none'; };
 $('share').onclick = async () => {
-  sfx('btn', 0.6); const it = S.item, text = WORDS.share(it.name, it.price, CLOTHS[it.cloth].name) + (pageUrl() ? '\n' + pageUrl() : ''); if (await shareImage(text)) return; let copy = null;
+  sfx('btn', 0.6); const it = S.item, text = WORDS.share(it.name, priceOf(it), CLOTHS[it.cloth].name) + (pageUrl() ? '\n' + pageUrl() : ''); if (await shareImage(text)) return; let copy = null;
   if (navigator.clipboard && window.ClipboardItem) { const png = cardBlob().then(b => createImageBitmap(b)).then(i => new Promise(ok => { const c = NUI.mk(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); c.toBlob(ok, 'image/png'); })); try { copy = navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); } catch (e) {} }
   window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener'); try { if (copy) { await copy; $('msg').textContent = '画像をコピーしました。投稿欄に貼り付けると画像も付きます'; } } catch (e) {}
 };
