@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>らくがきぬい</title>
+<!-- 検索やSNSで表示される説明・カード画像（公開先：https://gunhana.com/rakugaki-nui/） -->
+<meta name="description" content="描いた落書きが、ふわふわのぬいぐるみになるゲーム。綿のつめ具合は自分で決めて、できたらお店の棚へ。ブラウザで遊べる無料ゲームです。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="らくがきぬい">
+<meta property="og:description" content="描いた落書きが、ふわふわのぬいぐるみに。ブラウザで今すぐ遊べる無料ゲーム。">
+<meta property="og:url" content="https://gunhana.com/rakugaki-nui/">
+<meta property="og:image" content="https://gunhana.com/rakugaki-nui/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="らくがきぬい">
+<meta name="twitter:description" content="描いた落書きが、ふわふわのぬいぐるみに。">
+<meta name="twitter:image" content="https://gunhana.com/rakugaki-nui/ogp.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#f3d3d8">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #e9c3ca; color: #5a3f38; font-family: "RnMaru", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #app { position: relative; margin: 0 auto; height: 100dvh; width: min(100vw, max(100dvh * 0.64, 390px)); min-width: min(100vw, 340px); overflow: hidden; background: #f3d9d6; box-shadow: 0 0 40px #8a4c5a55; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .scr { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; pointer-events: none; padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  .scr > * { pointer-events: auto; }
+  body[data-s=title] #title, body[data-s=draw] #draw, body[data-s=make] #make, body[data-s=shop] #shop, body[data-s=shelf] #shelf { display: flex; }
+  button { font-family: "RnPop", "Yu Gothic", sans-serif; color: #5a3f38; border: 0; cursor: pointer; background: #fffaf2; border-radius: 999px; padding: 10px 16px; font-size: 15px; box-shadow: 0 3px 0 #d9b9a8, 0 5px 12px #7a3f3a26; touch-action: manipulation; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #d9b9a8; }
+  button:disabled { opacity: .4; }
+  button.main { background: linear-gradient(#ff8fa9, #f2688a); color: #fff; box-shadow: 0 4px 0 #c8456a, 0 8px 16px #b03a5c40; font-size: 19px; padding: 13px 30px; }
+  button.main:active { box-shadow: 0 1px 0 #c8456a; }
+  .links { display: flex; justify-content: center; gap: 8px; }
+  .links a { font-size: 12px; text-decoration: none; padding: 4px 12px; border: 1.5px solid #5a3f3866; border-radius: 999px; color: #5a3f38; background: #fff8; }
+  #mute { position: absolute; right: 8px; top: max(8px, env(safe-area-inset-top)); z-index: 5; width: 38px; height: 38px; padding: 8px; }
+  #mute svg { width: 22px; height: 22px; display: block; }
+  #title { justify-content: flex-end; gap: 12px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  #title .row { display: flex; gap: 10px; align-items: center; }
+
+  /* いま何番めか（絵の画面と、わたの画面の上に、いつも出る） */
+  #steps { position: absolute; left: 10px; right: 52px; top: max(8px, env(safe-area-inset-top)); z-index: 4; height: 38px; display: none; background: #fffaf2; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px #5a331c40; }
+  body[data-s=draw] #steps, body[data-s=make] #steps { display: flex; }
+  #steps button { flex: 1 1 auto; padding: 0 2px; border-radius: 0; box-shadow: none; background: none; font-size: 12px; white-space: nowrap; letter-spacing: -.03em; color: #8a6f66; display: flex; align-items: center; justify-content: center; gap: 4px; border-left: 1.5px solid #ecd6c8; } #steps button:first-child { border: 0; } #steps button:active { transform: none; }
+  #steps b { width: 18px; height: 18px; line-height: 18px; border-radius: 50%; background: #ecd6c8; font-size: 12px; font-weight: normal; } #steps .on { background: #f2688a; color: #fff; } #steps .on b { background: #fff; color: #e0476d; }
+  #steps p { display: none; margin: 0; flex: 1; text-align: center; font: 14px/38px "RnPop"; } #steps.piece button { display: none; } #steps.piece p { display: block; }
+  #draw, #make { padding-top: calc(max(8px, env(safe-area-inset-top)) + 45px); }
+
+  /* どの画面でも同じ形の、ボタンの決まり：絵と言葉をいつもいっしょに出す */
+  .panel { width: 100%; background: #fffaf2; border-radius: 16px; padding: 8px; box-shadow: 0 6px 18px #4a2a1640; display: flex; flex-direction: column; gap: 7px; }
+  .panel button { box-shadow: none; background: #f4e5da; border-radius: 11px; padding: 0 2px; font-size: 12.5px; letter-spacing: -.03em; white-space: nowrap; min-width: 0; }
+  .panel button.on { background: #ffd0da; box-shadow: inset 0 0 0 2.5px #f2688a; }
+  .rw { display: flex; gap: 5px; align-items: center; } .rw > button { flex: 1; height: 38px; } .rw > span { flex: 0 0 auto; font-size: 12px; white-space: nowrap; }
+  .ib { display: flex; align-items: center; justify-content: center; gap: 4px; } .ib svg { width: 21px; height: 21px; flex: 0 0 auto; }
+  .big > button { height: 44px; font-size: 13.5px; }
+  .up > button { flex-direction: column; gap: 0; height: 46px; font-size: 11px; line-height: 1.2; } .up .dot { height: 25px; display: flex; align-items: center; justify-content: center; } .up .ib svg { width: 25px; height: 25px; } .up .dot svg { width: 22px; height: 22px; } .up .dot i { display: block; border-radius: 50%; background: #5a3f38; }
+  .gapL { margin-left: 8px; }
+  .sw::after { content: "切"; font-size: 11px; line-height: 20px; width: 25px; height: 20px; border-radius: 99px; background: #b39c8f; color: #fff; text-align: center; letter-spacing: 0; flex: 0 0 auto; } .sw.on::after { content: "入"; background: #f2688a; }
+  .foot { display: flex; gap: 8px; width: 100%; } .foot .main { flex: 1; } .foot button:not(.main) { font-size: 14px; padding: 0 18px; }
+  .tool { border-radius: 12px; padding: 5px 2px 4px; font-size: 10.5px; line-height: 1.25; letter-spacing: -.03em; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; } .tool svg, .tool i { width: 23px; height: 23px; display: block; flex: 0 0 auto; } .tool i { border-radius: 6px; border: 2px solid #5a3f38; }
+
+  /* お絵かき */
+  #draw { background: #cfa877 var(--wood); background-size: 520px; gap: 7px; justify-content: space-between; }
+  #work { flex: 1; min-height: 0; width: 100%; display: flex; gap: 7px; } #side { flex: 0 0 54px; display: flex; flex-direction: column; justify-content: center; gap: 7px; } #side .tool { flex: 0 1 50px; min-height: 0; }
+  @media (max-aspect-ratio: 52/100) { #work { flex-direction: column-reverse; } #side { flex: 0 0 48px; flex-direction: row; } #side .tool { flex: 1; } }
+  #paperBox { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  #paper { position: relative; background: var(--paper, #fffdf7); border-radius: 4px; box-shadow: 0 1px 0 #fff inset, 0 2px 3px #4a2a1660, 0 12px 26px #4a2a1650; touch-action: none; cursor: crosshair; transition: transform .13s ease-in; } #paper.edge { transform: scaleX(.03); }
+  #paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 16px; line-height: 1.8; color: var(--pen, #b79c8e); pointer-events: none; padding: 20px; }
+  #note { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: #5a3f38e6; color: #fff; font-size: 13px; padding: 6px 14px; border-radius: 18px; width: max-content; max-width: 96%; box-sizing: border-box; text-align: center; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  #rear { display: none; position: absolute; left: 6px; top: 6px; background: #5a3f38cc; color: #fff; font-size: 11.5px; padding: 2px 9px; border-radius: 99px; pointer-events: none; } #paper.back #rear { display: block; }
+  #paint { display: flex; flex-direction: column; gap: 8px; }
+  #colors { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px 4px; }
+  #colors i { display: block; aspect-ratio: 1; max-height: 33px; justify-self: center; width: 100%; max-width: 33px; border-radius: 50%; cursor: pointer; box-shadow: inset -3px -4px 6px #0002, inset 3px 3px 5px #fff5, 0 1px 3px #0004; }
+  #colors i.on { outline: 3px solid #f2688a; outline-offset: 2px; } #tools[data-tool=erase] #colors i { opacity: .35; }
+  i.more { display: flex !important; align-items: center; justify-content: center; font: 20px/1 "RnPop"; font-style: normal; color: #5a3f38; background: conic-gradient(#ff9c9c, #ffe08a, #b6e59a, #9adcf0, #c9b3f2, #ff9c9c); } #pcol i.more { font-size: 15px; }
+  #zoomer { position: absolute; inset: 0; } #paper { overflow: hidden; }
+  .sheet { position: absolute; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: #5a331c99; padding: 12px; } .sheet.on { display: flex; } .sheet > div { background: #fffaf2; border-radius: 20px; padding: 14px 12px; width: 100%; box-shadow: 0 12px 30px #4a2a1670; text-align: center; } .sheet h2 { font: 18px "RnPop"; margin: 0 0 10px; }
+  #cgrid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin-bottom: 12px; } #cgrid i { aspect-ratio: 1; border-radius: 7px; cursor: pointer; box-shadow: inset 0 0 0 1px #0002; } #cs .rw > * { flex: 1; height: 42px; box-shadow: none; background: #f4e5da; border-radius: 11px; padding: 0 4px; font: 13px "RnPop"; white-space: nowrap; letter-spacing: -.03em; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; } #cs label { position: relative; } #cs input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  #line2 button { height: 36px; font-size: 12px; } #line2 b { border-radius: 50%; background: #5a3f38; display: block; } #line2 .wd { flex: 0 0 32px; display: flex; align-items: center; justify-content: center; } #line2 .wd svg { width: 22px; height: 22px; }
+  #fillTip { display: none; height: 36px; line-height: 36px; text-align: center; font-size: 13px; } #tools[data-tool=fill] #line2 { display: none; } #tools[data-tool=fill] #fillTip { display: block; }
+  #parts { display: none; min-height: 170px; } #tools[data-tab=parts] #parts { display: block; } #tools[data-tab=parts] #paint { display: none; }
+  .lead { margin: 0 0 6px; text-align: center; font-size: 13px; line-height: 20px; }
+  #plist { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } #plist button { height: 68px; padding: 2px 0 0; font-size: 10.5px; line-height: 1.2; } #plist button:nth-child(-n+2) { background: #ffe9a8; letter-spacing: -.13em; font-size: 10px; } #plist canvas { display: block; width: 40px; height: 40px; margin: 0 auto 1px; }
+  #knobs { display: none; } .editing #knobs { display: flex; flex-direction: column; gap: 7px; } .editing #add, .editing #pickPart { display: none; }
+  #knobs .rw > button { height: 32px; font-size: 12px; } #knobs .rw:last-child > button { flex: 1 1 auto; padding: 0 4px; letter-spacing: -.05em; } @media (max-width: 350px) { #knobs .rw:last-child > button { font-size: 11px; padding: 0 1px; letter-spacing: -.1em; } #knobs .rw:last-child { gap: 4px; } #plist button:nth-child(-n+2) { font-size: 8.5px !important; } } #knobs #kName { flex: 1 1 auto; font: 14px "RnPop"; overflow: hidden; } #knobs #kDel { flex: 0 0 auto; padding: 0 9px; } #knobs #kTwo { flex: 0 0 auto; padding: 0 7px; } #knobs #kDup { background: #bfe3ee; }
+  #kn { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; touch-action: pan-x; } #kn label { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; min-width: 0; } #kn span { flex: 0 0 48px; }
+  #kn input { flex: 1; width: 0; min-width: 0; height: 30px; margin: 0; touch-action: none; -webkit-appearance: none; appearance: none; background: transparent; } #kn input::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: #ecd6c8; } #kn input::-moz-range-track { height: 8px; border-radius: 9px; background: #ecd6c8; } #kn input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: #f2688a; border: 3px solid #fff; box-shadow: 0 1px 4px #5a331c70; } #kn input::-moz-range-thumb { width: 19px; height: 19px; border-radius: 50%; background: #f2688a; border: 3px solid #fff; }
+  #pcol { gap: 3px; } #pcol i { flex: 1 1 0; min-width: 0; height: 27px; border-radius: 6px; cursor: pointer; box-shadow: inset 0 0 0 1px #0002; } #pcol i.on { outline: 2.5px solid #f2688a; outline-offset: -2px; }
+  #paper.back { background: var(--paperB, #efe3d6); } #back, #bg { display: none; } #paper.back #art { display: none; } #paper.back #back, #paper.back #bg { display: block; }
+  #copy { display: none; } #draw.back #copy { display: flex; } #draw.back #papers, #draw.back #nurie, #draw.s2 #papers, #draw.s2 #nurie, #draw.s2 #clear, #draw.s2 #copy { display: none; }
+  #piece, #pieceBar { display: none; } #draw.piece #piece { display: block; } #draw.piece #art, #draw.piece #back, #draw.piece #bg { opacity: .55; } #draw.piece #papers, #draw.piece #nurie, #draw.piece #copy, #draw.piece #flip { display: none; } #draw.piece #pieceBar, #draw.cut #pieceBar { display: block; } #draw.warp #pieceBar { display: block; } #draw.busy #goBack, #draw.busy #flip, #draw.cut #undo, #draw.warp #undo, #draw.busy #add, #draw.busy #knobs { display: none !important; } #draw.held #goBack { display: none; }
+  .mode { display: none; flex-direction: column; justify-content: space-between; gap: 6px; min-height: inherit; } .mode p { margin: auto 0; text-align: center; font-size: 13px; line-height: 1.7; } .mode b { font: 16px "RnPop"; } #draw.cut #cutTip, #draw.warp #warpTip, #draw.stamp #stampTip { display: flex; } #cutWay button { padding: 0 2px; } .mode .rw > button { flex: 1 1 auto; }
+  button.main.ok { background: linear-gradient(#6fd0b8, #3fae94); box-shadow: 0 4px 0 #2f8b76, 0 8px 16px #4a2a1640; } #draw:not(.s2) #goBack { display: none; }
+  #nurie { background: #ffd0da; } #flip, #copy { background: #bfe3ee; }
+  #sheet { position: absolute; inset: 0; z-index: 6; display: none; flex-direction: column; align-items: center; justify-content: center; background: #5a331c99; padding: 12px; } #sheet.on { display: flex; }
+  #sheet > div { background: #fffaf2; border-radius: 20px; padding: 14px 12px; width: 100%; max-height: 100%; overflow-y: auto; box-shadow: 0 12px 30px #4a2a1670; text-align: center; } #sheet h2 { font: 18px "RnPop"; margin: 0 0 10px; }
+  #slist { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; } #slist button { border-radius: 14px; box-shadow: none; background: #f4e5da; padding: 5px 2px 6px; font-size: 11.5px; white-space: nowrap; letter-spacing: -.03em; } #slist canvas { display: block; width: 100%; max-height: 12dvh; object-fit: contain; margin: 0 auto 2px; }
+
+  /* 綿つめ */
+  #make { justify-content: space-between; }
+  #corner { display: flex; justify-content: space-between; width: 100%; pointer-events: none; } #corner .tool { pointer-events: auto; width: 54px; height: 48px; } body:not(.stuff) #corner .tool { pointer-events: none; }
+  #corner, #stuffRow { opacity: 0; transition: opacity .2s; } body.stuff #stuffRow, body.stuff #corner { opacity: 1; }
+  #stuffRow { width: 100%; display: flex; flex-direction: column; gap: 7px; pointer-events: none; } body.stuff #stuffRow { pointer-events: auto; }
+  #how { text-align: center; } #how b { display: inline-block; white-space: nowrap; font-size: 13px; background: #fffaf2; border-radius: 99px; padding: 5px 14px; font-weight: normal; box-shadow: 0 2px 8px #4a2a1630; }
+  #mpanel { padding-top: 0; min-height: 196px; } #mpanel[data-tab=part] { min-height: 224px; }
+  #mtabs { display: flex; margin: 0 -8px; } #mtabs button { flex: 1; height: 36px; border-radius: 0; font-size: 14px; background: #ecd6c8; color: #7d635a; } #mtabs button:first-child { border-radius: 16px 0 0 0; } #mtabs button:last-child { border-radius: 0 16px 0 0; } #mtabs button.on { background: #fffaf2; color: #5a3f38; box-shadow: inset 0 3.5px 0 #f2688a; }
+  #mpanel [data-for] { display: none; } #mpanel[data-tab=wata] [data-for~=wata], #mpanel[data-tab=nuno] [data-for~=nuno], #mpanel[data-tab=nuno].brush [data-for~=brush] { display: flex; } #mpanel[data-tab=part] [data-for~=part] { display: block; }
+  #mpanel.brush #edges { display: none !important; } #mpanel.brush [data-z="4"] { display: none; } #cloths i { width: 27px; height: 27px; border-radius: 7px; background-size: 60px; filter: contrast(1.7) sepia(.6) brightness(1.35); box-shadow: inset 0 0 0 1px #0002; flex: 0 0 auto; } #cloths button { height: 44px; }
+  #pickPart { text-align: center; font-size: 14px; line-height: 130px; margin: 0; } #mpanel #kDel, #mpanel #kDup, #mpanel #kWarp, #mpanel #kEdit { display: none !important; }
+
+  /* お店 */
+  #shop { justify-content: flex-end; gap: 9px; }
+  #card { position: relative; width: 100%; background: #fff7c9; border-radius: 3px; padding: 10px 14px 10px; box-shadow: 0 8px 20px #5a2f3a45, inset 0 0 0 5px #fff7c9, inset 0 0 0 7px #f08ba2; font-family: "RnHand", "RnMaru", sans-serif; transform: rotate(-1deg) translateY(130%); transition: transform .42s cubic-bezier(.2, 1.35, .4, 1); -webkit-text-stroke: .55px currentColor; }
+  body.carded #card { transform: rotate(-1deg); }
+  #card .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 2px 4px 0; }
+  #name { font: inherit; font-size: 21px; color: #5a3f38; border: 0; border-bottom: 2px dotted #e7a3b3; background: transparent; width: 100%; min-width: 0; padding: 0 0 2px; outline: none; border-radius: 0; -webkit-user-select: text; user-select: text; }
+  #price { font-size: 23px; color: #e23f63; white-space: nowrap; }
+  #line { font-size: 15px; line-height: 1.55; margin: 7px 4px 3px; } #line span { color: #d65a78; font-size: 12px; margin-right: 6px; }
+  #orig { position: absolute; right: 12px; top: -74px; width: 70px; height: 77px; background: #fffdf7; transform: rotate(5deg); box-shadow: 0 3px 8px #5a2f3a50; border: 3px solid #fffdf7; opacity: 0; transition: opacity .3s .3s; } body.carded #orig { opacity: 1; }
+  #btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; } #btns { flex-wrap: nowrap; gap: 6px; } #btns button { padding: 11px 10px; font-size: 13px; white-space: nowrap; } #btns .main { font-size: 15px; padding: 12px 15px; }
+  #after { display: flex; flex-direction: column; gap: 8px; width: 100%; opacity: 0; transition: opacity .3s .15s; } body.carded #after { opacity: 1; }
+  #msg { font-size: 12px; text-align: center; min-height: 0; }
+
+  /* たな */
+  #shelf { background: #f6dcd8; pointer-events: auto; } #shelf h2 { font: 20px "RnPop"; margin: 8px 0 10px; }
+  #rack { flex: 1; width: 100%; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; row-gap: 14px; padding: 4px 2px 14px; }
+  #rack div { position: relative; text-align: center; cursor: pointer; padding-bottom: 17px; background: linear-gradient(#0000 calc(100% - 17px), #0002 calc(100% - 17px), #0000), var(--wood) 0 100% / 420px 17px no-repeat; }
+  #rack div.e { aspect-ratio: 1 / 1.06; cursor: default; } #rack div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 17px; background: linear-gradient(#fff5, #0000 30%, #6b3a2055); box-shadow: 0 7px 8px #7a3f3a30; }
+  #rack img { width: 92%; aspect-ratio: 1; object-fit: contain; object-position: bottom; display: block; margin: 0 auto -8px; } #rack span { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%) rotate(-2deg); z-index: 1; font: 11.5px "RnHand"; -webkit-text-stroke: .4px currentColor; background: #fff7c9; padding: 3px 7px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 1px 3px #5a2f3a50; }
+  #shelf .row { display: flex; gap: 8px; padding-top: 10px; }
+  #viewer { position: fixed; inset: 0; z-index: 9; background: #000c; color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; } #viewer img { max-width: 100%; max-height: 76vh; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  @media (max-height: 640px) { .big > button, #cloths button { height: 38px; } .rw.up > button { height: 40px; } .up .dot { height: 21px; } .up .ib svg, .up .dot svg { width: 19px; height: 19px; } .up .dot i { transform: scale(.85); } .rw > button { height: 32px; } #line2 button, #fillTip { height: 32px; line-height: 30px; } .panel { gap: 5px; padding: 6px; } #mpanel { padding-top: 0; min-height: 166px; } #mtabs { margin: 0 -6px; } #paint { gap: 6px; } #colors { gap: 4px 6px; } #colors i { max-width: 27px; } #parts { min-height: 146px; } #plist button { height: 56px; } #plist canvas { width: 32px; height: 32px; } #side { gap: 5px; } #side .tool { flex-basis: 42px; } .tool svg, .tool i { width: 19px; height: 19px; } button.main { padding: 9px 26px; font-size: 17px; } #line { font-size: 14px; margin: 5px 4px 2px; } #orig { width: 58px; height: 64px; top: -62px; } }
+  @media (max-width: 350px) { #steps button { font-size: 10.5px; gap: 2px; } .panel button, .big > button { letter-spacing: -.08em; font-size: 11.5px; } .big > button { font-size: 12px; } .gapL { margin-left: 2px; } #line2 { gap: 3px; } #line2 .wd { flex-basis: 25px; } #line2 button { font-size: 11px; } #plist { gap: 3px; } #plist button { font-size: 9px; } #note { font-size: 11px; padding: 6px 9px; } #how b { font-size: 11px; padding: 5px 7px; letter-spacing: -.04em; } #btns { gap: 4px; } #btns button { padding: 10px 7px; font-size: 12px; } #btns .main { font-size: 13px; padding: 10px 10px; } }
+</style>
+</head>
+<body data-s="title">
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="title" class="scr">
+    <div class="row"><button id="start" class="main">描きはじめる</button><button id="toShelf1">たな</button></div>
+    <div class="links"><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
+  </div>
+  <div id="steps"><button data-g="1"><b>1</b>絵をかく</button><button data-g="2"><b>2</b>目や耳をつける</button><button data-g="3"><b>3</b>わたを入れる</button><p>くっつける物をかく</p></div>
+  <div id="draw" class="scr">
+    <div id="work">
+      <div id="paperBox"><div id="paper"><div id="zoomer"><canvas id="art"></canvas><canvas id="bg"></canvas><canvas id="back"></canvas><canvas id="ov"></canvas><canvas id="piece"></canvas></div><div id="hint"></div><div id="rear">うら（後ろから見た所）</div><div id="note"></div></div></div>
+      <div id="side"><button id="nurie" class="tool" data-ic="book">ぬりえ</button><button id="flip" class="tool"></button><button id="copy" class="tool" data-ic="copy">表とおなじ</button><button id="papers" class="tool"><i></i>紙の色</button><button id="zoom" class="tool"></button><button id="undo" class="tool" data-ic="undo">もどす</button><button id="clear" class="tool" data-ic="trash">ぜんぶ消す</button></div>
+    </div>
+    <div id="tools" class="panel">
+      <div id="paint">
+        <div class="rw big pens"><button data-p="pen" class="ib" data-ic="pen">ペン</button><button data-p="fill" class="ib" data-ic="fill">ぬる</button><button data-p="erase" class="ib" data-ic="erase">けす</button><button data-p="sym" class="ib sw gapL" style="flex:1.5">左右おなじ</button></div>
+        <div class="rw pens" id="line2"><span>太さ</span><button data-p="3" class="wd" aria-label="線のように細い" data-ic="thin"></button><button data-p="0" class="wd" aria-label="細い"><b style="width:6px;height:6px"></b></button><button data-p="1" class="wd" aria-label="ふつう"><b style="width:13px;height:13px"></b></button><button data-p="2" class="wd" aria-label="太い"><b style="width:21px;height:21px"></b></button><button data-p="free" class="gapL">自由</button><button data-p="line">直線</button><button data-p="maru">まる</button><button data-p="kaku">四角</button></div>
+        <div id="fillTip">線でかこんだ中を押すと、色がつくよ</div>
+        <div id="colors"></div>
+      </div>
+      <div id="parts"><div id="add"><p class="lead">つける物をえらんで、絵の上を押してね</p><div id="plist"></div></div>
+        <div id="cutTip" class="mode"><div class="rw big" id="cutWay"><button data-w="tap" class="ib" data-ic="tap">押す</button><button data-w="same" class="ib" data-ic="same">同じ色</button><button data-w="loop" class="ib" data-ic="loop">かこむ</button><button data-w="maru" class="ib" data-ic="maru">まる</button></div><p id="cutSay"></p><div class="rw"><button id="cutSym" class="ib sw">左右おなじ</button><button id="cutOnly" class="ib sw">中の物だけ</button><button id="cutNone">えらびなおす</button></div></div>
+        <div id="warpTip" class="mode"><p><b>丸い点を、引っぱってね</b><br>のばしたり、まげたり、ゆがめたりできるよ</p><div class="rw"><button id="warpBack">はじめの形にもどす</button></div></div>
+        <div id="stampTip" class="mode"><p><b>はりたい所を、押してね</b><br>何個でも、はれるよ</p></div>
+        <div id="knobs"><div class="rw"><span id="kName"></span><button id="kTwo" class="ib sw">左右おなじ</button><button id="kDel">はずす</button></div><div id="kn"></div><div class="rw" id="pcol"></div><div class="rw"><button id="fineA"></button><button id="kDup">コピー</button><button id="kWarp">形をかえる</button><button id="kPat"></button><button id="tipBtn"></button><button id="kEdit">かきなおす</button></div></div></div>
+    </div>
+    <div class="foot"><button id="goBack">もどる</button><button id="pieceBar">やめる</button><button id="toMake" class="main"></button></div>
+    <div id="sheet"><div><h2>どれをぬる？</h2><div id="slist"></div><button id="sheetX">とじる</button></div></div>
+  </div>
+  <div id="make" class="scr">
+    <div id="corner"><button id="spinBtn" class="tool" data-ic="spin">まわす</button><button id="unstuff" class="tool" data-ic="undo">もどす</button></div>
+    <div style="flex:1;pointer-events:none"></div>
+    <div id="stuffRow">
+      <div id="how"><b></b></div>
+      <div id="mpanel" class="panel">
+        <div id="mtabs"><button data-m="wata">わた</button><button data-m="nuno">布をかえる</button><button data-m="part">部品をなおす</button></div>
+        <div class="rw up" id="hows" data-for="wata"><button data-h="in" class="ib" data-ic="in">ふくらます</button><button data-h="out" class="ib" data-ic="out">へこます</button><button data-h="sharp" class="ib" data-ic="sharp">とがらす</button><button data-h="flat" class="ib" data-ic="flat">なめらかに</button></div>
+        <div class="rw" id="cloths" data-for="nuno"></div>
+        <div class="rw" id="ways" data-for="nuno"><button data-w="wear">ぜんぶ変える</button><button data-w="cloth">なぞった所だけ</button></div>
+        <div class="rw" id="edges" data-for="nuno"><span>ふちの線</span><button data-e="keep">のこす</button><button data-e="cut">けす</button></div>
+        <div class="rw up" id="sizes" data-for="wata brush"><span>広さ</span><button data-z="3" class="ib"><div class="dot" data-ic="thin"></div>線</button><button data-z="0" class="ib"><div class="dot"><i style="width:7px;height:7px"></i></div>小</button><button data-z="1" class="ib"><div class="dot"><i style="width:14px;height:14px"></i></div>中</button><button data-z="2" class="ib"><div class="dot"><i style="width:22px;height:22px"></i></div>大</button><button data-z="4" class="ib"><div class="dot" data-ic="whole"></div>全体</button></div>
+        <div class="rw" id="twins" data-for="wata brush"><button id="symBtn" class="ib sw">左右おなじ</button><button id="bothBtn" class="ib sw">表とうらおなじ</button></div>
+        <div id="mPart" data-for="part"><p id="pickPart">なおしたい部品を、押してね</p></div>
+      </div>
+      <div class="foot"><button id="backBtn">もどる</button><button id="doneBtn" class="main">できた！</button></div>
+    </div>
+  </div>
+  <div id="shop" class="scr">
+    <div id="card"><canvas id="orig" width="200" height="220"></canvas><div class="top"><input id="name" maxlength="14" spellcheck="false" autocomplete="off" aria-label="ぬいぐるみの名前"><div id="price"></div></div><div id="line"></div></div>
+    <div id="after">
+      <div id="btns"><button id="again" class="main">もう1つ作る</button><button id="save">画像を保存</button><button id="share">Xでシェア</button><button id="toShelf2">たな</button></div>
+      <div id="msg"></div>
+      <div class="links"><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a><a href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a></div>
+    </div>
+  </div>
+  <div id="shelf" class="scr"><h2>わたしのたな</h2><div id="rack"></div><div class="row"><button id="shelfNew" class="main">描く</button><button id="shelfBack">もどる</button></div></div>
+  <div id="cs" class="sheet"><div><h2>ほかの色</h2><div id="cgrid"></div><div class="rw"><button id="csPick">絵から色をとる</button><label>自分で作る<input type="color" id="csOwn"></label><button id="csX">とじる</button></div></div></div>
+  <button id="mute" aria-label="音"></button>
+  <div id="flash"></div>
+</div>
+<div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
+
+<script src="three.min.js?v=2"></script>
+<script src="scenes.js?v=27"></script>
+<script src="nurie.js?v=27"></script>
+<script src="font.js?v=27"></script>
+<script src="audio.js?v=27"></script>
+<script src="tex.js?v=27"></script>
+<script src="cloth.js?v=27"></script>
+<script src="nui.js?v=27"></script>
+<script src="kiri.js?v=27"></script>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const pickOne = a => a[Math.random() * a.length | 0];
+const { AW, AH } = NUI, q = new URLSearchParams(location.search);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.style.setProperty('--wood', `url(${WOOD})`);
+const S = { scr: 'title', nui: null, t: 0, phase: '', puff: 0, shown: 0, vPuff: 0, hold: null, cloth: 0, edge: 'keep', item: null, again: false };
+
+/* ---- 書体 ---- */
+const fontReady = Promise.all([['RnPop', 'pop'], ['RnMaru', 'maru'], ['RnHand', 'hand']].map(([n, k]) => typeof FONT_DATA === 'undefined' ? 0 : new FontFace(n, `url(data:font/woff2;base64,${FONT_DATA[k]})`).load().then(f => document.fonts.add(f)).catch(() => {})));
+
+/* ---- 音 ---- */
+let muted = q.has('mute'); try { muted = muted || localStorage.getItem('nui-mute') === '1'; } catch (e) {}
+const AC = window.AudioContext || window.webkitAudioContext, bufs = {}, last = {};
+let actx = null, master = null, penGain = null;
+function audioInit() {
+  if (actx) { if (actx.state === 'suspended' && !document.hidden) actx.resume(); return; }
+  if (!AC || typeof AUDIO_DATA === 'undefined') return;
+  actx = new AC(); master = actx.createGain(); master.gain.value = muted ? 0 : CFG.volume; master.connect(actx.destination);
+  for (const [k, b64] of Object.entries(AUDIO_DATA)) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); actx.decodeAudioData(u.buffer, b => { bufs[k] = b; }, () => {}); }
+  // ペンのこする音（かく速さに合わせて大きさを変えるので、ここで作る）
+  const nb = actx.createBuffer(1, actx.sampleRate, actx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ns = actx.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.8;
+  penGain = actx.createGain(); penGain.gain.value = 0; ns.connect(bp); bp.connect(penGain); penGain.connect(master); ns.start();
+}
+function sfx(n, vol = 1, rate = 1, gap = 0) { if (!actx || !bufs[n] || document.hidden) return; const now = actx.currentTime; if (now - (last[n] ?? -9) < gap) return; last[n] = now; const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs[n]; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(master); s.start(); }
+function drawMute() { $('mute').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3f38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#5a3f38"/>${muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : '<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.8a7.5 7.5 0 0 1 0 10.4"/>'}</svg>`; }
+$('mute').onclick = () => { audioInit(); muted = !muted; try { localStorage.setItem('nui-mute', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = muted ? 0 : CFG.volume; drawMute(); sfx('pick'); }; drawMute();
+document.addEventListener('visibilitychange', () => { if (actx) document.hidden ? actx.suspend() : actx.resume(); }); addEventListener('pagehide', () => { if (actx) actx.suspend(); });
+addEventListener('pointerdown', audioInit, true);
+
+/* ==== お絵かき ==== */
+const art = $('art'), artB = $('back'), artP = $('piece'), ov = $('ov'), og = ov.getContext('2d'), bgC = $('bg'), ctx2 = c => { c.width = AW; c.height = AH; return c.getContext('2d', { willReadFrequently: true }); };
+const G2 = [ctx2(art), ctx2(artB), ctx2(artP)], ag = G2[0]; ov.width = bgC.width = AW; ov.height = bgC.height = AH;
+// 表と裏で、絵・部品・「もどす」を別に持つ。D.parts などは、いま見ている面のもの（裏は、後ろから見た向きのまま描く）
+// 3つ目は、縫いつける部品をかく紙
+const PAGE = [0, 1, 2].map(() => ({ parts: [], undo: [], drawn: false }));
+const D = { color: COLORS[0], size: 1, tool: 'pen', shape: '', sym: false, tab: 'paint', sel: null, kind: 'eye', side: 0, host: 0, out: null, knob: 's' };
+for (const k of ['parts', 'undo', 'drawn', 'lay']) Object.defineProperty(D, k, { get: () => PAGE[D.side][k], set: v => { PAGE[D.side][k] = v; } });
+const pg = () => G2[D.side];
+const svgL = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3f38" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  pen: svgL('<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>'), thin: svgL('<path d="M4 17C8 5 12 20 20 7"/>', 1.8), undo: svgL('<path d="M4 9h10a5.500 5.500 0 0 1 0 11H8"/><path d="M8 4L3.500 9 8 14"/>'), trash: svgL('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', 2),
+  flip: svgL('<path d="M12 3v18" stroke-dasharray="2.500 3"/><path d="M8.500 6H4v12h4.500M15.500 6H20v12h-4.500"/>'), copy: svgL('<rect x="4" y="4" width="11" height="12" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V9"/>'), book: svgL('<circle cx="6.500" cy="6.500" r="2.500"/><circle cx="17.500" cy="6.500" r="2.500"/><circle cx="12" cy="13" r="8" fill="#ffd0da"/><path d="M9.200 12v.4M14.800 12v.4M10.500 16q1.500 1.200 3 0"/>', 1.9), spin: svgL('<path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20.500 3v4.500H16"/>'),
+  tap: svgL('<path d="M9 12V5.500a1.700 1.700 0 0 1 3.400 0V11l5 1.200a2.200 2.200 0 0 1 1.700 2.500L18.300 20h-7L6.500 14.500a1.600 1.600 0 0 1 2.500-1.800z"/>', 2), same: '<svg viewBox="0 0 24 24" stroke="#5a3f38" stroke-width="1.8"><circle cx="7.500" cy="7.500" r="4" fill="#f2688a"/><circle cx="17" cy="11" r="3" fill="#f2688a"/><circle cx="9.500" cy="17.500" r="3.500" fill="#f2688a"/></svg>', loop: svgL('<path d="M12 4c6 0 9 3 8.500 7.500S16 20 11 20 3.500 16 4 11.500 7 4 12 4z" stroke-dasharray="3.500 3.500"/>'),
+  zoom: svgL('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 7.800v5.400M7.800 10.500h5.400"/>'), zout: svgL('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M7.800 10.500h5.400"/>'),
+  in: svgL('<path d="M3 19h3c0-13 12-13 12 0h3"/><path d="M12 15V6M9 8.500l3-3 3 3"/>', 2), out: svgL('<path d="M3 8h3c0 13 12 13 12 0h3"/><path d="M12 3v9M9 9.500l3 3 3-3"/>', 2), sharp: svgL('<path d="M3 19h4c3 0 4-6 5-14 1 8 2 14 5 14h4"/>'), flat: svgL('<path d="M3 17h18"/><path d="M3 11q1.500-4 3 0t3 0 3 0 3 0 3 0 3 0" stroke-width="1.500"/>'), whole: svgL('<circle cx="12" cy="12" r="9" fill="#5a3f38"/><path d="M12 7.500v9M7.500 12h9" stroke="#fff"/>', 2),
+  both: '<svg viewBox="0 0 24 24" stroke="#5a3f38" stroke-width="2"><rect x="9" y="3" width="11" height="14" rx="4" fill="none" stroke-dasharray="3 2.2"/><rect x="4" y="7" width="11" height="14" rx="4" fill="#5a3f38"/></svg>', line: '<svg viewBox="0 0 24 24" stroke="#5a3f38" stroke-width="2.2" stroke-linecap="round" fill="#5a3f38"><path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>', maru: '<svg viewBox="0 0 24 24" fill="none" stroke="#5a3f38" stroke-width="2.2"><circle cx="12" cy="12" r="8.500"/></svg>', fill: '<svg viewBox="0 0 24 24" fill="#5a3f38"><path d="M11 3l8 8-7.5 7.5a2 2 0 0 1-2.8 0L4 13.800a2 2 0 0 1 0-2.800L10 5 8 3l1.300-1.300zM20 14s2 2.800 2 4.500a2 2 0 0 1-4 0C18 16.800 20 14 20 14z"/></svg>', erase: '<svg viewBox="0 0 24 24" fill="none" stroke="#5a3f38" stroke-width="2" stroke-linejoin="round"><path d="M3.500 15.500L14 5l6 6-9 9H7z"/><path d="M9 10l6 6" /></svg>', sym: '<svg viewBox="0 0 24 24" fill="#5a3f38"><path d="M11.300 2h1.500v20h-1.500z" opacity=".5"/><path d="M9 6v12H2zM15 6v12h7z"/></svg>' };
+// 色：いつもの16色と、自分で足した1色（mine）と「＋」
+let mine = ''; try { mine = localStorage.getItem('nui-mine') || ''; } catch (e) {} if (!/^#[0-9a-f]{6}$/.test(mine)) mine = '#f6c9a6';
+const dots = l => l.map(c => `<i data-c="${c}" style="background:${c}"></i>`).join(''), MORE = '<i class="more" data-more="1">＋</i>', MINE = '<i class="mine"></i>';
+$('colors').innerHTML = dots(COLORS.slice(0, 8)) + MINE + dots(COLORS.slice(8)) + MORE;
+function setMine(c) { if (c && !COLORS.includes(c)) { mine = c; try { localStorage.setItem('nui-mine', c); } catch (e) {} } document.querySelectorAll('i.mine').forEach(i => { i.style.background = mine; i.dataset.c = mine; }); }
+const hsl = (h, s, l) => { const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+$('cgrid').innerHTML = [0.93, 0.83, 0.72, 0.61, 0.5, 0.38, 0.25].map((l, y) => dots([hsl(0, 0, [1, 0.86, 0.72, 0.56, 0.4, 0.24, 0.07][y]), ...[[0, 0.85], [18, 0.62], [32, 0.95], [50, 0.98], [85, 0.65], [145, 0.6], [185, 0.75], [213, 0.85], [268, 0.65], [332, 0.85]].map(([h, s]) => hsl(h, s, l))])).join('');
+let onColor = null;
+function openColors(f) { onColor = f; $('csPick').style.display = S.scr === 'draw' && D.tab === 'paint' ? '' : 'none'; $('cs').classList.add('on'); sfx('pick', 0.8); }
+function closeColors() { $('cs').classList.remove('on'); }
+function takeColor(c) { closeColors(); setMine(c); if (onColor) onColor(c); }
+$('cgrid').onclick = e => { if (e.target.dataset.c) takeColor(e.target.dataset.c); }; $('csOwn').onchange = e => takeColor(e.target.value); $('csX').onclick = () => { closeColors(); sfx('btn', 0.6); }; $('cs').onclick = e => { if (e.target === $('cs')) closeColors(); };
+$('csPick').onclick = () => { closeColors(); D.tool = 'pick'; sfx('pick', 0.8); ui(); note('とりたい色を、押してね'); };
+document.querySelectorAll('[data-ic]').forEach(b => b.insertAdjacentHTML('afterbegin', ICON[b.dataset.ic]));
+const mixHex = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), k)).toString(16).padStart(2, '0')).join('');
+const soft = p => !!NUI.SOFT[p.id], kindOf = k => PARTS.find(v => (v.key || v.id) === k);
+// 縫いつける部品の、新しい1つ分の数値
+const nuno = (k, x, y, c) => ({ id: 'nuno', x, y, s: k.size, l: k.l, k: k.k, f: k.f, t: k.t || 0, z: k.z || 0, b: 0, r: x < AW / 2 ? k.r : -k.r, m: 0, c, c2: mixHex(c, '#fff3dc', 0.72) });
+const tmpC = NUI.mk(AW, AH), tmp = tmpC.getContext('2d');
+$('plist').innerHTML = PARTS.map(p => `<button data-k="${p.key || p.id}"><canvas width="80" height="80"></canvas>${p.name}</button>`).join('');
+document.querySelectorAll('#plist button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'), v = kindOf(b.dataset.k), k = v.id;
+  if (v.key === 'kiru') { c.lineCap = c.lineJoin = 'round'; c.fillStyle = '#c98d55'; c.beginPath(); c.ellipse(40, 62, 32, 18, 0, 0, 7); c.fill(); c.fillStyle = '#f2688a'; c.beginPath(); c.moveTo(22, 36); c.quadraticCurveTo(26, 8, 34, 6); c.quadraticCurveTo(48, 12, 54, 36); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.setLineDash([7, 8]); c.beginPath(); c.moveTo(14, 42); c.lineTo(64, 42); c.stroke(); c.setLineDash([]); return; }
+  if (!k) { c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#c98d55'; c.lineWidth = 5; c.setLineDash([9, 9]); c.beginPath(); c.ellipse(36, 44, 26, 24, 0, 0, 7); c.stroke(); c.setLineDash([]); c.fillStyle = '#f2688a'; c.beginPath(); c.moveTo(34, 52); c.lineTo(38, 38); c.lineTo(64, 12); c.lineTo(74, 22); c.lineTo(48, 48); c.fill(); return; }
+  if (k === 'nuno') { const up = v.r > 2; drawPart(c, { ...nuno(v, 40, 40, '#c98d55'), t: 0, z: 0, s: v.l ? 27 : 54, r: up ? 2.7 : 0.6, x: v.l ? up ? 49 : 54 : 40, y: v.l ? up ? 56 : 20 : 40 }); return; }
+  drawPart(c, { id: k, x: 40, y: k === 'ribbon' ? 32 : 40, s: k === 'ribbon' ? 70 : k === 'cheek' ? 62 : 52, r: 0 }); });
+
+// 布の部品の中心線（紙の上）。a は根もと 0 〜 先 1、w はそこの太さ
+function spine(p) {
+  const R = p.s / 2 * (p.w || 1), L = p.s * p.l, ct = Math.cos(p.t || 0), r = p.r || 0, b = (p.b || 0) * (p.flip ? -1 : 1), n = Math.max(2, Math.ceil(L / clamp(R * Math.min(1, p.k ?? 1), 1.2, 7)) + 1), out = [];
+  for (let i = 0; i <= n; i++) { const a = i / n, th = b * a, u = Math.abs(b) > 0.02 ? L * (1 - Math.cos(th)) / b : 0, v = (Math.abs(b) > 0.02 ? L * Math.sin(th) / b : L * a) * ct; out.push({ a, x: p.x + u * Math.cos(r) - v * Math.sin(r), y: p.y + u * Math.sin(r) + v * Math.cos(r), w: R * lerp(1, p.k ?? 1, a) }); }
+  return out;
+}
+function drawSoft(g, p) {
+  if (p.id === 'kaita') { const A = NUI.ARTS[p.a]; if (!A) return; const e = p.s / A.n, r = p.r || 0, dx = A.dx * (p.flip ? -1 : 1), an = Math.atan2(dx * Math.sin(r) + A.dy * Math.cos(r), dx * Math.cos(r) - A.dy * Math.sin(r)); g.save(); g.shadowColor = '#3a1c10b0'; g.shadowBlur = 5; g.translate(p.x, p.y); g.rotate(an); g.scale(Math.max(0.12, Math.cos(p.t || 0)), 1); g.rotate(-an); g.rotate(r); g.scale(p.flip ? -e : e, e); g.drawImage(A.pre, -A.px, -A.py); g.restore(); return; }
+  const list = spine(p), edge = mixHex(p.c, '#3a1c10', 0.38), n = list.length - 1, blob = (h, d, c, a0 = 0, a1 = 1, k = 1) => { h.fillStyle = c; for (const o of list) if (o.a >= a0 - 1e-6 && o.a <= a1 + 1e-6) { h.beginPath(); h.arc(o.x, o.y, Math.max(0.8, o.w * k + d), 0, 7); h.fill(); } };
+  blob(g, 1.5, edge); blob(g, -2, p.c); if (!p.m) return;
+  tmp.setTransform(1, 0, 0, 1, 0, 0); tmp.globalCompositeOperation = 'source-over'; tmp.clearRect(0, 0, AW, AH); blob(tmp, -2, p.c); tmp.globalCompositeOperation = 'source-atop'; tmp.fillStyle = p.c2;
+  const tip = list[n], r = p.s / 2 * (p.w || 1), L = Math.max(1, p.s * p.l), bend = (p.b || 0) * (p.flip ? -1 : 1);
+  if (p.m === 1) { if (Math.abs(p.t || 0) > 0.6) { tmp.beginPath(); tmp.arc(tip.x, tip.y, tip.w * 0.72, 0, 7); tmp.fill(); } else { const dx = -Math.sin(p.r || 0), dy = Math.cos(p.r || 0), q = p.l > 0.3 ? list[Math.floor(n * 0.75)] : { x: p.x + dx * r * 0.3, y: p.y + dy * r * 0.3 }; tmp.save(); tmp.translate(q.x, q.y); tmp.rotate(Math.atan2(dy, dx) - bend * 0.8); tmp.fillRect(0, -400, 800, 800); tmp.restore(); } }
+  if (p.m === 2) blob(tmp, 0, p.c2, 0.05, 0.95, 0.58);
+  if (p.m > 2) { const k = Math.max(3, Math.round((1 + p.l) * 3)), hh = (L + p.s) / k; tmp.save(); for (let i = 0; i < k; i++) { const v = (i + 0.5) * hh - r, c = clamp(v / L, 0, 1), o = list[Math.round(c * n)], ex = v < 0 ? v : v > L ? v - L : 0; tmp.setTransform(1, 0, 0, 1, o.x, o.y); tmp.rotate((p.r || 0) - bend * c); if (p.m === 3) { if (i % 2) tmp.fillRect(-o.w - 2, ex - hh / 2, o.w * 2 + 4, hh); } else for (let x = -6; x <= 6; x++) { if (Math.abs(x) * r * 0.62 > o.w) continue; tmp.beginPath(); tmp.arc((x + (i % 2 ? 0.5 : 0)) * r * 0.62, ex, r * 0.14, 0, 7); tmp.fill(); } } tmp.restore(); }
+  g.drawImage(tmpC, 0, 0);
+}
+// 紙の上の点が、その部品の上かどうか（0 より小さければ上）
+function onPart(p, x, y) {
+  if (p.id === 'nuno') return Math.min(...spine(p).map(o => Math.hypot(o.x - x, o.y - y) - Math.max(o.w, 14)));
+  if (p.id === 'kaita') { const A = NUI.ARTS[p.a]; if (!A) return 99; const e = p.s / A.n, r = -(p.r || 0), dx = x - p.x, dy = y - p.y, u = (dx * Math.cos(r) - dy * Math.sin(r)) * (p.flip ? -1 : 1) / e + A.px, v = (dx * Math.sin(r) + dy * Math.cos(r)) / e + A.py; if (u < 0 || v < 0 || u >= AW || v >= AH) return 99; A.hit = A.hit || A.pre.getContext('2d').getImageData(0, 0, AW, AH).data; return A.hit[((v | 0) * AW + (u | 0)) * 4 + 3] > 60 ? -10 : 99; }
+  return Math.hypot(p.x - x, p.y - y) - Math.max(34, p.s / 2 + 10);
+}
+function drawPart(g, p) {
+  if (D.hop && D.hop.l.includes(p)) { const y = D.hop.y; g.save(); g.translate(0, y); const h = D.hop; D.hop = null; drawPart(g, p); D.hop = h; g.restore(); return; }
+  if (soft(p)) return drawSoft(g, p); const tone = (a, b) => p.c ? [mixHex(p.c, '#ffffff', a), mixHex(p.c, '#000000', b)] : 0;
+  const r = p.s / 2; g.save(); g.translate(p.x, p.y); g.rotate(p.r || 0);
+  const ball = (c1, c2, rr = r) => { const gr = g.createRadialGradient(-rr * 0.35, -rr * 0.4, rr * 0.05, 0, 0, rr); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; };
+  if (p.id === 'eye') { ball(...(tone(0.35, 0.35) || ['#6a5a58', '#120c0c'])); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-r * 0.32, -r * 0.4, r * 0.2, r * 0.26, 0.5, 0, 7); g.fill(); }
+  if (p.id === 'goro') { ball('#ffffff', '#d9d4d0'); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.fillStyle = p.c || '#161010'; g.beginPath(); g.arc(0, r * 0.34, r * 0.55, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-r * 0.2, r * 0.12, r * 0.12, 0, 7); g.fill(); }
+  if (p.id === 'button') { ball(...(tone(0.25, 0.12) || ['#c08a62', '#7a4c30'])); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.strokeStyle = p.c ? mixHex(p.c, '#000000', 0.35) : '#5f3820'; g.lineWidth = r * 0.12; g.beginPath(); g.arc(0, 0, r * 0.7, 0, 7); g.stroke(); g.strokeStyle = '#f3e6cf'; g.lineWidth = r * 0.16; g.lineCap = 'round'; g.beginPath(); g.moveTo(-r * 0.28, -r * 0.28); g.lineTo(r * 0.28, r * 0.28); g.moveTo(r * 0.28, -r * 0.28); g.lineTo(-r * 0.28, r * 0.28); g.stroke(); }
+  if (p.id === 'nose') { ball(...(tone(0.3, 0.2) || ['#6b4a46', '#1f1211'])); g.beginPath(); g.moveTo(-r, -r * 0.4); g.quadraticCurveTo(0, -r * 0.95, r, -r * 0.4); g.quadraticCurveTo(r * 1.05, r * 0.1, 0, r * 0.72); g.quadraticCurveTo(-r * 1.05, r * 0.1, -r, -r * 0.4); g.fill(); }
+  if (p.id === 'kuchi') { g.strokeStyle = p.c || '#3a2620'; g.lineWidth = r * 0.17; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -r * 0.75); g.lineTo(0, -r * 0.28); g.moveTo(0, -r * 0.28); g.arc(-r * 0.42, -r * 0.28, r * 0.42, 0, Math.PI * 0.82); g.moveTo(r * 0.42 + r * 0.42 * Math.cos(Math.PI * 0.18), -r * 0.28 + r * 0.42 * Math.sin(Math.PI * 0.18)); g.arc(r * 0.42, -r * 0.28, r * 0.42, Math.PI * 0.18, Math.PI); g.stroke(); }
+  if (p.id === 'cheek') { const gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.5), cc = p.c || '#f46078'; gr.addColorStop(0, cc + 'bf'); gr.addColorStop(0.45, cc + '73'); gr.addColorStop(1, cc + '00'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r * 1.5, 0, 7); g.fill(); }
+  if (p.id === 'heart') { ball(...(tone(0.25, 0.1) || ['#ff7d8e', '#d93a50'])); g.beginPath(); g.moveTo(0, r * 0.95); g.bezierCurveTo(-r * 1.6, -r * 0.1, -r * 0.9, -r * 1.15, 0, -r * 0.45); g.bezierCurveTo(r * 0.9, -r * 1.15, r * 1.6, -r * 0.1, 0, r * 0.95); g.fill(); }
+  if (p.id === 'ribbon') { for (const s of [-1, 1]) { g.fillStyle = p.c ? mixHex(p.c, '#000000', 0.25) : '#b82a42'; g.beginPath(); g.moveTo(0, 0); g.lineTo(s * r * 0.55, r * 0.95); g.lineTo(s * r * 0.2, r * 0.9); g.fill(); ball(...(tone(0.2, 0.12) || ['#f4657c', '#c92f48']), r * 1.1); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(s * r * 0.5, -r * 0.8, s * r * 1.05, -r * 0.6, s * r, 0); g.bezierCurveTo(s * r * 1.05, r * 0.6, s * r * 0.5, r * 0.7, 0, 0); g.fill(); } g.fillStyle = p.c || '#d93a54'; g.beginPath(); g.ellipse(0, 0, r * 0.2, r * 0.24, 0, 0, 7); g.fill(); }
+  g.restore();
+}
+// 奥の布・手前の布・目や鼻の順
+const behind = p => soft(p) && (p.z || 0) < -0.2, rank = p => soft(p) ? behind(p) ? 0 : 1 : 2, sorted = l => [...l].sort((a, b) => rank(a) - rank(b));
+// 部品の向きと長さ（描いた形は大きさ）を変えるつまみ
+const reach = A => A.reach = A.reach || (() => { const d = A.pre.getContext('2d').getImageData(0, 0, AW, AH).data; let m = 0; for (let y = 0; y < AH; y += 4) for (let x = 0; x < AW; x += 4) if (d[(y * AW + x) * 4 + 3] > 60) m = Math.max(m, (x - A.px) * A.dx + (y - A.py) * A.dy); return m / A.n; })();
+const grip = p => { const A = p.id === 'kaita' && NUI.ARTS[p.a], r = p.r || 0, u = A ? A.dx * (p.flip ? -1 : 1) : 0, v = A ? A.dy : 1, dx = u * Math.cos(r) - v * Math.sin(r), dy = u * Math.sin(r) + v * Math.cos(r), l = (A ? p.s * reach(A) : p.s * (p.l * Math.max(0.25, Math.cos(p.t || 0)) + Math.max(1, p.k) * (p.w || 1) / 2)) + 20; return { x: clamp(p.x + dx * l, 18, AW - 18), y: clamp(p.y + dy * l, 18, AH - 18), dx, dy }; };
+const listOf = q => (PAGE.find(p => p.parts.includes(q)) || PAGE[0]).parts, paired = () => S.scr === 'make' ? T.sym : D.sym, mates = q => q ? listOf(q).filter(p => p === q || paired() && p.pid && p.pid === q.pid) : [];
+// 体の形（表・裏）。描いた部品の根もとや、奥の部品の見え方に使う
+let bodyC = {};
+function bodyOf() {
+  const key = PAGE[0].rev || 0; if (bodyC.key === key) return bodyC;
+  const o = PAGE[0].drawn ? NUI.outline(art) : null, f = NUI.mk(AW, AH), g = f.getContext('2d'); if (o) { g.translate(AW, 0); g.scale(-1, 1); g.drawImage(o.alpha, 0, 0); }
+  return bodyC = { key, alpha: [f, o && o.alpha], on: (b, x, y) => !!(o && x >= 0 && y >= 0 && x < AW && y < AH && o.mask[(y | 0) * AW + (b ? x | 0 : AW - 1 - (x | 0))]) };
+}
+function drawParts(g, list, b) {
+  const far = list.filter(behind); if (far.length) { for (const p of far) drawPart(g, p); const a = bodyOf().alpha[b]; if (a) { g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.72; g.drawImage(a, 0, 0); g.restore(); } }
+  for (const p of sorted(list)) if (!behind(p)) drawPart(g, p);
+}
+// できあがりの札や画像に入れる、もとの絵（奥の部品は絵の後ろに）
+function drawUnder(g, list) { const far = (list || []).filter(behind); if (far.length) { const o = NUI.mk(AW, AH), k = o.getContext('2d'); for (const p of far) drawPart(k, p); g.globalCompositeOperation = 'destination-over'; g.drawImage(o, 0, 0); g.globalCompositeOperation = 'source-over'; } for (const p of sorted(list || [])) if (!behind(p)) drawPart(g, p); }
+function drawOv() {
+  og.clearRect(0, 0, AW, AH); const b = D.side === 2 ? D.host : D.side; ov.style.opacity = D.side === 2 ? 0.35 : 1;
+  drawParts(og, D.warp ? PAGE[b].parts.filter(p => !D.warp.m.includes(p)) : PAGE[b].parts, b); if (D.cut) drawCut(); if (D.warp) drawWarp();
+  if (D.sym) { og.strokeStyle = '#f2688a66'; og.lineWidth = 2; og.setLineDash([8, 10]); og.beginPath(); og.moveTo(AW / 2, 10); og.lineTo(AW / 2, AH - 10); og.stroke(); og.setLineDash([]); }
+  if (D.sel && !D.warp && D.tab === 'parts' && D.side < 2) for (const p of mates(D.sel)) { og.strokeStyle = '#f2688a'; og.lineWidth = 3; og.setLineDash([9, 7]); og.beginPath(); if (p.id === 'nuno') { const l = spine(p), a = l[0], z = l[l.length - 1]; og.arc((a.x + z.x) / 2, (a.y + z.y) / 2, Math.hypot(a.x - z.x, a.y - z.y) / 2 + Math.max(a.w, z.w) + 10, 0, 7); } else og.arc(p.x, p.y, p.id === 'kaita' ? 9 : p.s / 2 + 12, 0, 7); og.stroke(); og.setLineDash([]); if (soft(p)) { const h = grip(p); og.fillStyle = '#fff'; og.beginPath(); og.arc(h.x, h.y, 17, 0, 7); og.fill(); og.stroke(); og.fillStyle = '#f2688a'; og.beginPath(); og.arc(h.x, h.y, 8, 0, 7); og.fill(); } }
+  drawKnobs();
+  $('hint').style.display = D.drawn || D.parts.length ? 'none' : 'flex';
+}
+function ui() {
+  if (ui.was !== D.tab + D.side) { ui.was = D.tab + D.side; $('note').style.opacity = 0; }
+  document.querySelectorAll('#colors i').forEach(i => i.classList.toggle('on', i.dataset.c === D.color && D.tool !== 'erase'));
+  document.querySelectorAll('.pens button').forEach(b => { const p = b.dataset.p; b.classList.toggle('on', p === 'sym' ? D.sym : p === 'free' ? !D.shape : p === 'line' || p === 'maru' || p === 'kaku' ? D.shape === p : p === 'pen' || p === 'fill' || p === 'erase' ? D.tool === p : +p === D.size); });
+  document.querySelectorAll('#plist button').forEach(b => b.classList.toggle('on', b.dataset.k === D.kind && !D.sel));
+  $('tools').dataset.tab = D.tab; $('tools').dataset.tool = D.tool; $('draw').classList.toggle('s2', D.tab === 'parts'); drawSteps();
+  const b = D.side === 2 ? D.host : D.side, pc = D.side === 2; $('hint').innerHTML = pc ? '<span>くっつける物を、<br>つけたい所に描いてね</span>' : D.side ? '' : `<span>ここに描いてね<br>へたでも、だいじょうぶ<br><small>「ぬりえ」から始めてもいいよ</small></span>`; $('zoom').innerHTML = D.zoom ? ICON.zout + '元の大きさ' : ICON.zoom + '大きくする'; $('zoom').classList.toggle('aim', !!D.aim); $('flip').innerHTML = ICON.flip + (D.side ? '表にもどる' : 'うらにかく'); $('paper').classList.toggle('back', !!b); $('draw').classList.toggle('back', D.side === 1); $('draw').classList.toggle('piece', pc); const held = D.tab === 'parts' && !!D.sel, ok = held || !!D.warp || !!D.stamp; for (const [k, v] of [['cut', D.cut], ['warp', D.warp], ['stamp', D.stamp], ['busy', D.cut || D.warp || D.stamp], ['held', held]]) $('draw').classList.toggle(k, !!v); $('toMake').classList.toggle('ok', ok && !pc); $('toMake').disabled = !!D.cut && (!D.cut.length || D.cut.some(c => c.bad)); if (D.cut) drawCutBar(); $('toMake').textContent = D.cut ? '部品にする' : pc ? 'これをくっつける' : ok ? 'これでOK' : D.tab === 'parts' ? 'ぬいぐるみにする' : 'つぎへ'; $('undo').disabled = !D.undo.length; drawOv();
+}
+function drawCutBar() {
+  document.querySelectorAll('#cutWay button').forEach(b => b.classList.toggle('on', b.dataset.w === D.way)); $('cutSym').classList.toggle('on', D.sym); const l = D.cut.filter(c => c.pts && c.things.length); $('cutOnly').style.display = l.length ? '' : 'none'; $('cutOnly').classList.toggle('on', l.some(c => c.only)); $('cutNone').disabled = !D.cut.length;
+  const s = CUTSAY[D.way]; $('cutSay').innerHTML = D.cut.length ? `<b>色がついた所が、部品になるよ</b><br>${D.cut.some(c => c.pts) ? CUTSAY.loop[1] : 'もう一度押すと、はずれるよ'}` : `<b>${s[0]}</b><br>${s[1]}`;
+}
+const bumpRev = (k = D.side) => { PAGE[k].rev = (PAGE[k].rev || 0) + 1; };
+function keepUndo() { const c = NUI.mk(AW, AH); c.getContext('2d').drawImage(G2[D.side].canvas, 0, 0); if (D.tab !== 'parts') bumpRev(); D.undo.push({ c, parts: JSON.stringify(D.parts), drawn: D.drawn, lay: D.lay }); if (D.undo.length > 24) D.undo.shift(); $('undo').disabled = false; }
+let noteT = 0; function note(s) { $('note').textContent = s; $('note').style.cssText = D.tab === 'parts' ? 'top:8px;bottom:auto' : ''; $('note').style.opacity = 1; clearTimeout(noteT); noteT = setTimeout(() => { $('note').style.opacity = 0; }, 2200); }
+$('undo').onclick = () => { const u = D.undo.pop(); if (!u) return; bumpRev(); const g = pg(); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, AW, AH); g.drawImage(u.c, 0, 0); D.parts = JSON.parse(u.parts); D.drawn = u.drawn; D.lay = u.lay; D.sel = null; sfx('undo', 0.6); ui(); };
+$('clear').onclick = () => { if (!D.drawn && !D.parts.length) return; keepUndo(); bumpRev(); pg().clearRect(0, 0, AW, AH); D.parts = []; D.lay = []; D.sel = null; D.drawn = false; sfx('trash', 0.7); ui(); };
+// 紙の色：見やすくするためだけの色。ぬいぐるみには入らない
+let paper = PAPERS[0]; try { const c = localStorage.getItem('nui-paper'); if (PAPERS.includes(c)) paper = c; } catch (e) {}
+function setPaper() { const r = $('paper').style, lum = [1, 3, 5].reduce((a, i, k) => a + parseInt(paper.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0); r.setProperty('--paper', paper); r.setProperty('--paperB', mixHex(paper, '#b08a6a', 0.22)); r.setProperty('--pen', lum < 120 ? '#e9e0ea' : lum > 245 ? '#a88a7b' : '#5f5560'); $('papers').firstChild.style.background = paper; }
+setPaper();
+$('papers').onclick = () => { paper = PAPERS[(PAPERS.indexOf(paper) + 1) % PAPERS.length]; try { localStorage.setItem('nui-paper', paper); } catch (x) {} sfx('pick', 0.8); setPaper(); };
+function useColor(c) { D.color = c; if (D.tool === 'erase' || D.tool === 'pick') D.tool = 'pen'; setMine(); ui(); }
+$('colors').onclick = e => { if (st) return; if (e.target.dataset.more) return openColors(useColor); const c = e.target.dataset.c; if (!c) return; D.color = c; if (D.tool === 'erase' || D.tool === 'pick') D.tool = 'pen'; sfx('pick', 0.8, 0.9 + COLORS.indexOf(c) * 0.03); ui(); };
+// 大きくする：押した所を中心に、紙を2.5倍にする。細かい顔をかくため
+function setZoom(p) { D.zoom = p; D.aim = false; const z = $('zoomer').style; if (p) z.transformOrigin = `${p.x / AW * 100}% ${p.y / AH * 100}%`; z.transform = p ? 'scale(2.5)' : ''; }
+$('zoom').onclick = () => { if (st) return; if (D.zoom) setZoom(null); else { D.aim = !D.aim; if (D.aim) note('大きくしたい所を、押してね'); } sfx('pick', 0.8); ui(); };
+const PULL = { line: '引っぱると、まっすぐな線になるよ', maru: '引っぱると、まるになるよ', kaku: '引っぱると、四角になるよ' };
+document.querySelectorAll('.pens').forEach(l => { l.onclick = e => { const b = e.target.closest('button'); if (!b || st) return; const p = b.dataset.p; if (p === 'sym') { D.sym = !D.sym; note(D.sym ? SAY.sym : SAY.one); } else if (p === 'pen' || p === 'fill' || p === 'erase') D.tool = p; else if (p === 'free') D.shape = ''; else if (p === 'line' || p === 'maru' || p === 'kaku') { D.shape = p; note(PULL[p]); } else D.size = +p; sfx('pick', 0.8); ui(); }; });
+// 上の「1 絵をかく・2 目や耳をつける・3 わたを入れる」。押せば、その番へ行ける
+function drawSteps() { if (S.scr !== 'draw' && D.zoom) setZoom(null); const n = S.scr === 'make' ? 3 : D.tab === 'parts' ? 2 : 1; document.querySelectorAll('#steps button').forEach(b => b.classList.toggle('on', +b.dataset.g === n)); $('steps').classList.toggle('piece', S.scr === 'draw' && D.side === 2); }
+const calmDown = () => { D.cut = D.sv = D.warp = D.stamp = null; };
+function goStep(n) { if (st) return; calmDown(); if (S.scr === 'make') { if (n < 3) leaveMake(n); return; } if (n === 3) { startMake(); return; } D.tab = n === 2 ? 'parts' : 'paint'; D.sel = null; D.arm = false; sfx('pick', 0.8); ui(); }
+$('steps').onclick = e => { const b = e.target.closest('button'); if (b) goStep(+b.dataset.g); }; $('goBack').onclick = () => goStep(1);
+// 紙をうらがえす。裏には、できあがりの形と、何も描かなかった時の色が出る
+$('flip').onclick = e => {
+  e.stopPropagation(); if (st) return;
+  if (!D.side) { D.out = PAGE[0].drawn ? NUI.outline(art) : null; if (!D.out) { note('さきに、表を描いてね'); sfx('undo', 0.6); return; } const b = bgC.getContext('2d'); b.clearRect(0, 0, AW, AH); b.save(); b.shadowColor = '#5a331c70'; b.shadowBlur = 12; b.drawImage(D.out.back, 0, 0); b.restore(); const u = `url(${D.out.alpha.toDataURL()})`; for (const k of ['maskImage', 'webkitMaskImage']) artB.style[k] = u; for (const k of ['maskSize', 'webkitMaskSize']) artB.style[k] = '100% 100%'; }
+  sfx('tag', 0.7); const turnTo = () => { D.side = D.side ? 0 : 1; D.sel = null; ui(); $('paper').classList.remove('edge'); if (D.side && !D.drawn && !D.parts.length) note('後ろから見たところ。描かなくてもOK'); }; if (calm) turnTo(); else { $('paper').classList.add('edge'); setTimeout(turnTo, 130); }
+};
+// 塗り絵の下絵をえらぶ（今の絵は「もどす」で戻せる）
+$('nurie').onclick = () => {
+  if (st) return; if (!$('slist').children.length) for (const v of NURIE) { const b = document.createElement('button'), c = NUI.mk(300, 330), g = c.getContext('2d'); g.scale(0.5, 0.5); for (const p of v.parts.filter(behind)) drawPart(g, p); v.paint(g); for (const p of sorted(v.parts)) if (!behind(p)) drawPart(g, p); b.append(c, v.name); b.onclick = () => pickNurie(v); $('slist').append(b); }
+  $('sheet').classList.add('on'); sfx('pick', 0.8);
+};
+$('sheetX').onclick = () => { $('sheet').classList.remove('on'); sfx('btn', 0.6); }; $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').classList.remove('on'); };
+function pickNurie(v) { $('sheet').classList.remove('on'); keepUndo(); bumpRev(0); ag.clearRect(0, 0, AW, AH); v.paint(ag); D.lay = []; D.parts = JSON.parse(JSON.stringify(v.parts)); D.drawn = D.filled = true; D.sel = null; D.tab = 'paint'; D.tool = 'fill'; if (D.color === COLORS[0]) D.color = COLORS[3]; sfx('part', 0.9); ui(); note('色をえらんで、ぬりたい所を押してね'); }
+// 魚のように、表と裏を同じにする（左右は、ちゃんと裏から見た向きになる）
+$('copy').onclick = () => { if (!D.out || !D.side) return; keepUndo(); const g = pg(); g.clearRect(0, 0, AW, AH); g.drawImage(D.out.front, 0, 0); D.lay = []; D.parts = PAGE[0].parts.map(p => ({ ...p, x: AW - p.x, r: -(p.r || 0) })); D.drawn = true; D.sel = null; sfx('part', 0.9); ui(); };
+$('plist').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'kaku') return openPiece(); if (b.dataset.k === 'kiru') return openCut(); D.kind = b.dataset.k; D.arm = true; D.sel = null; sfx('pick', 0.8); ui(); note('絵の、つけたい所を押してね'); };
+// 部品の数値。[名前, 下, 上]
+const KNOB = { s: ['大きさ', 12, 360], l: ['長さ', 0, 4], k: ['先の太さ', 0.05, 2.2], w: ['太さ', 0.05, 2.2], f: ['前後のあつみ', 0.12, 1.5], b: ['まげる', -3, 3], r: ['向き', -Math.PI, Math.PI], t: ['たおす', -1.55, 1.55], z: ['前・後ろ', -1.1, 1.1] }, PAT = ['なし', '先だけ', '内がわ', 'しま', '水玉'];
+const knobsOf = q => !q || q.id === 'nuno' ? ['s', 'l', 'w', 'r', 'k', 'f', 'b', 't', 'z'] : q.id === 'kaita' ? ['s', 'f', 'r', 't', 'z'] : ['s', 'r'], mainOf = q => q.id === 'nuno' ? ['s', 'l', 'w', 'r'] : ['s', 'r'], topOf = (k, q) => k === 's' && q && q.id === 'kaita' ? 640 : KNOB[k][2];
+const turnOf = v => { while (v > Math.PI) v -= Math.PI * 2; while (v < -Math.PI) v += Math.PI * 2; return v; };
+$('pcol').innerHTML = dots(COLORS) + MINE + MORE; setMine();
+function drawKnobs() {
+  const q = D.sel, now = S.scr === 'make'; if (!st) $(now ? 'mpanel' : 'parts').classList.toggle('editing', !!q); if (!q) { D.tip = false; return; }
+  const all = knobsOf(q), ks = fine ? all : mainOf(q), key = ks.join(); if ($('kn').dataset.key !== key) { $('kn').dataset.key = key; $('kn').innerHTML = ks.map(k => `<label><span>${KNOB[k][0]}</span><input type="range" min="0" max="1" step="0.005" data-n="${k}"></label>`).join(''); }
+  document.querySelectorAll('#kn input').forEach(i => { const k = i.dataset.n, lo = KNOB[k][1], hi = topOf(k, q), v = q[k] ?? (k === 'f' ? 0.8 : k === 'w' ? 1 : 0); if (sliding !== k) i.value = k === 's' || k === 'w' ? Math.sqrt((v - lo) / (hi - lo)) : ((k === 'r' ? turnOf(v) : v) - lo) / (hi - lo); });
+  const show = (id, v) => { $(id).style.display = v ? '' : 'none'; }, cloth = q.id === 'nuno'; if (!q.m) D.tip = false;
+  $('kName').textContent = cloth ? '布の部品' : q.id === 'kaita' ? 'かいた物' : kindOf(q.id).name; show('kTwo', !now || q.pid); $('kTwo').classList.toggle('on', paired());
+  show('fineA', all.length > mainOf(q).length); $('fineA').textContent = fine ? 'かんたんに' : 'もっと細かく'; show('kPat', cloth); $('kPat').textContent = 'もよう：' + PAT[q.m || 0]; show('tipBtn', cloth && q.m); $('tipBtn').textContent = D.tip ? '色：もよう' : '色：全体'; show('kEdit', q.id === 'kaita'); show('kWarp', q.id === 'kaita'); show('pcol', q.id !== 'kaita');
+  document.querySelectorAll('#pcol i').forEach(i => i.classList.toggle('on', (D.tip ? q.c2 : q.c) === i.dataset.c));
+}
+// 部品の「もっと細かく」：開いたら、次に遊ぶ時も開いたまま
+let fine = false; try { fine = localStorage.getItem('nui-fine') === '1'; } catch (e) {}
+$('fineA').onclick = () => { fine = !fine; try { localStorage.setItem('nui-fine', fine ? '1' : '0'); } catch (e) {} sfx('pick', 0.8); drawKnobs(); if (making()) frame(); };
+const making = () => S.scr === 'make';
+// 変える前の形を覚える（お絵かきの時も、立体を見ている時も）
+function keepPart() { if (making()) keepMake(); else keepUndo(); }
+function changed(q, still) { if (making()) { const m = mates(q); for (const t of S.nui.parts) if (m.includes(t.q)) S.nui.update(t); drawKnobs(); if (!still) frame(); } else drawOv(); }
+// 前後の変化は、正面からは見えない。動かしている間だけ、横を向かせる
+let lookT = 0, lookBack = null;
+function sideLook() {
+  if (!making()) { note('横から見た形が変わるよ。3で、見てね'); return; }
+  if (lookBack === null) { lookBack = turn.home; turn.home = Math.round(turn.home / Math.PI) * Math.PI + 1.25; turn.v = 0; }
+  clearTimeout(lookT); lookT = setTimeout(() => { if (lookBack !== null && making()) turn.home = lookBack; lookBack = null; }, 1800);
+}
+let sliding = '';
+$('kn').addEventListener('input', e => {
+  const q = D.sel, k = e.target.dataset.n; if (!q || !k) return; if (sliding !== k) { sliding = k; keepPart(); } const lo = KNOB[k][1], hi = topOf(k, q), x = +e.target.value; let v = lo + (k === 's' || k === 'w' ? x * x : x) * (hi - lo); if ('brtz'.includes(k) && Math.abs(v) < (hi - lo) * 0.02) v = 0;
+  for (const p of mates(q)) p[k] = k === 'r' && p !== q ? -v : v; changed(q); if (k === 'f' || k === 'z') sideLook();
+});
+$('kn').addEventListener('change', () => { sliding = ''; if (making() && D.sel && !soft(D.sel)) remake(); });
+$('kPat').onclick = () => { const q = D.sel; if (!q) return; keepPart(); const m = ((q.m || 0) + 1) % PAT.length; for (const p of mates(q)) p.m = m; D.tip = false; sfx('pick', 0.8); changed(q); };
+$('kTwo').onclick = () => { const q = D.sel; sfx('pick', 0.8); if (making()) { T.sym = !T.sym; S.nui.sel = q ? mates(q) : null; S.nui.mark(); drawStuff(); drawKnobs(); frame(); } else { D.sym = !D.sym; ui(); } say(paired() ? SAY.sym : SAY.one); };
+const SAY = { sym: '右と左が、おなじになるよ', one: '右と左は、べつべつだよ', both: '表とうらが、おなじになるよ', solo: '表とうらは、べつべつだよ' }, say = t => { if (making()) $('how').firstChild.textContent = t; else note(t); };
+$('kDel').onclick = () => { const q = D.sel; if (!q) return; keepPart(); const m = mates(q); D.parts = D.parts.filter(p => !m.includes(p)); D.sel = null; sfx('undo', 0.7); ui(); };
+$('kDup').onclick = () => openStamp(); $('kWarp').onclick = () => openWarp(); $('warpBack').onclick = () => { if (!D.warp || st) return; D.warp.pts = D.warp.p0.map(p => ({ ...p })); warpDraw(); sfx('undo', 0.6); drawOv(); };
+$('cutWay').onclick = e => { const b = e.target.closest('button'); if (!b || st || !D.cut) return; D.way = b.dataset.w; sfx('pick', 0.8); ui(); }; $('cutNone').onclick = () => { if (!D.cut || st) return; D.cut = []; sfx('undo', 0.6); ui(); };
+$('cutSym').onclick = () => { if (st) return; D.sym = !D.sym; sfx('pick', 0.8); ui(); note(D.sym ? SAY.sym : SAY.one); }; $('cutOnly').onclick = () => { if (!D.cut || st) return; const l = D.cut.filter(c => c.pts && c.things.length), v = !l.some(c => c.only); for (const c of l) { c.only = v; c.bad = !v && c.count > sv().sil * 0.6; } sfx('pick', 0.8); ui(); note(v ? '中に描いた物だけを、部品にするよ' : 'かこんだ所を、そのまま切りとるよ'); };
+$('kEdit').onclick = () => { if (D.sel && !making()) openPiece(D.sel); };
+$('tipBtn').onclick = () => { D.tip = !D.tip; sfx('pick', 0.8); drawKnobs(); };
+$('pcol').addEventListener('click', e => { if (e.target.dataset.more) openColors(paintPart); else if (e.target.dataset.c) paintPart(e.target.dataset.c); });
+function paintPart(c) { const q = D.sel; if (!q) return; { keepPart(); for (const p of mates(q)) if (D.tip) p.c2 = c; else p.c = c; if (making() && !soft(q)) remake(); else changed(q); } sfx('pick', 0.8);  }
+// 縫いつける物を、紙に描く（q があれば、描きなおす）
+function openPiece(q) {
+  if (D.side === 2 || st) return; if (!PAGE[0].drawn) { note('さきに、体を描いてね'); sfx('undo', 0.6); return; }
+  D.host = D.side; D.sel = null; D.edit = null; D.side = 2; D.symWas = D.sym; D.tab = 'paint'; const g = G2[2]; g.clearRect(0, 0, AW, AH); Object.assign(PAGE[2], { parts: [], undo: [], drawn: false }); D.tool = 'pen';
+  if (q) { const m = mates(q); D.edit = m.find(p => !p.flip) || q; D.sym = m.length > 1; for (const p of m) { const A = NUI.ARTS[p.a], e = p.s / A.n; g.save(); g.translate(p.x, p.y); g.rotate(p.r || 0); g.scale(p.flip ? -e : e, e); g.imageSmoothingQuality = 'high'; g.drawImage(A.c, -A.px, -A.py); g.restore(); } D.drawn = true; } D.symSet = D.sym;
+  sfx('tag', 0.7); ui();
+}
+function closePiece() { D.side = D.host; if (D.sym === D.symSet) D.sym = D.symWas; D.tab = 'parts'; D.edit = null; G2[2].clearRect(0, 0, AW, AH); PAGE[2].drawn = false; ui(); }
+$('pieceBar').onclick = () => { sfx('btn', 0.6); if (D.cut) { D.cut = D.sv = null; ui(); } else if (D.warp) endWarp(false); else closePiece(); };
+function addPiece() {
+  if (!D.drawn) { note('くっつける物を、描いてね'); sfx('undo', 0.6); return; } const b = D.host, body = bodyOf(), E = D.edit, made = []; let hx = 0, hy = 0, n = 0; for (let y = 0; y < AH; y += 12) for (let x = 0; x < AW; x += 12) if (body.on(b, x, y)) { hx += x; hy += y; n++; }
+  NUI.split(artP).forEach((v, i) => {
+    const both = D.sym && (v.x0 >= 100 || v.x1 < 99); if (both && v.x0 >= 100) return;   // 左右おそろいで描いた物は、左の1つを写して右にも
+    const id = 'a' + Date.now().toString(36) + i, o = NUI.piece(id, v.c, (x, y) => body.on(b, x, y), [hx / n, hy / n]); if (!o) return;
+    const q = { id: 'kaita', a: id, x: o.x, y: o.y, s: o.s, r: 0, f: E ? E.f : 0.8, t: E ? E.t : 0, z: E ? E.z : o.over > 0.6 ? 0 : -0.45 }; made.push(q); if (both) { q.pid = id; made.push({ ...q, x: AW - q.x, flip: 1 }); }
+  });
+  if (!made.length) { note(WORDS.tooSmall); sfx('undo', 0.6); return; }
+  closePiece(); keepUndo(); if (E) { const m = mates(E); D.parts = D.parts.filter(p => !m.includes(p)); } D.parts.push(...made); D.sel = made[0]; sfx('part', 0.9); ui(); note('丸を引っぱると、向きと大きさが変わるよ');
+}
+
+// すきま（幅 r*2 ドットまで）をふさいで、中をさがす。見つかれば m をその形にする
+function seal(m, i0, like) {
+  const n = AW * AH, free = new Uint8Array(n); for (let i = 0; i < n; i++) free[i] = like(i) ? 1 : 0;
+  const grow = (a, r, v) => { const o = new Uint8Array(n).fill(1 - v), q = new Uint8Array(n).fill(1 - v); for (let y = 0; y < AH; y++) for (let x = 0, last = -1e9; x < AW + r; x++) { if (x < AW && a[y * AW + x] === v) last = x; if (x - r >= 0 && x - last <= 2 * r) o[y * AW + x - r] = v; } for (let x = 0; x < AW; x++) for (let y = 0, last = -1e9; y < AH + r; y++) { if (y < AH && o[y * AW + x] === v) last = y; if (y - r >= 0 && y - last <= 2 * r) q[(y - r) * AW + x] = v; } return q; };
+  for (const r of [4, 9, 15]) {
+    const open = grow(free, r, 0); let s0 = -1, bd = 1e9; const X = i0 % AW, Y = i0 / AW | 0; for (let v = -r * 2; v <= r * 2; v++) for (let u = -r * 2; u <= r * 2; u++) { const x = X + u, y = Y + v, d = u * u + v * v; if (x >= 0 && y >= 0 && x < AW && y < AH && open[y * AW + x] && d < bd) { bd = d; s0 = y * AW + x; } } if (s0 < 0) return false;
+    const k = new Uint8Array(n), st = [s0]; k[s0] = 1; let out = false; while (st.length && !out) { const i = st.pop(), x = i % AW; if (x <= r || x >= AW - 1 - r || i < AW * (r + 1) || i >= n - AW * (r + 1)) out = true; for (const j of [i - 1, i + 1, i - AW, i + AW]) if (j >= 0 && j < n && open[j] && !k[j]) { k[j] = 1; st.push(j); } }
+    if (out) continue; const w = grow(k, r + 1, 1); for (let i = 0; i < n; i++) m[i] = w[i] && free[i]; return true;
+  }
+  return false;
+}
+function floodFill(sx, sy, hexc) {
+  const G = pg(), only = D.side === 1 ? D.out.mask : null, im = G.getImageData(0, 0, AW, AH), d = im.data, n = AW * AH, same = (i, j) => Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]) + Math.abs(d[i * 4 + 3] - d[j * 4 + 3]) < 40, wide = (x, y) => x > 5 && y > 5 && x < AW - 6 && y < AH - 6 && [-5, 5, -5 * AW, 5 * AW].every(o => same(y * AW + x, y * AW + x + o));
+  // 細い線の上を押した時は、すぐとなりの面をぬる
+  // ただし、線でかこんだ小さな所（ひげ・まゆ毛など）を押したのなら、そこをぬる
+  const tiny = () => { const i0 = sy * AW + sx, seen = new Set([i0]), q = [i0]; let out = 0, big = 0; while (q.length) { const i = q.pop(); if (seen.size > 5000) return false; for (const o of [-1, 1, -AW, AW]) { const j = i + o, x = j % AW; if (j < 0 || j >= n || x < 1 || x > AW - 2) return false; if (same(i0, j)) { if (!seen.has(j)) { seen.add(j); q.push(j); } } else { const k = i + o * 7; out++; if (k >= 0 && k < n && wide(k % AW, k / AW | 0)) big++; } } } return seen.size > 12 && big < out * 0.5; };
+  if (!wide(sx, sy) && !tiny()) look: for (let r = 2; r < 20; r += 2) for (let a = 0; a < 16; a++) { const x = Math.round(sx + Math.cos(a * 0.3927) * r), y = Math.round(sy + Math.sin(a * 0.3927) * r); if (wide(x, y) && d[(y * AW + x) * 4 + 3] > 140) { sx = x; sy = y; break look; } }
+  const i0 = sy * AW + sx, t = [d[i0 * 4], d[i0 * 4 + 1], d[i0 * 4 + 2], d[i0 * 4 + 3]], c = parseInt(hexc.slice(1), 16), C = [c >> 16, c >> 8 & 255, c & 255];
+  if (only && !only[i0]) return false; if (t[3] > 250 && Math.abs(t[0] - C[0]) + Math.abs(t[1] - C[1]) + Math.abs(t[2] - C[2]) < 8) return -1;   // もうその色
+  const like = i => { if (only && !only[i]) return false; const a = d[i * 4 + 3]; if (t[3] < 30) return a < 110; return a > 140 && Math.abs(d[i * 4] - t[0]) + Math.abs(d[i * 4 + 1] - t[1]) + Math.abs(d[i * 4 + 2] - t[2]) < 45; };
+  const m = new Uint8Array(n), st = [i0]; m[i0] = 1; let edge = false, cnt = 0;
+  while (st.length) { const i = st.pop(), x = i % AW; cnt++; if (x === 0 || x === AW - 1 || i < AW || i >= n - AW) edge = true; for (const j of [x ? i - 1 : -1, x < AW - 1 ? i + 1 : -1, i - AW, i + AW]) if (j >= 0 && j < n && !m[j] && like(j)) { m[j] = 1; st.push(j); } }
+  if (t[3] < 30 && edge && !only && !seal(m, i0, like)) return false;   // 線に少しすきまがあるなら、閉じてぬる。紙ぜんぶは塗らない
+  // 線とのさかい目（色がまざった所）は、まざっている分だけ新しい色に入れかえる。白い点を残さない
+  const core = m.slice(), old = d.slice(); for (let k = 0; k < 3; k++) { const m2 = m.slice(); for (let i = AW; i < n - AW; i++) if (!m[i] && (m[i - 1] || m[i + 1] || m[i - AW] || m[i + AW])) m2[i] = 1; m.set(m2); }
+  const far = i => Math.abs(old[i * 4] - t[0]) + Math.abs(old[i * 4 + 1] - t[1]) + Math.abs(old[i * 4 + 2] - t[2]);
+  for (let i = 0; i < n; i++) if (m[i]) {
+    if (core[i] || old[i * 4 + 3] < 250) { d[i * 4] = C[0]; d[i * 4 + 1] = C[1]; d[i * 4 + 2] = C[2]; d[i * 4 + 3] = 255; continue; }
+    if (t[3] < 30) continue; let top = 60; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) { const j = i + v * AW + u; if (j >= 0 && j < n && old[j * 4 + 3] > 240) top = Math.max(top, far(j)); }
+    const k = Math.max(0, 1 - far(i) / top); for (let c = 0; c < 3; c++) d[i * 4 + c] = old[i * 4 + c] + (C[c] - t[c]) * k;
+  } G.putImageData(im, 0, 0); return cnt;
+}
+let st = null, lastTouch = -9999, okAt = -9999;
+const at = e => { const r = $('zoomer').getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * AW, y: (e.clientY - r.top) / r.height * AH }; };
+function pen() { const g = pg(); g.globalCompositeOperation = D.tool === 'erase' ? 'destination-out' : 'source-over'; g.strokeStyle = D.color; g.lineCap = g.lineJoin = 'round'; g.lineWidth = CFG.penSizes[D.size] * (D.tool === 'erase' ? 1.6 : 1); return g; }
+// まっすぐな線・まる：引っぱっている間は、かく前の絵にもどしてから毎回かきなおす。a = 押した所、p = 今の指の所
+function ruler(a, p) {
+  const c = AW / 2; let g = pg(), x = a.x, y = a.y, w = p.x - x, h = p.y - y; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, AW, AH); g.drawImage(st.base, 0, 0); g = pen();
+  if (st.shape === 'line') {   // ほぼ横・たて・ななめ45度なら、ぴったりそろえる
+    const r = Math.atan2(h, w), q = Math.round(r / (Math.PI / 4)) * Math.PI / 4, l = Math.hypot(w, h); if (Math.abs(r - q) < 0.07) { w = Math.cos(q) * l; h = Math.sin(q) * l; }
+  } else {   // ほぼまんまる（真四角）なら、まんまるに。左右おそろいで、まん中の近くなら、まん中に
+    const A = Math.abs(w), B = Math.abs(h); if (Math.abs(A - B) < Math.max(A, B) * 0.16) { const m = (A + B) / 2; w = Math.sign(w) * m; h = Math.sign(h) * m; } if (D.sym && Math.abs(x + w / 2 - c) < 18) x = c - w / 2;
+  }
+  for (const g of [pen(), inkPen(true)]) for (const m of D.sym ? [0, 1] : [0]) { const X = v => m ? AW - v : v; g.beginPath(); if (st.shape === 'line') { g.moveTo(X(x), y); g.lineTo(X(x + w), y + h); } else if (st.shape === 'kaku') g.rect(Math.min(X(x), X(x + w)), Math.min(y, y + h), Math.abs(w), Math.abs(h)); else g.ellipse(X(x + w / 2), y + h / 2, Math.abs(w / 2), Math.abs(h / 2), 0, 0, Math.PI * 2); g.stroke(); }
+  g.globalCompositeOperation = 'source-over';
+}
+function seg(a, b, c) {
+  const g = pen();
+  for (const g of [pen(), inkPen()]) for (const m of D.sym ? [0, 1] : [0]) { const X = v => m ? AW - v : v; g.beginPath(); g.moveTo(X(a.x), a.y); g.quadraticCurveTo(X(b.x), b.y, X(c.x), c.y); g.stroke(); }
+  g.globalCompositeOperation = 'source-over';
+}
+function down(e) {
+  if (e.pointerType === 'mouse' && performance.now() - lastTouch < 1500) return; if (e.pointerType === 'touch') lastTouch = performance.now();
+  if (st) return; e.preventDefault(); $('note').style.opacity = 0; const p = at(e); if (D.aim) { setZoom({ x: clamp(p.x, 0, AW), y: clamp(p.y, 0, AH) }); sfx('pick', 0.8); ui(); return; }
+  if (D.tool === 'pick' && D.tab === 'paint') { const g = D.side === 1 ? [pg(), bgC.getContext('2d')] : [pg()]; let c = ''; for (const k of g) { const d = k.getImageData(clamp(p.x | 0, 0, AW - 1), clamp(p.y | 0, 0, AH - 1), 1, 1).data; if (!c && d[3] > 140) c = '#' + [...d].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); } if (!c) { note('そこには、まだ色がないよ'); return; } setMine(c); D.tool = 'pen'; D.color = c; sfx('part', 0.8); ui(); return; }
+  try { $('paper').setPointerCapture(e.pointerId); } catch (x) {}
+  if (D.cut) return cutDown(p, e); if (D.warp) return warpDown(p, e); if (D.stamp) return stampDown(p, e);
+  if (D.tab === 'parts') {
+    if (D.sel && soft(D.sel)) for (const o of mates(D.sel)) { const h = grip(o); if (Math.hypot(h.x - p.x, h.y - p.y) < 34) { keepUndo(); D.sel = o; st = { id: e.pointerId, part: o, grip: 1, a0: Math.atan2(h.dy, h.dx) - (o.r || 0) }; return; } }
+    // 一覧でえらんだ直後は、かならず新しくつける。そうでなければ、そこにある部品をえらぶ
+    const v = kindOf(D.kind); let hit = null; if (!D.arm) { if (D.sel && onPart(D.sel, p.x, p.y) < 0) hit = D.sel; else for (const o of sorted(D.parts)) if (onPart(o, p.x, p.y) < 0) hit = o; }
+    keepUndo();
+    if (!hit) {
+      hit = soft(v) ? nuno(v, p.x, p.y, D.color) : { id: v.id, x: p.x, y: p.y, s: v.size, r: 0 }; D.parts.push(hit); D.arm = false;
+      if (soft(v) && Math.abs(p.x - AW / 2) < 24) { hit.x = AW / 2; hit.r = v.r > 2 ? Math.PI : 0; } else if (D.sym && Math.abs(p.x - AW / 2) > 16) { hit.pid = Date.now(); D.parts.push({ ...hit, x: AW - p.x, r: -hit.r, flip: 1 }); } sfx('part', 0.9); if (soft(v) && !D.told) { D.told = 1; D.tell = 1; }
+    }
+    D.sel = hit; st = { id: e.pointerId, part: hit, dx: hit.x - p.x, dy: hit.y - p.y }; ui(); if (D.tell) { D.tell = 0; note('丸を引っぱると、向きと長さが変わるよ'); } return;
+  }
+  // ぬりつぶしは、縫いつけた布の部品にもきく
+  if (D.tool === 'fill' && D.side < 2) { const on = bodyOf().on(D.side, p.x, p.y), hit = D.parts.filter(o => o.id === 'nuno' && !(on && behind(o)) && onPart(o, p.x, p.y) < 0).pop(); if (hit) { keepUndo(); for (const o of mates(hit)) o.c = D.color; sfx('part', 0.8, 0.8); ui(); return; } }
+  if (D.tool === 'fill') { keepUndo(); let n = floodFill(clamp(p.x | 0, 0, AW - 1), clamp(p.y | 0, 0, AH - 1), D.color); if (D.sym) n = Math.max(n, floodFill(clamp(AW - p.x | 0, 0, AW - 1), clamp(p.y | 0, 0, AH - 1), D.color)); if (n > 0) { logDraw('fill'); sfx('part', 0.8, 0.8); D.drawn = D.filled = true; } else if (n < 0) { D.undo.pop(); note('もう、その色だよ'); } else { D.undo.pop(); note(D.side === 1 ? '形の中を押してね' : '線でかこむと、中をぬれるよ'); } ui(); return; }
+  if (D.shape) { keepUndo(); st = { id: e.pointerId, rule: p, last: p, far: 0, shape: D.shape, base: D.undo[D.undo.length - 1].c }; return; }
+  keepUndo(); st = { id: e.pointerId, a: p, m: p, p0: p, far: 0 }; inkPen(true); seg(p, p, { x: p.x + 0.1, y: p.y }); if (D.tool !== 'erase') D.drawn = true; drawOv();
+}
+function move(e) {
+  if (!st || e.pointerId !== st.id) return; if (e.pointerType === 'touch') lastTouch = performance.now();
+  if (st.cut) return cutMove(at(e)); if (st.warp >= 0) return warpMove(at(e));
+  if (st.rule) {
+    const p = at(e); st.far = Math.max(st.far, Math.hypot(p.x - st.rule.x, p.y - st.rule.y)); if (st.far < 8) return; ruler(st.rule, p); if (!D.drawn && D.tool !== 'erase') { D.drawn = true; drawOv(); }
+    if (penGain) { penGain.gain.setTargetAtTime(Math.min(0.11, Math.hypot(p.x - st.last.x, p.y - st.last.y) * 0.006), actx.currentTime, 0.02); clearTimeout(move.t); move.t = setTimeout(() => penGain.gain.setTargetAtTime(0, actx.currentTime, 0.04), 40); } st.last = p; return;
+  }
+  for (const ev of e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]) {
+    const p = at(ev);
+    if (st.grip) { const o = st.part, dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) - 20; o.r = turnOf(Math.atan2(dy, dx) - st.a0); if (o.id === 'nuno') o.l = clamp((d / o.s - Math.max(1, o.k) * (o.w || 1) / 2) / Math.max(0.25, Math.cos(o.t)), 0, 4); else o.s = clamp(d / Math.max(0.2, reach(NUI.ARTS[o.a])), 20, 640); for (const m of mates(o)) if (m !== o) { m.r = -o.r; m.l = o.l; m.s = o.s; } continue; }
+    if (st.part) { st.part.x = clamp(p.x + st.dx, 6, AW - 6); st.part.y = clamp(p.y + st.dy, 6, AH - 6); const o = st.part; for (const m of mates(o)) if (m !== o) { m.x = AW - o.x; m.y = o.y; } continue; }
+    const m = { x: (st.a.x + p.x) / 2, y: (st.a.y + p.y) / 2 }; seg(st.m, st.a, m); if (penGain) penGain.gain.setTargetAtTime(Math.min(0.11, Math.hypot(p.x - st.a.x, p.y - st.a.y) * 0.006), actx.currentTime, 0.02); st.a = p; st.m = m; st.far = Math.max(st.far, Math.hypot(p.x - st.p0.x, p.y - st.p0.y));
+  }
+  if (st.part) drawOv(); clearTimeout(move.t); move.t = setTimeout(() => { if (penGain) penGain.gain.setTargetAtTime(0, actx.currentTime, 0.04); }, 40);
+}
+function up(e) { if (!st || e.pointerId !== st.id) return; if (st.cut) { const s = st; st = null; cutUp(s, e.type === 'pointercancel'); return; } if (st.warp >= 0) { st = null; ui(); return; } if (st.rule && st.far < 8) { D.undo.pop(); note(PULL[st.shape]); } else if (st.rule && st.shape !== 'line' && D.tool === 'pen' && !D.filled && (D.hints || 0) < 2) { D.hints = (D.hints || 0) + 1; note('中も布にするなら、ぬりつぶしてね'); } if (st.a) { seg(st.m, st.a, st.a); if (!D.filled && (D.hints || 0) < 2 && D.tool === 'pen' && st.far > 90 && Math.hypot(st.a.x - st.p0.x, st.a.y - st.p0.y) < 40) { D.hints = (D.hints || 0) + 1; note('中も布にするなら、ぬりつぶしてね'); } } if (st.a || st.rule && st.far >= 8) logDraw(D.tool === 'erase' ? 'erase' : 'pen'); st = null; if (penGain) penGain.gain.setTargetAtTime(0, actx.currentTime, 0.03); ui(); }
+$('paper').addEventListener('pointerdown', down); $('paper').addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) $('paper').addEventListener(n, up);
+document.addEventListener('touchmove', e => { if (!e.target.closest('#rack,#sheet,#knobs')) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (e.target.id !== 'viewImg') e.preventDefault(); });
+
+/* ==== 立体の部屋 ==== */
+const R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true });
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setClearColor(0, 0);
+const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(27, 1, 0.1, 60);
+{ const pm = new THREE.PMREMGenerator(R), e = new THREE.Scene(); e.background = new THREE.Color(0.32, 0.29, 0.28); const box = (x, y, z, w, h, v) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v * 0.97, v * 0.92), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); }; box(-3, 4.5, 4, 3, 3, 11); box(4, 2, 3, 1.2, 3, 2.5); sc.environment = pm.fromScene(e, 0.03).texture; }
+const sun = new THREE.DirectionalLight(0xfff1de, 2.6); sun.position.set(-2.6, 4.6, 4.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 3.2, bottom: -1.4, near: 1, far: 14 }); sun.shadow.radius = 11; sun.shadow.bias = -0.002; sun.shadow.normalBias = 0.02; sc.add(sun, sun.target, new THREE.HemisphereLight(0xffffff, 0xffe3dc, 1.35)); sun.target.position.set(0, 0.6, 0);
+const woodTex = new THREE.TextureLoader().load(WOOD); woodTex.colorSpace = THREE.SRGBColorSpace; woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.anisotropy = 8; woodTex.repeat.set(1.5, 1.5);
+const std = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, envMapIntensity: 0.55, ...o });
+// お店の棚
+const shop = new THREE.Group(); sc.add(shop);
+{ const add = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.receiveShadow = true;  shop.add(o); return o; };
+  const stripe = NUI.mk(256, 64), g = stripe.getContext('2d'); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f9d5da' : '#f4c3cb'; g.fillRect(i * 32, 0, 32, 64); }
+  const st = NUI.texture(stripe); st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(6, 1); const wall = std(0xffffff, { map: st, roughness: 0.95 }); add(14, 10, 0.1, 0, 2, -1.9, wall); add(14, 6, 0.1, 0, -3.1, -1.89, wall).receiveShadow = false;   // 棚より下の壁には、ぬいぐるみの影を落とさない
+  const w = std(0xffffff, { map: woodTex, roughness: 0.6 }); add(12, 0.16, 3.1, 0, -0.08, -0.4, w); add(12, 0.16, 1.1, 0, 3.5, -1.3, w); add(12, 0.16, 3.1, 0, -2.2, -0.4, w); }
+// 作る時の机（上から見た所）
+const desk = new THREE.Group(); sc.add(desk);
+{ const t = woodTex.clone(); t.repeat.set(2.2, 2.2); const a = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), std(0xffffff, { map: t, roughness: 0.6 })); a.position.set(0, 1, -0.5); a.receiveShadow = true; desk.add(a);
+  // 方眼のカッターマット
+  const c = NUI.mk(512, 600), g = c.getContext('2d'); g.fillStyle = '#7fb7a2'; g.fillRect(0, 0, 512, 600); g.strokeStyle = '#ffffff55'; for (let i = 0; i <= 12; i++) { g.lineWidth = i % 4 ? 1 : 2.5; g.beginPath(); g.moveTo(16 + i * 40, 16); g.lineTo(16 + i * 40, 584); g.stroke(); } for (let i = 0; i <= 14; i++) { g.lineWidth = i % 4 ? 1 : 2.5; g.beginPath(); g.moveTo(16, 16 + i * 40.57); g.lineTo(496, 16 + i * 40.57); g.stroke(); }
+  const m = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.9, 0.04), std(0xffffff, { map: NUI.texture(c), roughness: 0.85 })); m.position.set(0, 0.95, -0.47); m.receiveShadow = m.castShadow = true; desk.add(m); desk.userData.mat = m; }
+const past = new THREE.Group(); sc.add(past);
+
+/* 綿 */
+const puffTex = (() => { const c = NUI.mk(128, 128), g = c.getContext('2d'); for (let i = 0; i < 260; i++) { const a = Math.random() * 7, r = Math.pow(Math.random(), 0.7) * 44, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r, s = 6 + Math.random() * 12, v = 226 + Math.random() * 29 - (y > 70 ? 12 : 0); const gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, `rgba(${v},${v},${v - 3},.5)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } return NUI.texture(c); })();
+const bits = [], stuffing = new THREE.Group(); sc.add(stuffing);
+function cotton(x, y, z, vx, vy, s, life) { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, rotation: Math.random() * 6 })); o.position.set(x, y, z); o.scale.setScalar(s); stuffing.add(o); bits.push({ o, vx, vy, t: 0, life, s }); }
+
+// 縫い目
+const stitch = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0065, 0.034, 3, 6), std(0xfffaf0, { roughness: 1 }), 900); stitch.castShadow = true; stitch.frustumCulled = false; stitch.count = 0; sc.add(stitch);
+let stitchList = [];
+function planStitches(n) {
+  stitchList = []; const m = new THREE.Matrix4(), e = new THREE.Euler(), qt = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+  for (const lp of n.loops) { let acc = 0; for (let i = 0; i < lp.length && stitchList.length < 900; i++) { const a = lp[i], b = lp[(i + 1) % lp.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-4; acc += l; if (acc < 0.066) continue; acc = 0; const ix = -dy / l, iy = dx / l, k = 0.05; qt.setFromEuler(e.set(0, 0, Math.atan2(dy, dx) - Math.PI / 2)); const s = [1, -1].map(s => [a[0] + ix * k * s, a[1] + iy * k * s]); stitchList.push({ s, qt: qt.clone() }); } }
+  // 内側に寄せる：体の中にある側をえらぶ
+  const ray = new THREE.Raycaster(), mesh = new THREE.Mesh(n.geo, new THREE.MeshBasicMaterial()); let vote = 0; for (let i = 0; i < stitchList.length; i += Math.ceil(stitchList.length / 12)) { const p = stitchList[i].s[0]; ray.set(new THREE.Vector3(p[0], p[1], 5), new THREE.Vector3(0, 0, -1)); vote += ray.intersectObject(mesh).length ? 1 : -1; }
+  stitchList.forEach((t, i) => { const p = t.s[vote >= 0 ? 0 : 1]; t.x = p[0]; t.y = p[1]; m.compose(new THREE.Vector3(p[0], p[1], 0.03), t.qt, one); stitch.setMatrixAt(i, m); }); stitch.instanceMatrix.needsUpdate = true; stitch.count = 0;
+}
+
+const C = { x: 0, y: 1, d: 6, tx: 0, ty: 1, td: 6, up: 0.3, tup: 0.3 }, turn = { y: 0, v: 0, x: 0, home: 0 }, sq = { v: 1, s: 0 }, lean = { v: 0, s: 0 }, poke = { v: 0, s: 0, on: false }, body = { y: 0, v: 0, air: false };
+let vw = 1, vh = 1, quality = 1;
+function resize() {
+  const r = $('app').getBoundingClientRect(), pr = Math.min(devicePixelRatio || 1, 2) * quality;
+  if (r.width !== vw || r.height !== vh || pr !== R.getPixelRatio()) { vw = r.width; vh = r.height; R.setPixelRatio(pr); R.setSize(vw, vh, false); } cam.aspect = vw / vh; cam.updateProjectionMatrix();
+  const b = $('paperBox').getBoundingClientRect(), w = Math.min(b.width, b.height * AW / AH); if (w > 0) { $('paper').style.width = w + 'px'; $('paper').style.height = w * AH / AW + 'px'; } if (S.scr !== 'draw') frame();
+}
+// 見せたい物が、ボタンや札に隠れない所に入るようにカメラを置く（top/bottom は隠れる高さ）
+function frame(now) {
+  const n = S.nui, w = (n ? n.w : 2) + 0.35, h = (n ? n.h : 2) + 0.3, t = Math.tan(cam.fov * Math.PI / 360);
+  let top = 56, bot = 120; if (S.scr === 'make') { top = 52; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { top = 26; bot = $('after').offsetHeight + $('card').offsetHeight + 40; } if (S.scr === 'title') { top = 30; bot = 130; }
+  const free = Math.max(120, vh - top - bot), d = Math.max(h * vh / free / (2 * t), w / (2 * t * cam.aspect)) + 0.2 + (n ? n.front * 0.55 : 0), per = 2 * t * d / vh;
+  C.td = d; C.tx = 0; C.ty = h / 2 - 0.1 + (top - bot) / 2 * per; C.tup = S.scr === 'make' ? 0 : S.scr === 'title' ? 0.15 : 0.42; if (now) { C.d = C.td; C.y = C.ty; C.up = C.tup; }
+  cam.setViewOffset;
+}
+function setCam() { cam.position.set(C.x, C.y + C.up, C.d); cam.lookAt(C.x, C.y, 0); }
+function clearNui() { if (S.nui) { S.nui.dispose(); S.nui = null; } stitch.count = 0; stitchList = []; for (const b of bits) b.o.removeFromParent(); bits.length = 0; }
+function setNui(n) { clearNui(); S.nui = n; sc.add(n.group); Object.assign(turn, { y: 0, v: 0, x: 0, home: 0 }); Object.assign(sq, { v: 1, s: 0 }); Object.assign(lean, { v: 0, s: 0 }); Object.assign(poke, { v: 0, s: 0, on: false }); Object.assign(body, { y: 0, v: 0, air: false }); }
+
+function go(s) {
+  S.scr = s; document.body.dataset.s = s; document.body.classList.remove('stuff', 'carded'); shop.visible = past.visible = s === 'shop' || s === 'title'; desk.visible = s === 'make'; $('gl').style.visibility = s === 'draw' || s === 'shelf' ? 'hidden' : 'visible'; S.t = 0; $('msg').textContent = '';
+  drawSteps(); if (s === 'draw') { ui(); requestAnimationFrame(resize); } else if (s !== 'shelf') frame(true);
+}
+
+/* ---- 題名（この文字も、ぬいぐるみを作るのと同じしくみで作っている） ---- */
+async function title() {
+  clearNui(); go('title'); await fontReady; if (S.scr !== 'title') return;
+  const c = NUI.mk(AW, AH), g = c.getContext('2d'), cols = ['#f58a3c', '#ffd34d', '#8fcf6a', '#79c8ee', '#f28fb0', '#a886dc']; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  [...'らくがき'].forEach((ch, i) => { g.font = '146px "RnPop"'; g.fillStyle = g.strokeStyle = cols[i]; g.lineWidth = 2; const x = 84 + i * 144, y = 130 + (i % 2 ? 14 : -6); g.strokeText(ch, x, y); g.fillText(ch, x, y); });
+  [...'ぬい'].forEach((ch, i) => { g.font = '272px "RnPop"'; g.fillStyle = g.strokeStyle = cols[4 + i]; g.lineWidth = 1; const x = 168 + i * 264, y = 415 + (i ? 10 : 0); g.strokeText(ch, x, y); g.fillText(ch, x, y); });
+  const n = NUI.make({ art: c, cloth: CLOTHS[1], parts: [], join: false, trim: false, holes: true, fat: 0.6 });
+  if (S.scr !== 'title' || !n) return; setNui(n); S.phase = 'title'; frame(true); putPast();
+}
+
+/* ---- 縫う・綿をつめる ---- */
+function startMake() {
+  if (D.side === 2) return addPiece(); D.side = 0; D.sel = null; if (tabOf() !== 'wata') T.how = 'in'; const n = NUI.make({ art, parts: PAGE[0].parts, artB: PAGE[1].drawn ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[S.cloth], edge: S.edge });
+  if (!n) { ui(); note(PAGE[0].drawn ? WORDS.tooSmall : WORDS.empty); sfx('undo', 0.6); return; }
+  setNui(n); go('make'); S.phase = 'cut'; S.puff = 0.03; S.shown = 0.03; S.vPuff = 0; S.hold = null; S.past = []; S.item = null; S.spin = 0; S.last = S.gain && S.gain.url === art.toDataURL() ? S.gain : null; if (S.last) n.unpack(S.last.g); n.u.uFur.value = 0.004; n.puff(0.03); n.parts.forEach(p => { p.o.visible = false; }); planStitches(n);
+  const m = desk.userData.mat; m.scale.set(Math.max(1, (n.w + 0.3) / 2.5), Math.max(1, (n.h + 0.3) / 2.9), 1); m.position.y = n.h / 2; sfx('cut', 0.9); drawStuff(); frame(true);
+}
+$('cloths').innerHTML = CLOTHS.map((c, i) => `<button data-i="${i}" class="ib"><i style="background-image:url(${CLOTH_TEX[c.id] || ''})"></i>${c.name}</button>`).join('');
+function drawCloths() { document.querySelectorAll('#cloths button').forEach((b, i) => b.classList.toggle('on', i === (T.how === 'cloth' ? T.cloth : S.cloth))); document.querySelectorAll('#ways button').forEach(b => b.classList.toggle('on', b.dataset.w === T.how)); document.querySelectorAll('#edges button').forEach(b => b.classList.toggle('on', b.dataset.e === S.edge)); }
+$('cloths').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !S.nui || S.phase !== 'stuff') return; T.cloth = +b.dataset.i;
+  if (T.how === 'cloth') { sfx('pick', 0.8); drawCloths(); } else feltAll();
+};
+$('ways').onclick = e => { const w = e.target.dataset.w; if (!w || w === T.how) return; if (w === 'cloth' && T.cloth === S.cloth) T.cloth = (S.cloth + 1) % CLOTHS.length; setHow(w); };
+$('edges').onclick = e => { const v = e.target.dataset.e; if (!v || v === S.edge || S.phase !== 'stuff') return; keepMake(); S.edge = v; remake(); sfx('part', 0.8); drawStuff(); };
+$('mtabs').onclick = e => { const m = e.target.dataset.m; if (m && m !== tabOf()) setHow(m === 'wata' ? T.wata || 'in' : m === 'nuno' ? 'wear' : 'part'); };
+const tabOf = () => T.how === 'part' ? 'part' : T.how === 'cloth' || T.how === 'wear' ? 'nuno' : 'wata';
+// 布をぬる：なぞった所を、えらんだ布に。くっつけた部品は、押すとまるごと変わる
+function feltAt(h) {
+  const n = S.nui, k = T.cloth + 1; let hit = 0; if (h.from === undefined) h.from = h.part || null;
+  if (h.from) { if (h.done) return 0; h.done = 1; for (const q of T.sym ? mates(h.from.q) : [h.from.q]) if (q.cl !== T.cloth) { q.cl = T.cloth; hit = 1; } for (const t of n.parts) if (t.soft) n.update(t); return hit; }
+  if (h.part) { h.was = null; return 0; } const at = spots(h), w = h.was && h.was.length === at.length && h.was[0].b === h.b ? h.was : at;
+  at.forEach((a, i) => { hit |= n.brush(a.b, w[i].x, w[i].y, a.x, a.y, Math.max(a.r, 4.5), k); }); h.was = at; n.mark(at); return hit;
+}
+function feltAll() { keepMake(); S.cloth = T.cloth; for (const p of PAGE) for (const q of p.parts) delete q.cl; S.nui.wear(CLOTHS[S.cloth]); S.nui.feltClear(); sfx('stuff1', 0.8); sq.s += 0.5; frame(); drawCloths(); }
+// 綿：さわった所を押している間だけ入る（ぬける）。広さの「全体」（4）は、どこを押しても体じゅう
+const T = { how: 'in', size: 1, sym: false, both: false, cloth: 1 }, HOW = { in: 'ふくらませたい所を、長押し', sharp: 'とがらせたい所を、長押し', out: 'へこませたい所を、長押し', flat: 'でこぼこした所を、なでる', part: '部品を押して、引っぱる', cloth: '布をえらんで、変えたい所をなぞる', wear: '布をえらぶと、ぜんぶ変わるよ' }, sizeOf = () => CFG.sizes[T.size] || CFG.sizes[2];
+const WHOLE = { in: 'どこかを長押しすると、ぜんぶふくらむ', out: 'どこかを長押しすると、ぜんぶへこむ', flat: 'どこかを長押しすると、ぜんぶなめらかに' };
+const LINE = { in: 'なぞると、もり上がった線がかける', sharp: 'なぞると、とがった線がかける', out: 'なぞると、みぞがかける' };
+function drawStuff() {
+  const tab = tabOf(), p = $('mpanel'), on = (id, k, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset[k] === String(v))); p.dataset.tab = tab; p.classList.toggle('brush', T.how === 'cloth');
+  on('mtabs', 'm', tab); on('hows', 'h', T.how); on('sizes', 'z', T.size); $('symBtn').classList.toggle('on', T.sym); $('bothBtn').classList.toggle('on', T.both); document.querySelector('[data-z="4"]').disabled = T.how === 'sharp';
+  $('how').firstChild.textContent = T.how === 'in' && !(S.past && S.past.length) && S.nui && !D.filled && S.nui.traits.hollow > 0.2 ? '中もうめるなら、絵にもどって、ぬりつぶしてね' : T.size === 4 && tab === 'wata' ? WHOLE[T.how] : T.how === 'in' && T.size !== 3 && !(S.past && S.past.length) ? 'このまま「できた！」でもOK。ふくらませるなら長押し' : T.size === 3 && LINE[T.how] || HOW[T.how];
+  if (tab === 'part') $('mPart').append($('knobs')); else $('parts').append($('knobs')); document.querySelector('[data-m=part]').disabled = !S.nui || !S.nui.parts.length; drawCloths(); $('unstuff').disabled = !(S.past && S.past.length);
+}
+$('hows').onclick = e => { const b = e.target.closest('button'); if (b) setHow(b.dataset.h); };
+function setHow(h) { T.how = h; if (tabOf() === 'wata') T.wata = h; if (T.size === 4 && (h === 'sharp' || h === 'cloth')) T.size = 1; if (h === 'cloth') S.nui.feltOn(); D.sel = S.nui.sel = null; S.nui.mark(); sfx('pick', 0.8); drawStuff(); drawKnobs(); frame(); }
+$('sizes').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.size = +b.dataset.z; sfx('pick', 0.8); drawStuff(); };
+$('symBtn').onclick = () => { T.sym = !T.sym; sfx('pick', 0.8); drawStuff(); say(T.sym ? SAY.sym : SAY.one); }; $('bothBtn').onclick = () => { T.both = !T.both; sfx('pick', 0.8); drawStuff(); say(T.both ? SAY.both : SAY.solo); };
+// 効く所（左右おそろいなら2か所。まん中の近くは、まん中にそろえる）
+// 表裏おそろいなら、反対の面のおなじ所にも効かせる
+function spots(h) { const l = spotsOn(h); return T.both ? l.concat(l.filter(k => !k.part || k.part.soft.shape).map(k => ({ ...k, b: 1 - k.b }))) : l; }
+function spotsOn(h) {   // 鼻の部品の近くは、鼻の真下に
+  if (h.part) return S.nui.parts.filter(t => t === h.part || T.sym && h.part.q.pid && t.q.pid === h.part.q.pid).map(t => ({ part: t, x: h.x, y: h.y, b: h.b, r: t.soft.wide ? t.soft.wide(sizeOf()) : 0 }));
+  const r = sizeOf(), mx = S.nui.shape.mirrorX(h.x), a = { x: h.x, y: h.y, b: h.b, r }; for (const p of PAGE[h.b].parts) if (p.id === 'nose' && T.size < 3 && Math.hypot((h.b ? AW - p.x : p.x) / 3 - h.x, p.y / 3 - h.y) < Math.max(r * 0.7, p.s / 6)) { a.x = (h.b ? AW - p.x : p.x) / 3; a.y = p.y / 3; return [a]; }
+  if (!T.sym) return [a]; if (Math.abs(mx - h.x) < r * 0.9) { a.x = (mx + h.x) / 2; return [a]; } return [a, { ...a, x: mx }]; }
+$('spinBtn').onclick = () => { turn.home += Math.PI / 2; turn.v = 0; sfx('btn', 0.6); };
+const partsNow = () => JSON.stringify([PAGE[0].parts, PAGE[1].parts]);
+function keepMake() { S.past.push({ e: S.edge, puff: S.puff, g: S.nui.pack(), q: partsNow(), c: S.cloth }); if (S.past.length > 30) S.past.shift(); drawStuff(); }
+// 部品の場所や色が変わった時、同じ綿のまま縫い直す
+function remake(g = S.nui.pack()) {
+  const y = [turn.y, turn.home], n = NUI.make({ art, parts: PAGE[0].parts, artB: PAGE[1].drawn ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[S.cloth], edge: S.edge }); if (!n) return;
+  n.unpack(g); setNui(n); [turn.y, turn.home] = y; n.puff(S.shown); n.sel = D.sel ? mates(D.sel) : null; n.mark(); frame();
+}
+$('unstuff').onclick = () => {
+  const k = S.past.pop(); if (!k || !S.nui) return; S.puff = k.puff; if (k.c !== S.cloth) { S.cloth = k.c; S.nui.wear(CLOTHS[k.c]); }
+  const turned = k.e !== S.edge; S.edge = k.e; if (turned && k.q === partsNow()) remake(k.g); else if (k.q !== partsNow()) { const at = [0, 1].map(b => PAGE[b].parts.indexOf(D.sel)); JSON.parse(k.q).forEach((l, b) => { PAGE[b].parts = l; }); D.sel = at[0] >= 0 ? PAGE[0].parts[at[0]] : at[1] >= 0 ? PAGE[1].parts[at[1]] : null; remake(k.g); } else S.nui.unpack(k.g);
+  sq.s += 0.8; sfx('undo', 0.6); frame(); drawStuff(); drawKnobs();
+};
+function holdOn(h) { if (S.phase !== 'stuff' || S.hold) return; keepMake(); S.hold = h; S.beat = 0; }
+function holdOff() { if (!S.hold) return; if (T.how === 'cloth' && S.nui && feltAt(S.hold)) sfx('poke', 0.6); S.hold = null; if (S.nui) S.nui.mark(); if (S.nui && S.phase === 'stuff') { for (const t of S.nui.parts) if (t.rested) { t.soft.rest(); t.rested = 0; } S.nui.refresh(160); frame(); } }
+for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, holdOff);
+// いちばん手前の部品
+function hitPart() { let best = null; for (const t of S.nui.parts) { const h = ray.intersectObject(t.soft ? t.soft.cast : t.o, true)[0]; if (h && (!best || h.distance < best.h.distance)) best = { t, h }; } return best; }
+// さわった所が、型紙のどこか・表か裏か（布の部品の上なら、その部品）
+function spot(e) {
+  const n = S.nui, r = $('gl').getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); n.group.updateMatrixWorld();
+  const inv = n.group.matrixWorld.clone().invert(), o = ray.ray.clone().applyMatrix4(inv), z = Math.max(0.05, n.u.uPuff.value); o.origin.z /= z; o.direction.z /= z; o.direction.normalize();
+  const pt = hitPart(), hit = new THREE.Raycaster(o.origin, o.direction).intersectObject(new THREE.Mesh(n.geo, new THREE.MeshBasicMaterial()))[0], dir = ray.ray.direction.clone().transformDirection(inv);
+  if (pt && pt.t.soft && (!hit || pt.h.distance < new THREE.Vector3(hit.point.x, hit.point.y, hit.point.z * z).applyMatrix4(n.group.matrixWorld).distanceTo(cam.position))) {
+    const k = { part: pt.t, b: 0, p: pt.h.point.clone().applyMatrix4(inv), d: dir }; if (pt.t.soft.shape) { k.x = pt.h.uv.x * 200 - 0.5; k.y = (1 - pt.h.uv.y) * 220 - 0.5; k.b = pt.h.object.worldToLocal(pt.h.point.clone()).z < 0 ? 1 : 0; } return k;
+  }
+  if (!hit) return null;
+  return { x: hit.uv.x * 200 - 0.5, y: (1 - hit.uv.y) * 220 - 0.5, b: hit.point.z < 0 ? 1 : 0, p: new THREE.Vector3(hit.point.x, hit.point.y, hit.point.z * z), d: ray.ray.direction.clone().transformDirection(inv) };
+}
+function stuffing1(dt) {
+  const n = S.nui, h = S.hold, was = S.puff, dir = T.how === 'out' ? -1 : 1; let moved = 0;
+  if (T.how === 'cloth') { if (feltAt(h)) { h.beat = 1; } S.beat -= dt; if (h.beat && S.beat <= 0) { h.beat = 0; S.beat = 0.2; sfx('poke', 0.6, 0.9 + Math.random() * 0.25); } return; }
+  if (h.all && T.how === 'flat') { const r = sizeOf(); for (const b of [0, 1]) moved |= n.shape.flat(b, 0, 0, r, dt, 1); for (const t of n.parts) if (t.soft && t.soft.shape) { for (const b of [0, 1]) moved |= t.soft.shape.flat(b, 0, 0, t.soft.wide(r), dt, 1); t.soft.shape.refresh(30); t.rested = 1; } n.refresh(30); }
+  else if (h.all) { S.puff = clamp(S.puff + dir * CFG.puffSpeed * dt, CFG.puffMin, CFG.puffMax); moved = S.puff !== was; }
+  else if (T.size === 3 && T.how !== 'flat' && (!h.part || h.part.soft.shape)) {   // 極小：前のコマの場所からつないで、線にする
+    const at = spots(h), w = h.was && h.was.length === at.length && h.was[0].b === h.b && h.was[0].part === at[0].part ? h.was : at; h.seen = h.seen || new Map();
+    at.forEach((a, i) => { const sh = a.part ? a.part.soft.shape : n.shape; if (!h.seen.has(sh)) h.seen.set(sh, {}); if (sh.line(a.b, w[i].x, w[i].y, a.x, a.y, T.how, Math.min(12, a.part ? a.r : CFG.sizes[3]), h.seen.get(sh), dt)) moved = 1; if (a.part) { sh.refresh(30); a.part.rested = 1; } }); h.was = at; n.mark(at); n.refresh(30); frame();
+  }
+  else if (T.how === 'flat') {   // ならす：速くなでても、通った所ぜんぶに効く
+    const at = spots(h), w = h.was && h.was.length === at.length && h.was[0].b === h.b && h.was[0].part === at[0].part ? h.was : at, r = Math.max(6, sizeOf());
+    at.forEach((a, i) => { const sh = a.part ? a.part.soft.shape : n.shape; if (!sh) return; const q = a.part ? a.part.soft.wide(r) : r, m = Math.min(8, Math.ceil(Math.hypot(a.x - w[i].x, a.y - w[i].y) / (q * 0.5)) || 1); for (let j = 1; j <= m; j++) if (sh.flat(a.b, lerp(w[i].x, a.x, j / m), lerp(w[i].y, a.y, j / m), q, dt * 1.3)) moved = 1; if (a.part) { sh.refresh(30); a.part.rested = 1; } }); h.was = at; n.mark(at); n.refresh(30); frame();
+  }
+  else { const at = spots(h); for (const k of at) if (k.part) { if (k.part.soft.stuff(k, T.how, dt, sizeOf())) moved = 1; if (k.part.soft.shape) k.part.rested = 1; else n.update(k.part); } else if (n.shape.stuff(k.b, k.x, k.y, T.how, k.r, dt)) moved = 1; n.mark(at); n.refresh(30); frame(); }
+  S.beat -= dt; if (S.beat > 0) return; S.beat = 0.24; sfx(moved ? Math.random() < 0.5 ? 'stuff1' : 'stuff2' : 'tight', 0.75, 0.9 + Math.random() * 0.2); if (moved) sq.s += (h.all ? 0.9 : ([0.1, 0.25, 0.45, 0.03][T.size] || 0.45)) * dir;
+  if (moved && dir < 0) for (let i = 0; i < 3; i++) { const a = Math.random() * 6.28; cotton(Math.cos(a) * n.w * 0.52, n.h / 2 + Math.sin(a) * n.h * 0.52, 0.2, Math.cos(a) * 0.5, Math.sin(a) * 0.4 + 0.35, 0.07 + Math.random() * 0.07, 0.6); }
+}
+function flash(a) { if (calm) return; const f = $('flash'); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = 'opacity .25s'; f.style.opacity = 0; })); }
+
+/* ---- お店の札 ---- */
+function choose(list, t) { const ok = list.filter(v => v.when(t)), sum = ok.reduce((a, v) => a + v.w, 0); let r = Math.random() * sum; for (const v of ok) { r -= v.w; if (r <= 0) return pickOne(v.list); } return pickOne(ok[0].list); }
+function fresh(k, f) { let v; for (let i = 0; i < 12; i++) { v = f(); if (!rack.some(r => r[k] === v)) break; } return v; }   // 棚にある物と同じ言葉は、なるべく出さない
+function makeItem() {
+  const n = S.nui, t = { ...n.traits, eyes: [...PAGE[0].parts, ...PAGE[1].parts].filter(p => p.id === 'eye' || p.id === 'goro' || p.id === 'button').length, parts: PAGE[0].parts.length + PAGE[1].parts.length, puff: S.puff * n.shape.mean() };
+  let price = 680 + t.area * 2600 + t.colors * 60 + t.parts * 45 + t.puff * 320 + S.cloth * 40; price = Math.round(price / 100) * 100 - 20;
+  return { id: Date.now(), v: 2, paper, name: fresh('name', () => choose(POP.names, t)), line: fresh('line', () => t.eyes === 0 && hasFace() ? pickOne(POP.lines[POP.lines.length - 1].list) : choose(POP.lines, t)), price, cloth: S.cloth, edge: S.edge, puff: S.puff, gain: n.pack(), parts: JSON.parse(JSON.stringify(PAGE[0].parts)), art: art.toDataURL('image/png'), partsB: JSON.parse(JSON.stringify(PAGE[1].parts)), artB: PAGE[1].drawn ? artB.toDataURL('image/png') : '', arts: Object.fromEntries([...PAGE[0].parts, ...PAGE[1].parts].filter(p => p.id === 'kaita').map(p => { const { url, n, px, py, dx, dy } = NUI.ARTS[p.a]; return [p.a, { url, n, px, py, dx, dy }]; })) };
+}
+// 目の部品がなくても、ペンで顔を描いていることがある（中ほどに小さな別の色があれば、顔とみなす）
+function hasFace() { const n = S.nui; return n.traits.colors > 1 || n.traits.dark > 0; }
+function toShop() {
+  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; S.item = makeItem(); S.saved = false; go('shop'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
+  body.y = 1.5; body.v = 0; body.air = true; Object.assign(turn, { y: 0, v: 0 }); sfx('shop', 0.7);
+}
+function fillCard() {
+  const it = S.item; $('name').value = it.name; $('price').textContent = it.price + '円'; $('line').innerHTML = `<span>店長より</span>${it.line}`;
+  const c = $('orig').getContext('2d'); c.clearRect(0, 0, 200, 220); $('orig').style.background = it.paper || ''; const im = new Image(); im.onload = () => { c.drawImage(im, 0, 0, 200, 220); c.save(); c.scale(1 / 3, 1 / 3); drawUnder(c, it.parts); c.restore(); }; im.src = it.art;
+}
+$('name').addEventListener('input', () => { if (S.item) { S.item.name = $('name').value || 'なまえなし'; saveItem(); S.card = null; } }); $('name').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('name').blur(); });
+
+// 画面の大きさを変えずに、裏で1枚描く（棚の小さな写しと、シェア用の画像）
+function photo(c, w, h) {
+  const rt = new THREE.WebGLRenderTarget(w, h, { samples: 4 }); rt.texture.colorSpace = THREE.SRGBColorSpace;
+  R.setRenderTarget(rt); R.clear(); R.render(sc, c); const px = new Uint8Array(w * h * 4); R.readRenderTargetPixels(rt, 0, 0, w, h, px); R.setRenderTarget(null); rt.dispose();
+  const o = NUI.mk(w, h), g = o.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((h - 1 - y) * w + x) * 4, j = (y * w + x) * 4, a = px[i + 3]; if (!a) continue; const k = 255 / a; d[j] = px[i] * k; d[j + 1] = px[i + 1] * k; d[j + 2] = px[i + 2] * k; d[j + 3] = a; }
+  g.putImageData(im, 0, 0); return o;
+}
+
+/* ---- 棚に残す ---- */
+let rack = []; try { rack = JSON.parse(localStorage.getItem('nui-rack') || '[]'); } catch (e) {}
+function saveItem() { if (!S.item) return; if (!S.item.thumb) S.item.thumb = thumb(); const i = rack.findIndex(r => r.id === S.item.id); if (i >= 0) rack[i] = S.item; else rack.unshift(S.item); rack = rack.slice(0, CFG.maxSave); for (let k = 0; k < 12; k++) { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); break; } catch (e) { if (rack.length <= 1) break; rack.pop(); } } }
+function thumb() {
+  const n = S.nui, vis = [shop.visible, past.visible, desk.visible]; shop.visible = past.visible = desk.visible = false; const c = new THREE.PerspectiveCamera(20, 1, 0.1, 50), m = Math.max(n.w, n.h) + 0.3, d = m / (2 * Math.tan(10 * Math.PI / 180)); c.position.set(0, m / 2 + 0.1, d); c.lookAt(0, m / 2 - 0.15, 0);
+  const big = photo(c, 640, 640), o = NUI.mk(320, 320), og2 = o.getContext('2d'); og2.imageSmoothingQuality = 'high'; og2.drawImage(big, 0, 0, 320, 320); [shop.visible, past.visible, desk.visible] = vis; let u = o.toDataURL('image/webp', 0.85); if (!u.startsWith('data:image/webp')) u = o.toDataURL('image/png'); return { u, m };
+}
+// お店の後ろに、前に作った物を並べる
+const thumbTex = {};
+function putPast() {
+  past.clear(); const list = rack.filter(r => !S.item || r.id !== S.item.id).slice(0, 4), half = (S.nui ? S.nui.w : 1.4) / 2;
+  list.forEach((r, i) => { if (!r.thumb) return; const t = thumbTex[r.id] = thumbTex[r.id] || new THREE.TextureLoader().load(r.thumb.u); t.colorSpace = THREE.SRGBColorSpace; const s = r.thumb.m * 0.62, o = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: 0xd8cdcb, depthWrite: false })); const k = i % 2 ? -1 : 1; o.position.set(k * (half + 0.6 + (i >> 1) * 1.05), s / 2 - 0.15 * 0.62, -1.45 - (i >> 1) * 0.08); o.renderOrder = -1; past.add(o); });
+}
+function openShelf(from) { S.from = from; $('rack').innerHTML = rack.map((r, i) => `<div data-i="${i}"><img src="${r.thumb ? r.thumb.u : ''}" alt=""><span></span></div>`).join('') + (rack.length ? '<div class="e"></div>'.repeat(Math.max(0, Math.max(12, Math.ceil(rack.length / 3) * 3) - rack.length)) : '<p style="grid-column:1/4;text-align:center;line-height:2;margin-top:30%">まだ、なにもいません。<br>1ぴき作ると、ここに並びます。</p>'); document.querySelectorAll('#rack span').forEach((s, i) => { s.textContent = rack[i].name; }); sfx('btn', 0.6); go('shelf'); }
+$('rack').onclick = e => { const d = e.target.closest('[data-i]'); if (d) revive(rack[+d.dataset.i]); };
+const load = u => new Promise(ok => { if (!u) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
+// 前の版の「あし・うで・みみ・まる」を、今の部品に読みかえる
+const OLD = { ashi: p => ({ l: p.l, k: 1.1, f: 1, m: 1 }), ude: p => ({ l: p.l, k: 1.2, f: 1 }), mimi: () => ({ l: 0, k: 1, f: 0.45, m: 2, z: -0.5 }), maru: () => ({ l: 0, k: 1, f: 0.8 }) }, modern = l => JSON.parse(JSON.stringify(l || [])).map(p => OLD[p.id] ? { ...p, ...OLD[p.id](p), id: 'nuno' } : p);
+async function revive(it) {
+  for (const [k, v] of Object.entries(it.arts || {})) if (!NUI.ARTS[k]) { const m = await load(v.url); if (m) { const c = NUI.mk(AW, AH); c.getContext('2d').drawImage(m, 0, 0); if (!it.v) NUI.bake(c); NUI.learn(k, c, { n: v.n, px: v.px, py: v.py, dx: v.dx, dy: v.dy }); } }
+  it.parts = modern(it.parts); it.partsB = modern(it.partsB);
+  const im = await Promise.all([load(it.art), load(it.artB)]); if (!im[0]) return; im.forEach((m, i) => { G2[i].clearRect(0, 0, AW, AH); if (m) G2[i].drawImage(m, 0, 0); PAGE[i].parts = JSON.parse(JSON.stringify((i ? it.partsB : it.parts) || [])); PAGE[i].drawn = !!m; PAGE[i].undo = []; PAGE[i].lay = []; bumpRev(i); });
+  if (!it.v) NUI.bake(art); D.filled = true; D.side = 0; D.sel = null; S.cloth = it.cloth; S.edge = it.edge || 'keep'; const n = NUI.make({ art, parts: PAGE[0].parts, artB: im[1] ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[it.cloth], edge: S.edge }); if (!n) return;
+  setNui(n); n.unpack(it.gain); S.item = it; S.card = null; S.puff = S.shown = it.puff; n.puff(it.puff); go('shop'); S.phase = 'drop'; fillCard(); frame(true); putPast(); body.y = 1.2; body.v = 0; body.air = true; sfx('btn', 0.6);
+}
+
+/* ---- さわる・まわす ---- */
+const ray = new THREE.Raycaster(); let drag = null;
+$('gl').addEventListener('pointerdown', e => {
+  if (S.scr === 'title') { toDraw(true); return; } const n = S.nui; if (!n || S.phase === 'cut' || S.phase === 'sew' || S.phase === 'fill' || drag) return; try { $('gl').setPointerCapture(e.pointerId); } catch (x) {}
+  if (S.scr === 'make' && T.how === 'part') { spot(e); const pt = hitPart(); D.sel = pt ? pt.t.q : null; n.sel = pt ? mates(pt.t.q) : null; n.mark(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, pull: pt && pt.t }; if (pt) { sfx('part', 0.6); sq.s += 0.35; } drawKnobs(); return; }
+  const hit = spot(e), fill = S.scr === 'make' && T.how !== 'wear' && hit; drag = { id: e.pointerId, x: e.clientX, moved: 0, fill };
+  if (hit) { n.u.uPoke.value.copy(hit.p); n.u.uPokeDir.value.copy(hit.d); n.u.uPokeR.value = clamp(Math.min(n.w, n.h) * 0.3, 0.14, 0.36); if (fill) holdOn({ ...hit, all: T.size === 4 }); else { poke.on = true; sfx('poke', 0.7, 0.9 + Math.random() * 0.25, 0.08); } if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} }
+});
+$('gl').addEventListener('pointermove', e => { if (!drag && S.phase === 'stuff' && e.pointerType === 'mouse') { if (T.how === 'part') { spot(e); $('gl').style.cursor = hitPart() ? 'pointer' : 'grab'; return; } const h = T.how !== 'wear' && spot(e); S.nui.mark(h && T.size < 4 ? spots(h) : null); $('gl').style.cursor = h ? 'pointer' : 'grab'; return; } if (!drag || e.pointerId !== drag.id) return; if (drag.pull) { pull(e); return; } if (drag.fill) { const h = spot(e); if (S.hold) { if (h) Object.assign(S.hold, { part: undefined }, h); else S.hold.was = null; } return; } const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); if (drag.moved > 8) poke.on = false; turn.y += dx * 0.011; turn.home = turn.y; turn.v = dx * 0.011 * 60; lean.s -= dx * 0.02; });
+// 見ている向きの面の上で、部品を動かす。横から見ている時に左右へ引くと、前後に動く
+function pull(e) {
+  const t = drag.pull, n = S.nui, dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on) { if (Math.hypot(dx, dy) < 5) return; drag.on = 1; keepMake(); } drag.x = e.clientX; drag.y = e.clientY;
+  const k = 2 * Math.tan(cam.fov * Math.PI / 360) * (C.d - 0.4) / vh * 300 / n.shape.sc, c = Math.cos(turn.y), q = t.q, side = t.b ? -1 : 1; if (Math.abs(c) > 0.35) q.x = clamp(q.x + dx * k * Math.sign(c) * side, 2, AW - 2); else if (soft(q)) q.z = clamp((q.z || 0) - dx * Math.sign(Math.sin(turn.y)) * side * k / 170, -1.1, 1.1);
+  q.y = clamp(q.y + dy * k, 2, AH - 2); for (const p of mates(q)) if (p !== q) { p.x = AW - q.x; p.y = q.y; if (soft(q)) p.z = q.z; } changed(q, 1);
+}
+$('gl').addEventListener('pointerleave', () => { if (S.nui && !S.hold) S.nui.mark(); });
+for (const n of ['pointerup', 'pointercancel']) $('gl').addEventListener(n, e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; poke.on = false; if (d.pull && d.on) { if (d.pull.soft) frame(); else remake(); } });
+
+/* ---- 毎コマ ---- */
+const spring = (o, to, k, c, dt) => { o.s += ((to - o.v) * k - o.s * c) * dt; o.v += o.s * dt; };
+let prev = 0, slow = 0, seen = 0;
+function step(dt) {
+  if (S.freeze > 0) { S.freeze -= dt; return; } S.t += dt; const n = S.nui;
+  C.d = lerp(C.d, C.td, 1 - Math.exp(-dt * 7)); C.y = lerp(C.y, C.ty, 1 - Math.exp(-dt * 7)); C.up = lerp(C.up, C.tup, 1 - Math.exp(-dt * 7));
+  for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; b.vx *= 1 - dt * 2.2; b.vy = b.vy * (1 - dt * 2.2) - dt * 0.9; b.o.position.x += b.vx * dt; b.o.position.y += b.vy * dt; b.o.material.rotation += dt; b.o.material.opacity = 1 - smooth(b.life * 0.6, b.life, b.t); if (b.t > b.life) { b.o.removeFromParent(); b.o.material.dispose(); bits.splice(i, 1); } }
+  if (!n) return; const u = n.u;
+  if (S.phase === 'title') { turn.y = Math.sin(S.t * 0.7) * 0.16; lean.v = Math.sin(S.t * 1.3) * 0.02; }
+  if (S.phase === 'cut') { if (S.t > 0.35) { S.phase = 'sew'; S.t = 0; } }
+  else if (S.phase === 'sew') { const all = stitchList.length, c = Math.min(all, Math.floor(all * smooth(0, 1.15, S.t) + 0.5)); if (c > stitch.count) { sfx('sew', 0.55, 0.9 + Math.random() * 0.3, 0.045); stitch.count = c; } if (S.t > 1.25) { S.phase = 'fill'; S.t = 0; S.fill = 0; S.puff = CFG.puffStart; n.parts.forEach((p, i) => { p.o.visible = true; }); sfx('part', 0.8); } }
+  else if (S.phase === 'fill') { if (S.t > S.fill * 0.3 && S.fill < 3) { S.puff = [0.4, 0.72, 1][S.fill++]; S.vPuff += 1.6; sq.s += 1.2; sfx(S.fill % 2 ? 'stuff1' : 'stuff2', 0.85, 0.9 + S.fill * 0.08); } if (S.t > 1.05) { S.phase = 'stuff'; if (S.last) S.puff = S.last.puff; document.body.classList.add('stuff'); frame(); } }
+  else if (S.phase === 'stuff' && S.hold) stuffing1(dt);
+  if (S.scr === 'make') { const a = (S.puff - S.shown) * 130 - S.vPuff * 13; S.vPuff += a * dt; S.shown = Math.max(0.02, S.shown + S.vPuff * dt); u.uFur.value = n.furMax * clamp(0.04 + smooth(0.1, 0.55, S.shown), 0.04, 1); n.puff(S.shown); stitch.visible = S.shown < 0.3; desk.position.z = -Math.max(0, Math.max(n.back * S.shown, smooth(0.5, 1, S.shown) * n.w / 2) - 0.34); n.group.position.z = 0; } else n.group.position.z = Math.max(0, Math.max(n.w / 2, n.back * S.puff) - 1.5) - clamp(n.front - 0.95, 0, 0.7);
+  if (S.phase === 'drop' && body.air) { body.v -= 13 * dt; body.y += body.v * dt; if (body.y <= 0) { body.y = 0; body.air = false; sq.s = body.v * 1.5; body.v = 0; sfx('land', 1); S.phase = 'show'; S.t = 0; } }
+  if (S.phase === 'show' && S.t > 0.45 && !document.body.classList.contains('carded')) { document.body.classList.add('carded'); sfx('tag', 0.8); if (!S.item.thumb) S.wantSave = 1; }
+  if (S.wantSave && S.t > 1.1) { S.wantSave = 0; saveItem(); }
+  spring(sq, 1, 190, 9, dt); sq.v = clamp(sq.v, 0.55, 1.4); if (S.phase !== 'title') spring(lean, 0, 120, 6, dt); lean.v = clamp(lean.v, -0.4, 0.4); spring(poke, poke.on ? 0.3 : 0, 260, poke.on ? 24 : 11, dt);
+  if (!drag) { turn.v *= Math.exp(-dt * 3.2); turn.y += turn.v * dt; if (Math.abs(turn.v) >= 0.4) turn.home = turn.y; if (S.phase !== 'title' && Math.abs(turn.v) < 0.4) { if (S.scr === 'shop') turn.home = Math.round(turn.y / Math.PI) * Math.PI; const h = turn.home + (S.scr === 'shop' && !calm ? Math.sin(S.t * 0.8) * 0.13 : 0); turn.y += (h - turn.y) * (1 - Math.exp(-dt * (S.scr === 'make' ? 7 : 2.2))); } }
+  u.uSquash.value = sq.v; u.uLean.value = lean.v; u.uPokeAmt.value = poke.v; n.group.rotation.y = turn.y; S.lowK = S.phase === 'cut' || S.phase === 'sew' ? 0 : Math.min(1, (S.lowK || 0) + dt * 5); n.group.position.y = body.y + n.low * S.lowK; n.place(S.t);
+}
+function loop(now) {
+  requestAnimationFrame(loop); if (DBG.manual) return; const dt = Math.min(0.05, (now - prev) / 1000 || 0.016); prev = now; if (S.scr === 'draw' || S.scr === 'shelf' || document.hidden) return; step(dt); setCam(); R.render(sc, cam);
+  // 重い端末では、毛の層と細かさをへらす
+  seen++; if (seen > 20) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.03 && quality > 0.55) { quality *= 0.8; slow = 0.016; seen = 0; if (S.nui && S.nui.group.children[0].geometry.instanceCount > 8) NUI_SHELLS.n = 7; } }
+}
+
+/* ---- ボタン ---- */
+function leaveMake(n) { if (S.nui && S.phase === 'stuff') S.gain = { url: art.toDataURL(), g: S.nui.pack(), puff: S.puff }; D.tab = n === 1 ? 'paint' : 'parts'; toDraw(false); }
+function toDraw(fresh) { D.side = 0; calmDown(); D.sel = null; D.arm = false; $('parts').append($('knobs')); setZoom(null); if (D.tool === 'pick') D.tool = 'pen'; if (fresh) { S.gain = null; S.edge = 'keep'; } if (fresh) { G2.forEach(g => g.clearRect(0, 0, AW, AH)); for (const p of PAGE) { p.parts = []; p.undo = []; p.lay = []; p.drawn = D.filled = false; p.rev = (p.rev || 0) + 1; } D.tab = 'paint'; S.item = null; S.card = null; } sfx('btn', 0.7); clearNui(); go('draw'); }
+$('start').onclick = () => toDraw(true); $('toShelf1').onclick = () => openShelf('title'); $('toShelf2').onclick = () => { saveItem(); openShelf('shop'); };
+$('shelfNew').onclick = () => toDraw(true); $('shelfBack').onclick = () => { sfx('btn', 0.6); if (S.from === 'shop' && S.item) { go('shop'); S.phase = 'show'; S.t = 1; document.body.classList.add('carded'); frame(true); putPast(); } else title(); };
+// 「これでOK」の直後は、同じ場所の「ぬいぐるみにする」を押しまちがえないように、少し待つ
+function doneOK() { okAt = performance.now(); if (D.warp) endWarp(true); else { D.sel = D.stamp = null; sfx('btn', 0.7); ui(); } }
+$('toMake').onclick = () => D.tab === 'parts' && !D.cut && performance.now() - okAt < 500 ? 0 : D.warp || D.stamp || D.tab === 'parts' && !D.cut && D.side < 2 && D.sel ? doneOK() : D.cut ? doCut() : D.side === 2 ? addPiece() : goStep(D.tab === 'parts' ? 3 : 2); $('backBtn').onclick = () => leaveMake(2); $('again').onclick = () => { saveItem(); toDraw(true); };
+$('doneBtn').onclick = () => { if (S.phase === 'stuff') toShop(); };
+document.querySelectorAll('.links a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+
+/* ---- 1枚の絵にする・保存・シェア ---- */
+function shareCard() {
+  const W = 1080, H = 1350, c = NUI.mk(W, H), g = c.getContext('2d'), n = S.nui, it = S.item, GH = 1040;
+  // ぬいぐるみの写真
+  const k = new THREE.PerspectiveCamera(27, W / GH, 0.1, 60), t = Math.tan(27 * Math.PI / 360), h = n.h + 0.42, d = Math.max(h / (2 * t), (n.w + 1.1) / (2 * t * W / GH)) + 0.35 + n.front * 0.8; k.position.set(0, h / 2 + 0.3, d); k.lookAt(0, h / 2 - 0.17, 0);
+  const keep = [turn.y, sq.v, lean.v, poke.v, body.y], rear = Math.cos(turn.y) < -0.3; n.group.rotation.y = Math.abs(Math.sin(turn.y / 2)) > 0.6 ? turn.y : -0.12; n.group.position.y = n.low; n.u.uSquash.value = 1; n.u.uLean.value = 0; n.u.uPokeAmt.value = 0; n.place(S.t);
+  g.drawImage(photo(k, W, GH), 0, 0); n.group.rotation.y = keep[0];
+  // もとの絵（後ろ向きで撮る時は、裏の絵）
+  const sheet = NUI.mk(AW, AH), sg = sheet.getContext('2d'); if (rear) { const o = NUI.outline(art); sg.drawImage(artB, 0, 0); sg.globalCompositeOperation = 'destination-in'; sg.drawImage(o.alpha, 0, 0); sg.globalCompositeOperation = 'destination-over'; sg.drawImage(o.back, 0, 0); sg.globalCompositeOperation = 'source-over'; } else sg.drawImage(art, 0, 0); drawUnder(sg, rear ? it.partsB : it.parts);
+  g.save(); g.translate(878, 178); g.rotate(0.075); g.shadowColor = '#5a2f3a66'; g.shadowBlur = 22; g.shadowOffsetY = 8; g.fillStyle = '#fffdf7'; g.fillRect(-138, -150, 276, 302); g.shadowColor = 'transparent'; g.fillStyle = it.paper || '#fffdf7'; g.fillRect(-126, -140, 252, 277); g.drawImage(sheet, -126, -140, 252, 277); g.fillStyle = '#f8b9c6cc'; g.rotate(-0.05); g.fillRect(-56, -172, 112, 40); g.restore();
+  // 札
+  g.fillStyle = '#f4c3cb'; g.fillRect(0, GH, W, H - GH); g.save(); g.translate(W / 2, 1158); g.rotate(-0.012); g.shadowColor = '#5a2f3a55'; g.shadowBlur = 24; g.shadowOffsetY = 8; g.fillStyle = '#fff7c9'; g.fillRect(-490, -140, 980, 270); g.shadowColor = 'transparent'; g.strokeStyle = '#f08ba2'; g.lineWidth = 5; g.strokeRect(-476, -126, 952, 242);
+  const ink = (t, x, y) => { g.strokeStyle = g.fillStyle; g.lineWidth = 2; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillText(t, x, y); }; g.textBaseline = 'alphabetic'; g.fillStyle = '#5a3f38'; let fs = 62; const price = it.price + '円'; g.font = '66px "RnHand"'; const pw = g.measureText(price).width; do { g.font = `${fs}px "RnHand"`; fs -= 2; } while (g.measureText(it.name).width > 870 - pw && fs > 24); ink(it.name, -442, -38); g.textAlign = 'right'; g.fillStyle = '#e23f63'; g.font = '66px "RnHand"'; ink(price, 444, -36);
+  g.textAlign = 'left'; g.fillStyle = '#5a3f38'; g.font = '37px "RnHand"'; const lines = []; let cur = ''; for (const ch of it.line) { if (g.measureText(cur + ch).width > 880 && !'、。'.includes(ch)) { lines.push(cur); cur = ''; } cur += ch; } lines.push(cur); lines.slice(0, 2).forEach((l, i) => ink(l, -442, (lines.length > 1 ? 30 : 48) + i * 54)); g.restore();
+  g.fillStyle = '#5a3f38'; g.textAlign = 'center'; g.font = '30px "RnPop"'; g.fillText('らくがきぬい', W / 2 - 160, 1331); g.font = '27px "RnMaru"'; g.fillText('gunhana.com/rakugaki-nui', W / 2 + 130, 1330); return c;
+}
+const touch = () => matchMedia('(pointer: coarse)').matches, pageUrl = () => location.protocol.startsWith('http') ? 'https://gunhana.com/rakugaki-nui/' : '';
+function cardBlob() { const r = Math.cos(turn.y) < -0.3; if (!S.card || S.cardRear !== r) { S.cardRear = r; const c = shareCard(); S.card = new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92)); } return S.card; }
+async function shareImage(text) { if (!touch() || !navigator.canShare) return false; const b = await cardBlob(), file = new File([b], 'rakugaki-nui.jpg', { type: 'image/jpeg' }); if (!navigator.canShare({ files: [file] })) return false; try { await navigator.share(text ? { files: [file], text } : { files: [file] }); return true; } catch (e) { return e.name === 'AbortError'; } }
+$('save').onclick = async () => { sfx('btn', 0.6); if (await shareImage('')) return; const b = await cardBlob(), url = URL.createObjectURL(b); if (touch()) { $('viewImg').src = url; $('viewer').style.display = 'flex'; return; } const a = document.createElement('a'); a.href = url; a.download = 'rakugaki-nui.jpg'; a.click(); };
+$('close').onclick = () => { $('viewer').style.display = 'none'; };
+$('share').onclick = async () => {
+  sfx('btn', 0.6); const it = S.item, text = WORDS.share(it.name, it.price, CLOTHS[it.cloth].name) + (pageUrl() ? '\n' + pageUrl() : ''); if (await shareImage(text)) return; let copy = null;
+  if (navigator.clipboard && window.ClipboardItem) { const png = cardBlob().then(b => createImageBitmap(b)).then(i => new Promise(ok => { const c = NUI.mk(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); c.toBlob(ok, 'image/png'); })); try { copy = navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); } catch (e) {} }
+  window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener'); try { if (copy) { await copy; $('msg').textContent = '画像をコピーしました。投稿欄に貼り付けると画像も付きます'; } } catch (e) {}
+};
+
+/* ---- 確認用（?mute で音なし） ---- */
+window.DBG = { S, D, CFG, R, sc, cam, C, sq, step, setCam, T, PAGE, startMake, toShop, toDraw, title, shareCard, holdOn, holdOff, revive, turn, openShelf, ui, go, art, ag, frame, resize, get rack() { return rack; }, manual: false, run(sec) { for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); setCam(); R.render(sc, cam); } };
+{ const ro = new ResizeObserver(resize); ro.observe($('app')); ro.observe($('paperBox')); } ui(); resize(); requestAnimationFrame(loop); title();
+</script>
+</body>
+</html>
