@@ -192,6 +192,7 @@
       <div id="btns"><button id="again" class="main">もう1つ作る</button><button id="save">画像を保存</button><button id="share">Xでシェア</button><button id="toShelf2">たな</button></div>
       <div id="msg"></div>
       <div class="links"><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a><a href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a></div>
+      <div data-gh-support></div>
     </div>
   </div>
   <div id="shelf" class="scr"><h2>わたしのたな</h2><div id="rack"></div><div class="row"><button id="shelfNew" class="main">描く</button><button id="shelfBack">もどる</button></div></div>
@@ -959,5 +960,6 @@ $('share').onclick = async () => {
 window.DBG = { S, D, CFG, R, sc, cam, C, sq, step, setCam, T, PAGE, startMake, toShop, toDraw, title, shareCard, holdOn, holdOff, revive, turn, openShelf, ui, go, art, ag, frame, resize, get rack() { return rack; }, manual: false, run(sec) { for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); setCam(); R.render(sc, cam); } };
 { const ro = new ResizeObserver(resize); ro.observe($('app')); ro.observe($('paperBox')); } ui(); resize(); requestAnimationFrame(loop); title();
 </script>
+<script src="https://gunhana.com/gunhana-support.js" defer></script>
 </body>
 </html>
