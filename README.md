@@ -42,6 +42,7 @@
 
 - `index.html` … ゲーム本体 / `scenes.js` … 数値・色・紙の色・名前とひと言 / `nui.js` … 絵をぬいぐるみにする部分 / `kiri.js` … 絵を部品にする・コピー・形をかえる / `nurie.js` … 塗り絵の下絵（自作）
 - `three.min.js` … 3D の部品（three.js r160。先頭の「古い形式です」という警告の1行だけ消してある）
+- `bgm.js` … BGM を埋めこんだもの。遊び始めてから読みこむ（`tools/build_bgm.py` で作る）
 - `font.js` `audio.js` `tex.js` `cloth.js` … 書体・効果音・木目・布を埋めこんだもの（手では直さない）
 - `kanji.js` … 名前とひとことに使う漢字の書体（お店に出る前に、後から読みこむ。`tools/build_kanji.py`）
 - `assets/*OFL.txt` … 書体のライセンス文（書体といっしょに置く決まり）
@@ -54,6 +55,7 @@
 |---|---|---|---|
 | 効果音（布・はさみ・綿・ボタンなど） | 効果音ラボ | 効果音ラボの利用規約（商用可・表示不要・音そのものの再配布は不可） | https://soundeffect-lab.info/ |
 | 縫う音（tick_002） | Kenney（Interface Sounds） | CC0 | https://kenney.nl/assets/interface-sounds |
+| BGM「Cozy Puzzle In-Game 2」（bgm.js。絵をかく・わたを入れる間だけ流す。音量を -20 LUFS にそろえ、ゲームの中でさらに小さくしている。32kHz・96kbps に変換） | MintoDog | CC0（表示は不要） | https://opengameart.org/content/cozy-puzzle-in-game-2 |
 | 木目（oak_veneer_01） | Poly Haven | CC0 | https://polyhaven.com/a/oak_veneer_01 |
 | 布（polar_fleece・curly_teddy_natural・terry_cloth） | Poly Haven | CC0 | https://polyhaven.com/textures/fabric |
 | 書体 Mochiy Pop One / Zen Maru Gothic / Hachi Maru Pop | 各プロジェクトの作者 | SIL OFL 1.1 | Google Fonts |

@@ -202,14 +202,14 @@
 <div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
 
 <script src="three.min.js?v=2"></script>
-<script src="scenes.js?v=34"></script>
-<script src="nurie.js?v=34"></script>
-<script src="font.js?v=34"></script>
-<script src="audio.js?v=34"></script>
-<script src="tex.js?v=34"></script>
-<script src="cloth.js?v=34"></script>
-<script src="nui.js?v=34"></script>
-<script src="kiri.js?v=34"></script>
+<script src="scenes.js?v=35"></script>
+<script src="nurie.js?v=35"></script>
+<script src="font.js?v=35"></script>
+<script src="audio.js?v=35"></script>
+<script src="tex.js?v=35"></script>
+<script src="cloth.js?v=35"></script>
+<script src="nui.js?v=35"></script>
+<script src="kiri.js?v=35"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -235,6 +235,21 @@ function audioInit() {
   const nb = actx.createBuffer(1, actx.sampleRate, actx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   const ns = actx.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.8;
   penGain = actx.createGain(); penGain.gain.value = 0; ns.connect(bp); bp.connect(penGain); penGain.connect(master); ns.start();
+  bgmGain = actx.createGain(); bgmGain.gain.value = 0; bgmGain.connect(master); bgm();
+}
+// BGM：作っている間（絵をかく・わたを入れる）だけ、うっすら流す。曲は遊び始めてから読みこむ
+let bgmGain = null, bgmSrc = null, bgmLoad = null;
+function bgm() {
+  if (!actx || !bgmGain) return; const want = S.scr === 'draw' || S.scr === 'make', t = actx.currentTime;
+  bgmGain.gain.cancelScheduledValues(t); bgmGain.gain.setValueAtTime(bgmGain.gain.value, t); bgmGain.gain.linearRampToValueAtTime(want ? CFG.bgmVolume : 0, t + (want ? 2.5 : 1.2));
+  if (!want || bgmSrc || bgmLoad) return;
+  bgmLoad = new Promise(ok => { const e = document.createElement('script'); e.src = 'bgm.js?v=1'; e.onload = ok; e.onerror = ok; document.head.append(e); }).then(() => {
+    if (typeof BGM_DATA === 'undefined') return; const bin = atob(BGM_DATA), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    actx.decodeAudioData(u.buffer, b => {   // mp3 の頭につく無音をとばして、48小節ちょうどで一周させる
+      const c = b.getChannelData(0); let a = 0; while (a < c.length && Math.abs(c[a]) < 1e-3) a++; a /= b.sampleRate; if (a > 0.2) a = 0;
+      const src = actx.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = a; src.loopEnd = Math.min(b.duration, a + BGM_LEN); src.connect(bgmGain); src.start(0, a); bgmSrc = src; BGM_DATA = null;
+    }, () => {});
+  });
 }
 function sfx(n, vol = 1, rate = 1, gap = 0) { if (!actx || !bufs[n] || document.hidden) return; const now = actx.currentTime; if (now - (last[n] ?? -9) < gap) return; last[n] = now; const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs[n]; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(master); s.start(); }
 function drawMute() { $('mute').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3f38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#5a3f38"/>${muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : '<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.8a7.5 7.5 0 0 1 0 10.4"/>'}</svg>`; }
@@ -652,7 +667,7 @@ function setNui(n) { clearNui(); S.nui = n; sc.add(n.group); Object.assign(turn,
 
 function go(s) {
   S.scr = s; document.body.dataset.s = s; document.body.classList.remove('stuff', 'carded'); shop.visible = past.visible = s === 'shop' || s === 'title'; desk.visible = s === 'make'; $('gl').style.visibility = s === 'draw' || s === 'shelf' ? 'hidden' : 'visible'; S.t = 0; $('msg').textContent = '';
-  drawSteps(); if (s === 'draw') { ui(); requestAnimationFrame(resize); } else if (s !== 'shelf') frame(true);
+  bgm(); drawSteps(); if (s === 'draw') { ui(); requestAnimationFrame(resize); } else if (s !== 'shelf') frame(true);
 }
 
 /* ---- 題名（この文字も、ぬいぐるみを作るのと同じしくみで作っている） ---- */
