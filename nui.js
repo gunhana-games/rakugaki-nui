@@ -361,7 +361,7 @@ const NUI = (() => {
   const VERT = `
     attribute float aS; uniform float uFur; uniform sampler2D uLen;
     #ifdef FELT
-    uniform sampler2D uFelt; uniform vec3 uRel; varying vec3 vW;
+    uniform sampler2D uFelt; uniform vec4 uRel; varying vec4 vW;
     #endif
     varying vec3 vB, vN, vR, vV; varying vec2 vUv; varying float vS, vL, vK;
     ${DEFORM}
@@ -370,7 +370,7 @@ const NUI = (() => {
       vec3 n = normalize(vec3(normal.xy * max(uPuff, 0.08), normal.z + sign(normal.z) * 0.001));
       vec3 p = vec3(position.xy * uShrink, position.z * uPuff);
       #ifdef FELT
-      vec4 ff = texture2D(uFelt, uv); vec2 fw = position.z < 0.0 ? ff.ba : ff.rg; vW = vec3(max(0.0, 1.0 - fw.x - fw.y), fw); vL *= dot(vW, uRel);
+      vec3 fw = texture2D(uFelt, vec2(uv.x * 0.5 + (position.z < 0.0 ? 0.5 : 0.0), uv.y)).rgb; vW = vec4(max(0.0, 1.0 - fw.x - fw.y - fw.z), fw); vL *= dot(vW, uRel);
       #endif
       float l = uFur * vL;
       p += n * l * aS + vec3(0.0, -1.0, 0.0) * l * aS * aS * 0.25;
@@ -382,13 +382,16 @@ const NUI = (() => {
     }`;
   const FRAG = `
     precision highp float;
-    uniform sampler2D uFront, uBack, uCloth; uniform float uTile, uBump, uDeep, uFuzz, uFur, uSeam, uSel;
+    uniform sampler2D uFront, uBack, uCloth; uniform float uTile, uBump, uDeep, uFuzz, uFur, uSeam, uSel, uShine;
+    #ifdef DYE
+    uniform sampler2D uDye;
+    #endif
     #ifdef TUCK
     uniform vec4 uTuck[8];
     #endif
     #ifdef FELT
-    uniform sampler2D uC0, uC1, uC2; uniform vec4 uP[3]; varying vec3 vW;
-    vec3 cloth(int k, vec2 p, vec2 a, vec2 b){ if (k == 0) return texture2DGradEXT(uC0, p, a, b).rgb; if (k == 1) return texture2DGradEXT(uC1, p, a, b).rgb; return texture2DGradEXT(uC2, p, a, b).rgb; }
+    uniform sampler2D uC0, uC1, uC2, uC3; uniform vec4 uP[4]; uniform vec4 uShn; varying vec4 vW;
+    vec3 cloth(int k, vec2 p, vec2 a, vec2 b){ if (k == 0) return texture2DGradEXT(uC0, p, a, b).rgb; if (k == 1) return texture2DGradEXT(uC1, p, a, b).rgb; if (k == 2) return texture2DGradEXT(uC2, p, a, b).rgb; return texture2DGradEXT(uC3, p, a, b).rgb; }
     #endif
     uniform vec4 uMark, uMark2; uniform vec3 uKey, uKeyCol, uSky, uGround;
     varying vec3 vB, vN, vR, vV; varying vec2 vUv; varying float vS, vL, vK;
@@ -401,20 +404,24 @@ const NUI = (() => {
       // 布の写真を、前・横・上の3方向から貼ってなじませる
       #ifdef FELT
       // 布がちがう所のさかい目は、毛の1本ごとにどちらかの布にして、まぜる
-      float pm = max(vW.x, max(vW.y, vW.z)), pk = pm > 0.92 ? 0.5 : n1(vB * 120.0) * 0.8 + 0.1; int ck = vW.x > pk ? 0 : vW.x + vW.y > pk ? 1 : 2; vec4 cp = ck == 0 ? uP[0] : ck == 1 ? uP[1] : uP[2];
+      float pm = max(max(vW.x, vW.y), max(vW.z, vW.w)), pk = pm > 0.92 ? 0.5 : n1(vB * 120.0) * 0.8 + 0.1; int ck = vW.x > pk ? 0 : vW.x + vW.y > pk ? 1 : vW.x + vW.y + vW.z > pk ? 2 : 3; vec4 cp = ck == 0 ? uP[0] : ck == 1 ? uP[1] : ck == 2 ? uP[2] : uP[3]; float shine = ck == 0 ? uShn.x : ck == 1 ? uShn.y : ck == 2 ? uShn.z : uShn.w;
       float cTile = cp.x, cBump = cp.y, cDeep = cp.z, cFuzz = cp.w; vec3 q = vB * cTile, qa = dFdx(vB) * cTile, qb = dFdy(vB) * cTile, tx = vec3(0.5), ty = tx, tz = tx;
       if (w.x > 0.03) tx = cloth(ck, q.zy, qa.zy, qb.zy); if (w.y > 0.03) ty = cloth(ck, q.xz, qa.xz, qb.xz); if (w.z > 0.03) tz = cloth(ck, q.xy, qa.xy, qb.xy);
       #else
-      float cTile = uTile, cBump = uBump, cDeep = uDeep, cFuzz = uFuzz; vec3 q = vB * uTile, tx = texture2D(uCloth, q.zy).rgb, ty = texture2D(uCloth, q.xz).rgb, tz = texture2D(uCloth, q.xy).rgb;
+      float shine = uShine; float cTile = uTile, cBump = uBump, cDeep = uDeep, cFuzz = uFuzz; vec3 q = vB * uTile, tx = texture2D(uCloth, q.zy).rgb, ty = texture2D(uCloth, q.xz).rgb, tz = texture2D(uCloth, q.xy).rgb;
       #endif
       float hgt = tx.b * w.x + ty.b * w.y + tz.b * w.z;
       if (vS > 0.0) { float lim = mix(hgt * 1.15, n1(vB * 144.0 * cTile), cFuzz); if (vS > lim) discard; }
       vec3 bump = vec3(0.0, tx.g - 0.5, tx.r - 0.5) * w.x + vec3(ty.r - 0.5, 0.0, ty.g - 0.5) * w.y + vec3(tz.r - 0.5, tz.g - 0.5, 0.0) * w.z;
-      vec3 base = mix(texture2D(uBack, vUv).rgb, texture2D(uFront, vUv).rgb, smoothstep(-0.10, 0.10, rn.z));
+      float fs = smoothstep(-0.10, 0.10, rn.z), dE = 0.0; vec3 base = mix(texture2D(uBack, vUv).rgb, texture2D(uFront, vUv).rgb, fs);
+      #ifdef DYE
+      // 服：なぞった所に、別の色・柄の布を重ねる。さかい目は少し暗くして、縫い目に見せる
+      vec2 du = vec2(vUv.x * 0.5, vUv.y); vec4 dy = mix(texture2D(uDye, du + vec2(0.5, 0.0)), texture2D(uDye, du), fs); base = mix(base, dy.rgb, dy.a); dE = clamp(fwidth(dy.a) * 2.2, 0.0, 1.0) * step(0.02, dy.a);
+      #endif
       vec3 N = normalize(vN + bump * cBump), V = normalize(vV), L = normalize(uKey);
       float nl = dot(N, L), wrap = clamp((nl + 0.5) / 1.5, 0.0, 1.0); wrap = wrap * wrap * (1.6 - 0.6 * wrap);
       vec3 amb = mix(uGround, uSky, N.y * 0.5 + 0.5);
-      float ao = 1.0 + (hgt - 0.5) * cDeep;                                   // 毛のくぼみは少し暗い
+      float ao = (1.0 + (hgt - 0.5) * cDeep) * (1.0 - 0.32 * dE);              // 毛のくぼみは少し暗い
       float seam = 1.0 - uSeam * exp(-vB.z * vB.z / 0.00016);                  // 表と裏を縫い合わせた線
       float edge = pow(clamp(1.0 - abs(dot(normalize(vN), V)), 0.0, 1.0), 3.0);
       #ifdef TUCK
@@ -422,6 +429,7 @@ const NUI = (() => {
       #endif
       vec3 c = base * (amb + uKeyCol * wrap) * ao * seam;
       c += (base * 0.75 + 0.1) * edge * 0.30 * (0.35 + wrap);                 // ふちの、やわらかい毛の光
+      vec3 hv = normalize(L + V); c += (uKeyCol * pow(max(dot(N, hv), 0.0), 14.0) * 0.5 + base * edge * 0.45) * shine;   // サテン・ベロアのつや
       c *= 1.0 - clamp(vK, 0.0, 0.5) * 0.55;
       c = mix(c, vec3(1.0, 0.80, 0.86), uSel);
       c = mix(c, vec3(1.0, 0.93, 0.95), min(0.85, max(ring(uMark), ring(uMark2))));
@@ -429,7 +437,8 @@ const NUI = (() => {
       #include <colorspace_fragment>
     }`;
   let CT = null;
-  function cloths() { if (CT) return CT; CT = {}; for (const k in CLOTH_TEX) { const t = new THREE.TextureLoader().load(CLOTH_TEX[k]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; CT[k] = t; } return CT; }
+  function cloths() { CT = CT || {}; for (const k in CLOTH_TEX) if (!CT[k]) { const t = new THREE.TextureLoader().load(CLOTH_TEX[k]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; CT[k] = t; } return CT; }
+  const ctex = id => cloths()[id] || cloths().nameraka;   // 追加の布がまだ読みこめていない間は、なめらか
   const light = { uKey: { value: new THREE.Vector3(-0.55, 0.85, 0.75) }, uKeyCol: { value: new THREE.Color(1.0, 0.94, 0.85) }, uSky: { value: new THREE.Color(0.62, 0.61, 0.63) }, uGround: { value: new THREE.Color(0.40, 0.33, 0.30) } };
 
   function texture(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }
@@ -445,7 +454,7 @@ const NUI = (() => {
     const len = new THREE.DataTexture(p.lenTex, W, H); len.flipY = true; len.magFilter = len.minFilter = THREE.LinearFilter; len.needsUpdate = true;
     const cl = opt.cloth;
     const u = { uPuff: { value: 1 }, uShrink: { value: 1 }, uSquash: { value: 1 }, uLean: { value: 0 }, uPokeAmt: { value: 0 }, uPokeR: { value: 0.26 }, uPoke: { value: new THREE.Vector3() }, uPokeDir: { value: new THREE.Vector3(0, 0, -1) },
-      uFur: { value: cl.len }, uCloth: { value: null }, uTile: { value: 1 }, uBump: { value: 1 }, uDeep: { value: 0.5 }, uFuzz: { value: 0.5 }, uSeam: { value: 0.3 }, uSel: { value: 0 }, uTuck: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMark: { value: new THREE.Vector4() }, uMark2: { value: new THREE.Vector4() }, uLen: { value: len }, uFront: { value: texture(p.front) }, uBack: { value: texture(p.back) }, ...light };
+      uFur: { value: cl.len }, uCloth: { value: null }, uTile: { value: 1 }, uBump: { value: 1 }, uDeep: { value: 0.5 }, uFuzz: { value: 0.5 }, uShine: { value: 0 }, uSeam: { value: 0.3 }, uSel: { value: 0 }, uTuck: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMark: { value: new THREE.Vector4() }, uMark2: { value: new THREE.Vector4() }, uLen: { value: len }, uFront: { value: texture(p.front) }, uBack: { value: texture(p.back) }, ...light };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, defines: { TUCK: 1 } });
     const group = new THREE.Group(), fur = new THREE.Mesh(g, mat); fur.frustumCulled = false; group.add(fur);
     // 影を落とすための、見えない体
@@ -454,29 +463,48 @@ const NUI = (() => {
     const me = { group, u, shape: s, loops: s.loops, traits: p.traits, cloth: cl, parts: [], furMax: cl.len, geo: s.geo };
     const box = { w: 0, top: 0, low: 0, front: 0, back: 0 };   // 縫いつけた手足もふくめた大きさ
     for (const [k, f] of Object.entries({ w: () => Math.max(s.w, box.w), h: () => Math.max(s.h, box.top) + box.low, low: () => box.low, front: () => Math.max(s.front, box.front), back: () => Math.max(s.back, box.back) })) Object.defineProperty(me, k, { get: f });
-    // 場所ごとの布：表・裏それぞれ 100×110 ます。0 = 全体の布、1〜3 = CLOTHS の番号+1。ぬった時だけ、専用の描き方に切りかえる
-    const FW = W / 2, FH = H / 2, felt = [new Uint8Array(FW * FH), new Uint8Array(FW * FH)], ft = new Uint8Array(FW * FH * 4); let fTex = null;
+    // 場所ごとの布：表・裏それぞれ 100×110 ます。0 = 全体の布、1〜 = CLOTHS の番号+1。ぬった時だけ、専用の描き方に切りかえる
+    // 1つのぬいぐるみに使える布は、体の布をふくめて4種類まで（me.slots）
+    const FW = W / 2, FH = H / 2, felt = [new Uint8Array(FW * FH), new Uint8Array(FW * FH)], ft = new Uint8Array(FW * 2 * FH * 4); let fTex = null; me.slots = [CLOTHS.indexOf(cl)];
     const clothOf = q => q.cl === undefined ? me.cloth : CLOTHS[q.cl];
-    me.feltOn = () => { if (fTex) return; fTex = new THREE.DataTexture(ft, FW, FH); fTex.flipY = true; fTex.magFilter = fTex.minFilter = THREE.LinearFilter; const t = cloths(); Object.assign(u, { uFelt: { value: fTex }, uRel: { value: new THREE.Vector3(1, 1, 1) }, uC0: { value: t[CLOTHS[0].id] }, uC1: { value: t[CLOTHS[1].id] }, uC2: { value: t[CLOTHS[2].id] }, uP: { value: CLOTHS.map(c => new THREE.Vector4(c.tile, c.bump, c.deep, c.fuzz)) } }); mat.defines.FELT = 1; mat.needsUpdate = true; feltUp(); };
+    me.feltOn = () => { if (fTex) return; fTex = new THREE.DataTexture(ft, FW * 2, FH); fTex.flipY = true; fTex.magFilter = fTex.minFilter = THREE.LinearFilter; Object.assign(u, { uFelt: { value: fTex }, uRel: { value: new THREE.Vector4(1, 1, 1, 1) }, uShn: { value: new THREE.Vector4() }, uC0: { value: null }, uC1: { value: null }, uC2: { value: null }, uC3: { value: null }, uP: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) } }); mat.defines.FELT = 1; mat.needsUpdate = true; feltUp(); };
+    // 布 k（CLOTHS の番号）を、まだぬれるか
+    me.canFelt = k => { const base = CLOTHS.indexOf(me.cloth); return k === base || me.slots.includes(k) || me.slots.length < 4; };
     const feltUp = () => {
-      if (!fTex) return; const base = CLOTHS.indexOf(me.cloth);
-      for (let b = 0; b < 2; b++) for (const k of [1, 2]) { const F = felt[b], o = b * 2 + k - 1, is = (x, y) => { const v = F[Math.max(0, Math.min(FH - 1, y)) * FW + Math.max(0, Math.min(FW - 1, x))]; return (v ? v - 1 : base) === k ? 1 : 0; }; for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) ft[(y * FW + x) * 4 + o] = (is(x, y) * 4 + (is(x - 1, y) + is(x + 1, y) + is(x, y - 1) + is(x, y + 1)) * 2 + is(x - 1, y - 1) + is(x + 1, y - 1) + is(x - 1, y + 1) + is(x + 1, y + 1)) / 16 * 255; }
-      u.uRel.value.set(...CLOTHS.map(c => c.len / me.cloth.len)); fTex.needsUpdate = true; me.felted = felt.some(F => F.some(v => v));
+      const base = CLOTHS.indexOf(me.cloth), used = []; for (const F of felt) for (let i = 0; i < F.length; i++) { const v = F[i] - 1; if (v >= 0 && v !== base && !used.includes(v)) used.push(v); } me.slots = [base, ...used.slice(0, 3)]; me.felted = used.length > 0;
+      if (!fTex) return;
+      for (let j = 0; j < 4; j++) { const c = CLOTHS[me.slots[j] ?? base]; u['uC' + j].value = ctex(c.id); u.uP.value[j].set(c.tile, c.bump, c.deep, c.fuzz); u.uRel.value.setComponent(j, c.len / me.cloth.len); u.uShn.value.setComponent(j, c.sh || 0); }
+      for (let b = 0; b < 2; b++) for (const j of [1, 2, 3]) { const F = felt[b], k = me.slots[j] ?? -1, is = (x, y) => { const v = F[Math.max(0, Math.min(FH - 1, y)) * FW + Math.max(0, Math.min(FW - 1, x))]; return (v ? v - 1 : base) === k ? 1 : 0; }; for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) ft[(y * FW * 2 + x + b * FW) * 4 + j - 1] = k < 0 ? 0 : (is(x, y) * 4 + (is(x - 1, y) + is(x + 1, y) + is(x, y - 1) + is(x, y + 1)) * 2 + is(x - 1, y - 1) + is(x + 1, y - 1) + is(x - 1, y + 1) + is(x + 1, y + 1)) / 16 * 255; }
+      fTex.needsUpdate = true;
     };
     // (x0, y0) から (x1, y1) まで、半径 r で布 k をぬる（型紙のます）。ふちの近くは、反対の面にも回りこむ
     me.brush = (b, x0, y0, x1, y1, r, k) => {
       let hit = 0; const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1;
       for (let y = Math.max(0, (Math.min(y0, y1) - r) / 2 | 0); y < Math.min(FH, (Math.max(y0, y1) + r) / 2 + 1); y++) for (let x = Math.max(0, (Math.min(x0, x1) - r) / 2 | 0); x < Math.min(FW, (Math.max(x0, x1) + r) / 2 + 1); x++) {
         const X = x * 2 + 0.5, Y = y * 2 + 0.5, t = Math.max(0, Math.min(1, ((X - x0) * dx + (Y - y0) * dy) / l2)); if (Math.hypot(X - x0 - dx * t, Y - y0 - dy * t) > r) continue; const i = y * FW + x;
-        for (const c of sample(p.sd, X, Y) < 3 ? [0, 1] : [b]) if (felt[c][i] !== k) { felt[c][i] = k; if (p.sd[y * 2 * W + x * 2] > 0) hit = 1; }
+        for (const c of sample(p.sd, X, Y) < 3 ? [0, 1] : [b]) if (felt[c][i] !== k && (!k || me.canFelt(k - 1))) { felt[c][i] = k; if (p.sd[y * 2 * W + x * 2] > 0) hit = 1; }
       }
       if (hit) { feltUp(); fixParts(); } return hit;
     };
     me.feltClear = () => { felt.forEach(F => F.fill(0)); feltUp(); fixParts(); };
+    const DW = W * 2, DH = H * 2; let dyeCv = null, dyeG = null, dyeTex = null, edgeM = null, tmp = null;
+    me.dyeOn = () => { if (dyeCv) return; dyeCv = mk(DW * 2, DH); dyeG = dyeCv.getContext('2d'); dyeTex = texture(dyeCv); u.uDye = { value: dyeTex }; mat.defines.DYE = 1; mat.needsUpdate = true;
+      // ふちの近く（横から見える所）は、反対の面にも回りこむ
+      edgeM = mk(DW, DH); const g = edgeM.getContext('2d'), im = g.createImageData(DW, DH); for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) if (sample(p.sd, x / 2, y / 2) < 3) im.data[(y * DW + x) * 4 + 3] = 255; g.putImageData(im, 0, 0); tmp = mk(DW, DH); };
+    // (x0, y0) から (x1, y1) まで、半径 r で服をぬる。fill は色か柄（null は消す）
+    me.dye = (b, x0, y0, x1, y1, r, fill) => {
+      me.dyeOn(); const line = (g, w) => { g.lineCap = 'round'; g.lineWidth = w; g.beginPath(); g.moveTo(x0 * 2, y0 * 2); g.lineTo(x1 * 2 + 0.01, y1 * 2); g.stroke(); };
+      dyeG.save(); dyeG.beginPath(); dyeG.rect(b * DW, 0, DW, DH); dyeG.clip(); dyeG.translate(b * DW, 0); dyeG.globalCompositeOperation = fill ? 'source-over' : 'destination-out'; dyeG.strokeStyle = fill || '#000'; line(dyeG, r * 4); dyeG.restore();
+      const t = tmp.getContext('2d'); t.clearRect(0, 0, DW, DH); t.globalCompositeOperation = 'source-over'; t.strokeStyle = fill || '#000'; line(t, r * 4); t.globalCompositeOperation = 'destination-in'; t.drawImage(edgeM, 0, 0);
+      dyeG.save(); dyeG.globalCompositeOperation = fill ? 'source-over' : 'destination-out'; dyeG.drawImage(tmp, (1 - b) * DW, 0); dyeG.restore(); dyeTex.needsUpdate = true; if (fill) me.dyed = true;
+    };
+    me.dyeClear = () => { if (!dyeCv) return; dyeG.clearRect(0, 0, DW * 2, DH); dyeTex.needsUpdate = true; me.dyed = false; };
+    const packDye = () => me.dyed && dyeCv ? (u2 => u2.startsWith('data:image/webp') ? u2 : dyeCv.toDataURL('image/png'))(dyeCv.toDataURL('image/webp', 0.9)) : '';
+    const unpackDye = t => { me.dyeClear(); if (!t) return; me.dyeOn(); me.dyed = true; const i = new Image(); i.onload = () => { dyeG.clearRect(0, 0, DW * 2, DH); dyeG.drawImage(i, 0, 0, DW * 2, DH); dyeTex.needsUpdate = true; }; i.src = t; };
     me.relAt = (b, x, y) => { const v = felt[b][Math.max(0, Math.min(FH - 1, y / 6 | 0)) * FW + Math.max(0, Math.min(FW - 1, x / 6 | 0))]; return v ? CLOTHS[v - 1].len / me.cloth.len : 1; };
     const packFelt = () => { if (!felt.some(F => F.some(v => v))) return ''; const o = []; for (const F of felt) for (let i = 0; i < F.length;) { let n = 1; while (n < 255 && i + n < F.length && F[i + n] === F[i]) n++; o.push(F[i], n); i += n; } return b64(o); };
     const unpackFelt = t => { felt.forEach(F => F.fill(0)); if (t) { const a = atob(t); let j = 0; for (let i = 0; i < a.length; i += 2) for (let n = a.charCodeAt(i + 1); n--; j++) { const F = felt[j / (FW * FH) | 0]; if (F) F[j % (FW * FH)] = Math.min(CLOTHS.length, a.charCodeAt(i)); } me.feltOn(); } feltUp(); };
-    me.wear = c => { me.cloth = c; me.furMax = c.len; u.uFur.value = c.len; u.uCloth.value = cloths()[c.id]; u.uTile.value = c.tile; u.uBump.value = c.bump; u.uDeep.value = c.deep; u.uFuzz.value = c.fuzz; for (const t of me.parts) if (t.soft) t.soft.wear(clothOf(t.q)); feltUp(); };
+    me.wear = c => { me.cloth = c; me.furMax = c.len; u.uFur.value = c.len; u.uCloth.value = ctex(c.id); u.uTile.value = c.tile; u.uBump.value = c.bump; u.uDeep.value = c.deep; u.uFuzz.value = c.fuzz; u.uShine.value = c.sh || 0; for (const t of me.parts) if (t.soft) t.soft.wear(clothOf(t.q)); feltUp(); };
     [opt.parts || [], opt.partsB || []].forEach((list, b) => { for (const q of list) if (q.id !== 'cheek') { const soft = q.id === 'nuno' ? nunoMesh(q, s.sc, shells) : q.id === 'kaita' ? kaitaMesh(q, s.sc, shells) : null; if (SOFT[q.id] && !soft) continue; const o = soft ? soft.o : partMesh(q, s.sc); if (!o) continue; group.add(o); me.parts.push({ o, q, b, soft, at: null }); } }); me.wear(cl);
     const rc = new THREE.Raycaster(), probe = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial()), Z = new THREE.Vector3(0, 0, 1), Yt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), P1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), nm = new THREE.Matrix3();
     // 縫いつけた部品の、いちばん手前の面
@@ -503,7 +531,7 @@ const NUI = (() => {
     me.fix = fixParts;
     me.refresh = times => { s.refresh(times); fixParts(); }; fixParts();
     // 綿の量をしまう・もどす（棚に残す時と、「もどす」）
-    me.pack = () => [...pack(s), packFelt()]; me.unpack = k => { if (k) { unpack(s, k); unpackFelt(k[4]); me.refresh(260); } };
+    me.pack = () => [...pack(s), packFelt(), packDye()]; me.unpack = k => { if (k) { unpack(s, k); unpackFelt(k[4]); unpackDye(k[5]); me.refresh(260); } };
     // 綿が効く範囲の印（x, y は型紙のます。b: 0 表 / 1 裏）
     me.mark = list => { for (const t of me.parts) if (t.soft) { t.soft.u.uMark.value.w = 0; const k = list && list.find(v => v.part === t); if (k && k.x !== undefined) t.soft.u.uMark.value.set((k.x + 0.5) / W, 1 - (k.y + 0.5) / H, k.b ? -1 : 1, k.r); t.soft.u.uSel.value = me.sel && me.sel.includes(t.q) ? 0.2 : k && k.x === undefined ? 0.2 : 0; } [u.uMark, u.uMark2].forEach((m, i) => { const k = list && list[i]; if (k && !k.part) m.value.set((k.x + 0.5) / W, 1 - (k.y + 0.5) / H, k.b ? -1 : 1, k.r); else m.value.w = 0; }); };
     // 体と同じ変形を、部品にも
@@ -516,13 +544,13 @@ const NUI = (() => {
           const f = t.soft, k = f.r * Math.min(1, 0.4 + 0.6 * pf); v.set(t.at.x * sh, t.at.y * sh, t.at.z * pf); me.deform(v); t.o.position.copy(v); t.o.quaternion.copy(t.quat); t.o.scale.set(t.sx * k, k, k); continue;
         }
         n.set(t.at.nx * pf, t.at.ny * pf, t.at.nz).normalize(); v.set(t.at.x * sh, t.at.y * sh, t.at.z * pf).addScaledVector(n, u.uFur.value * t.rel * (t.o.userData.lift ?? 0.22));
-        me.deform(v); t.o.position.copy(v); rt.set(0, 1, 0).cross(n).normalize(); up.copy(n).cross(rt); t.o.quaternion.setFromRotationMatrix(mx.makeBasis(rt, up, n)); t.o.rotateZ(-(t.q.r || 0));
+        me.deform(v); t.o.position.copy(v); rt.set(0, 1, 0).cross(n).normalize(); up.copy(n).cross(rt); t.o.quaternion.setFromRotationMatrix(mx.makeBasis(rt, up, n)); t.o.rotateZ(-(t.q.r || 0)); if (t.q.t) t.o.rotateX(-t.q.t);
         if (t.o.userData.pupil) { const e = t.o.userData.pupil, a = u.uLean.value * 9 + Math.sin(time * 2 + t.at.x * 5) * 0.1; e.position.x = Math.sin(a) * 0.36; e.position.y = -Math.cos(a) * 0.36; }
       }
     };
     me.set = (k) => { for (const q in k) if (u['u' + q]) u['u' + q].value = k[q]; };
     me.puff = (f) => { u.uPuff.value = f; me.place(); };
-    me.dispose = () => { group.removeFromParent(); g.dispose(); s.geo.dispose(); mat.dispose(); dep.dispose(); for (const t of me.parts) if (t.soft) t.soft.dispose(); for (const k of ['uLen', 'uFront', 'uBack', 'uFelt']) if (u[k]) u[k].value.dispose(); };
+    me.dispose = () => { group.removeFromParent(); g.dispose(); s.geo.dispose(); mat.dispose(); dep.dispose(); for (const t of me.parts) if (t.soft) t.soft.dispose(); for (const k of ['uLen', 'uFront', 'uBack', 'uFelt', 'uDye']) if (u[k]) u[k].value.dispose(); };
     me.puff(1); return me;
   }
 
@@ -540,10 +568,10 @@ const NUI = (() => {
     const ig = new THREE.InstancedBufferGeometry(); ig.index = geo.index; for (const k of ['position', 'normal', 'uv']) ig.setAttribute(k, geo.getAttribute(k)); const a = new Float32Array(shells); for (let i = 0; i < shells; i++) a[i] = i / (shells - 1); ig.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 1)); ig.instanceCount = shells;
     if (!WHITE) { WHITE = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); WHITE.needsUpdate = true; }
     const tf = texture(f), tb = texture(b), V3 = () => ({ value: new THREE.Vector3(0, 0, -1) });
-    const u = { uPuff: { value: 1 }, uShrink: { value: 1 }, uSquash: { value: 1 }, uLean: { value: 0 }, uPokeAmt: { value: 0 }, uPokeR: { value: 1 }, uPoke: V3(), uPokeDir: V3(), uFur: { value: 0 }, uCloth: { value: null }, uTile: { value: 1 }, uBump: { value: 1 }, uDeep: { value: 0.5 }, uFuzz: { value: 0.5 }, uSeam: { value: seam }, uSel: { value: 0 }, uMark: { value: new THREE.Vector4() }, uMark2: { value: new THREE.Vector4() }, uLen: { value: lenTex || WHITE }, uFront: { value: tf }, uBack: { value: tb }, ...light };
+    const u = { uPuff: { value: 1 }, uShrink: { value: 1 }, uSquash: { value: 1 }, uLean: { value: 0 }, uPokeAmt: { value: 0 }, uPokeR: { value: 1 }, uPoke: V3(), uPokeDir: V3(), uFur: { value: 0 }, uCloth: { value: null }, uTile: { value: 1 }, uBump: { value: 1 }, uDeep: { value: 0.5 }, uFuzz: { value: 0.5 }, uShine: { value: 0 }, uSeam: { value: seam }, uSel: { value: 0 }, uMark: { value: new THREE.Vector4() }, uMark2: { value: new THREE.Vector4() }, uLen: { value: lenTex || WHITE }, uFront: { value: tf }, uBack: { value: tb }, ...light };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG }), o = new THREE.Group(), fur = new THREE.Mesh(ig, mat); fur.frustumCulled = false; o.add(fur);
     const cast = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); cast.castShadow = true; cast.frustumCulled = false; o.add(cast);
-    const me = { o, u, geo, cast, r: 1, fur: 0, thick: 1, wear(c) { me.fur = c.len; u.uCloth.value = cloths()[c.id]; u.uTile.value = c.tile * me.r; u.uFur.value = c.len / me.r; u.uBump.value = c.bump; u.uDeep.value = c.deep; u.uFuzz.value = c.fuzz; }, paint() { tf.needsUpdate = tb.needsUpdate = true; }, dispose() { ig.dispose(); geo.dispose(); mat.dispose(); tf.dispose(); tb.dispose(); if (lenTex) lenTex.dispose(); } };
+    const me = { o, u, geo, cast, r: 1, fur: 0, thick: 1, wear(c) { me.fur = c.len; u.uCloth.value = ctex(c.id); u.uTile.value = c.tile * me.r; u.uFur.value = c.len / me.r; u.uBump.value = c.bump; u.uDeep.value = c.deep; u.uFuzz.value = c.fuzz; u.uShine.value = c.sh || 0; }, paint() { tf.needsUpdate = tb.needsUpdate = true; }, dispose() { ig.dispose(); geo.dispose(); mat.dispose(); tf.dispose(); tb.dispose(); if (lenTex) lenTex.dispose(); } };
     return me;
   }
   const ROWS = 36, SEG = 32;
@@ -625,6 +653,8 @@ const NUI = (() => {
   function partMesh(q, sc) {
     const M0 = mats(), g = new THREE.Group(), r = q.s / C / 2 * U * sc, m = q.c ? new Proxy(M0, { get: (o, k) => { if (k === 'white' || k === 'thread') return o[k]; const n = k + q.c; if (!o[n]) { o[n] = o[k].clone(); o[n].color = new THREE.Color(q.c); if (o[n].sheenColor) o[n].sheenColor = new THREE.Color(q.c).lerp(new THREE.Color(0xffffff), 0.5); } return o[n]; } }) : M0;
     const add = (geo, mat, f) => { const o = new THREE.Mesh(geo, mat); o.castShadow = true; if (f) f(o); g.add(o); return o; };
+    // 色を変えられる材質（同じ色は使い回す）
+    const tint = (kind, def, o) => { const c = q.c || def, n = kind + c; if (!M0[n]) { M0[n] = (o ? new THREE.MeshPhysicalMaterial({ roughness: 0.6, ...o }) : M0[kind].clone()); M0[n].color = new THREE.Color(c); if (M0[n].sheenColor) M0[n].sheenColor = new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.5); } return M0[n]; };
     if (q.id === 'eye') { add(sph, m.black, o => o.scale.set(1, 1, 0.62)); g.userData.lift = 0.15; }
     if (q.id === 'goro') { add(sph, m.white, o => o.scale.set(1, 1, 0.42)); const pu = new THREE.Group(), b = new THREE.Mesh(sph, m.black); b.scale.set(0.55, 0.55, 0.16); b.position.z = 0.36; pu.add(b); g.add(pu); g.userData.pupil = pu; g.userData.lift = 0.2; }
     if (q.id === 'nose') { const s = new THREE.Shape(); s.moveTo(-0.85, 0.5); s.quadraticCurveTo(0, 0.85, 0.85, 0.5); s.quadraticCurveTo(1.1, 0.1, 0.35, -0.5); s.quadraticCurveTo(0, -0.85, -0.35, -0.5); s.quadraticCurveTo(-1.1, 0.1, -0.85, 0.5); add(new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.34, bevelSize: 0.24, bevelOffset: -0.2, bevelSegments: 7, curveSegments: 14 }), m.nose); g.userData.lift = 0.15; }
@@ -645,8 +675,33 @@ const NUI = (() => {
       add(tail, m.satin, o => { o.rotation.z = 0.42; }); add(tail, m.satin, o => { o.rotation.z = -0.42; });
       add(sph, m.satin, o => { o.scale.set(0.17, 0.2, 0.2); o.position.z = 0.06; }); g.userData.lift = 0.75;
     }
+    if (EXTRA[q.id]) EXTRA[q.id](q, add, tint, g);
     g.scale.setScalar(r); return g;
   }
+  /* ---- 月額メンバーのおまけの部品と小物。上（z）が、くっつく面から外へ向かう向き ---- */
+  const Y2Z = o => { o.rotation.x = Math.PI / 2; };   // 円柱などの軸を、外向きにする
+  const rr = (w, h, rad) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + rad, y); s.lineTo(x + w - rad, y); s.quadraticCurveTo(x + w, y, x + w, y + rad); s.lineTo(x + w, y + h - rad); s.quadraticCurveTo(x + w, y + h, x + w - rad, y + h); s.lineTo(x + rad, y + h); s.quadraticCurveTo(x, y + h, x, y + h - rad); s.lineTo(x, y + rad); s.quadraticCurveTo(x, y, x + rad, y); return s; };
+  const ext = (shape, depth, bev) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.8, bevelOffset: -bev * 0.5, bevelSegments: 5, curveSegments: 20 });
+  const starShape = (o, i, n = 5) => { const s = new THREE.Shape(); for (let k = 0; k < n * 2; k++) { const a = Math.PI / 2 + k * Math.PI / n, v = k % 2 ? i : o; k ? s.lineTo(Math.cos(a) * v, Math.sin(a) * v) : s.moveTo(Math.cos(a) * v, Math.sin(a) * v); } s.closePath(); return s; };
+  const stitchRing = (add, mat, pts, z) => { for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; add(new THREE.CapsuleGeometry(0.035, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.45, 3, 6), mat, o => { o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z); o.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2; }); } };
+  const TAGS = new Set(); let tagName = '';
+  function tagPaint(t) { const c = t.image, g = c.getContext('2d'); g.fillStyle = '#fffdf7'; g.fillRect(0, 0, 256, 128); g.strokeStyle = t.userData.c; g.lineWidth = 10; g.strokeRect(8, 8, 240, 112); g.fillStyle = '#5a3f38'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = tagName || 'なまえ'; let f = 56; do { g.font = `${f}px RnHand, RnPop, sans-serif`; f -= 2; } while (g.measureText(n).width > 210 && f > 16); g.globalAlpha = tagName ? 1 : 0.35; g.fillText(n, 128, 68); g.globalAlpha = 1; t.needsUpdate = true; }
+  function setTag(n) { tagName = n || ''; for (const t of TAGS) tagPaint(t); }
+  const EXTRA = {
+    star(q, add, tint, g) { add(ext(starShape(1, 0.46), 0.12, 0.2), tint('felt', '#ffd34d'), o => { o.position.z = -0.1; }); g.userData.lift = 0.3; },
+    flower(q, add, tint, g) { for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + Math.PI / 2; add(sph, tint('felt', '#f6a5c0'), o => { o.scale.set(0.42, 0.62, 0.16); o.position.set(Math.cos(a) * 0.55, Math.sin(a) * 0.55, 0); o.rotation.z = a - Math.PI / 2; }); } add(sph, M.ykb = M.ykb || new THREE.MeshPhysicalMaterial({ color: 0xffc93c, roughness: 0.5 }), o => { o.scale.set(0.36, 0.36, 0.22); o.position.z = 0.08; }); g.userData.lift = 0.22; },
+    kira(q, add, tint, g) { add(sph, tint('black', '#0b0809'), o => o.scale.set(1, 1, 0.62)); add(ext(starShape(0.34, 0.13, 4), 0.02, 0.03), M.white, o => { o.position.set(-0.3, 0.32, 0.6); }); add(sph, M.white, o => { o.scale.set(0.13, 0.13, 0.08); o.position.set(0.32, -0.3, 0.57); }); g.userData.lift = 0.15; },
+    patch(q, add, tint, g) { add(ext(rr(1.7, 1.5, 0.35), 0.04, 0.06), tint('felt', '#8fcf6a'), o => { o.rotation.z = 0.12; }); const p = []; for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; p.push([Math.cos(a) * 0.82 * Math.min(1, 0.7 / Math.max(Math.abs(Math.cos(a)) * 0.82, Math.abs(Math.sin(a)) * 0.62)), Math.sin(a) * 0.62 * Math.min(1, 0.7 / Math.max(Math.abs(Math.cos(a)) * 0.82, Math.abs(Math.sin(a)) * 0.62))]); } const t = new THREE.Group(); stitchRing((geo, mat, f) => { const o = new THREE.Mesh(geo, mat); f(o); t.add(o); }, M.thread, p, 0.13); t.rotation.z = 0.12; g.add(t); g.userData.lift = 0.1; },
+    pom(q, add, tint, g) { const geo = new THREE.SphereGeometry(1, 48, 32), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i), n = 1 + 0.07 * Math.sin(v.x * 23) * Math.sin(v.y * 19 + 1) * Math.sin(v.z * 21 + 2); p.setXYZ(i, v.x * n, v.y * n, v.z * n); } geo.computeVertexNormals(); add(geo, tint('pom', '#ffffff', { roughness: 1, sheen: 1, sheenRoughness: 0.8 }), o => { o.position.z = 0.55; }); g.userData.lift = 0.3; },
+    beret(q, add, tint, g) { const m = tint('pom', '#e2474b', { roughness: 0.95, sheen: 0.6, sheenRoughness: 0.9 }); add(sph, m, o => { o.scale.set(1.15, 1.15, 0.42); o.position.z = 0.32; o.rotation.x = -0.18; }); add(new THREE.TorusGeometry(0.82, 0.1, 10, 40), m, o => { o.position.z = 0.1; }); add(new THREE.CylinderGeometry(0.05, 0.08, 0.22, 10), m, o => { Y2Z(o); o.position.z = 0.82; }); g.userData.lift = 0.1; },
+    straw(q, add, tint, g) { const m = M.straw = M.straw || new THREE.MeshPhysicalMaterial({ color: 0xe8c77c, roughness: 0.85 }); add(new THREE.CylinderGeometry(1.35, 1.35, 0.06, 48), m, o => { Y2Z(o); o.position.z = 0.05; }); add(new THREE.CylinderGeometry(0.62, 0.72, 0.62, 40), m, o => { Y2Z(o); o.position.z = 0.36; }); add(sph, m, o => { o.scale.set(0.62, 0.62, 0.14); o.position.z = 0.67; }); add(new THREE.CylinderGeometry(0.73, 0.75, 0.16, 40, 1, true), tint('satin', '#e2474b'), o => { Y2Z(o); o.position.z = 0.16; }); g.userData.lift = 0.05; },
+    crown(q, add, tint, g) { const gold = tint('gold', '#f2c14e', { metalness: 0.85, roughness: 0.28 }), geo = new THREE.CylinderGeometry(0.8, 0.72, 0.8, 60, 6, true), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), tip = 0.5 + 0.5 * Math.cos(a * 5); if (y > 0) p.setY(i, y + (tip * tip - 0.6) * 0.45 * (y / 0.4)); } geo.computeVertexNormals(); const mat = gold.clone(); mat.side = THREE.DoubleSide; add(geo, mat, o => { Y2Z(o); o.position.z = 0.4; }); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; add(sph, M.gem = M.gem || new THREE.MeshPhysicalMaterial({ color: 0xff5a7a, roughness: 0.05, clearcoat: 1 }), o => { o.scale.setScalar(0.1); o.position.set(Math.cos(a) * 0.8, -Math.sin(a) * 0.8, 0.95); }); } g.userData.lift = 0.05; },
+    glasses(q, add, tint, g) { const m = tint('gold', '#3b3230', { roughness: 0.35, clearcoat: 0.6 }), ring = new THREE.TorusGeometry(0.45, 0.065, 12, 40); for (const s of [-1, 1]) { add(ring, m, o => { o.position.set(s * 0.56, 0, 0.12); }); add(new THREE.CircleGeometry(0.42, 32), M.lens = M.lens || new THREE.MeshPhysicalMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.18, roughness: 0.05 }), o => { o.position.set(s * 0.56, 0, 0.12); o.castShadow = false; }); add(new THREE.CapsuleGeometry(0.045, 0.6, 3, 8), m, o => { o.rotation.x = Math.PI / 2; o.position.set(s * 1.0, 0.05, -0.2); }); } add(new THREE.TorusGeometry(0.16, 0.05, 8, 16, Math.PI), m, o => { o.position.set(0, 0.06, 0.12); }); g.userData.lift = 0.35; },
+    bag(q, add, tint, g) { const m = tint('pom', '#79c8ee', { roughness: 0.8, sheen: 0.4 }), d = tint('pom', mix2(q.c || '#79c8ee'), { roughness: 0.8, sheen: 0.4 }); add(ext(rr(1.5, 1.8, 0.5), 0.5, 0.22), m, o => { o.position.z = 0; }); add(ext(rr(1.42, 0.95, 0.4), 0.06, 0.08), d, o => { o.position.set(0, 0.5, 0.72); o.rotation.x = 0.1; }); add(ext(rr(0.9, 0.62, 0.22), 0.2, 0.08), d, o => { o.position.set(0, -0.42, 0.66); }); add(sph, M.button, o => { o.scale.set(0.09, 0.09, 0.05); o.position.set(0, 0.1, 0.86); }); add(new THREE.TorusGeometry(0.22, 0.05, 8, 20, Math.PI), d, o => { o.position.set(0, 0.92, 0.22); }); g.userData.lift = 0.05; },
+    tag(q, add, tint, g) { add(ext(rr(1.9, 1.0, 0.18), 0.03, 0.05), M.white); const c = mk(256, 128), t = texture(c); t.userData = { c: q.c || '#f28fb0' }; tagPaint(t); TAGS.add(t); const face = add(new THREE.PlaneGeometry(1.78, 0.89), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }), o => { o.position.z = 0.12; o.castShadow = false; }); face.userData.tag = t; add(new THREE.CapsuleGeometry(0.03, 0.7, 3, 8), M.pin = M.pin || new THREE.MeshPhysicalMaterial({ color: 0xd9d9de, metalness: 0.9, roughness: 0.25 }), o => { o.rotation.z = Math.PI / 2; o.position.set(0, 0.6, 0.06); }); g.userData.lift = 0.08; },
+    bowtie(q, add, tint, g) { const m = tint('satin', '#3f6fc4'); for (const s of [-1, 1]) { const geo = new THREE.ConeGeometry(0.62, 0.95, 4, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * 0.45); geo.computeVertexNormals(); add(geo, m, o => { o.rotation.z = s * Math.PI / 2; o.rotation.y = Math.PI / 4; o.position.set(s * 0.5, 0, 0.1); }); } add(sph, m, o => { o.scale.set(0.26, 0.3, 0.22); o.position.z = 0.16; }); g.userData.lift = 0.2; }
+  };
+  const mix2 = c => { const v = new THREE.Color(c); v.multiplyScalar(0.8); return '#' + v.getHexString(); };
   // 裏のページに出す、できあがりの形（後ろから見た向き）。mask は描ける範囲
   function outline(art) {
     const p = pattern(art, { quick: true }); if (!p) return null;
@@ -660,5 +715,5 @@ const NUI = (() => {
     const p = pattern(art, { old: 1, quick: 1 }); if (!p) return; const m = mk(W, H), g = m.getContext('2d'), d = g.createImageData(W, H); for (let i = 0; i < N; i++) d.data[i * 4 + 3] = p.solid[i] * 255; g.putImageData(d, 0, 0);
     const o = mk(AW, AH), k = o.getContext('2d'), a = art.getContext('2d'); k.drawImage(p.front, 0, 0); k.globalCompositeOperation = 'destination-in'; k.drawImage(m, 0, 0, AW, AH); a.save(); a.globalCompositeOperation = 'destination-over'; a.drawImage(o, 0, 0); a.restore();
   }
-  return { AW, AH, bake, make, outline, light, texture, mk, partMesh, SOFT, ARTS, split, piece, learn };
+  return { AW, AH, bake, make, outline, light, texture, mk, partMesh, SOFT, ARTS, split, piece, learn, setTag };
 })();

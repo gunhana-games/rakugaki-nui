@@ -26,7 +26,29 @@ const CFG = {
 const CLOTHS = [
   { id: 'nameraka', name: 'なめらか', len: 0.03, tile: 0.9, bump: 0.9, deep: 0.3, fuzz: 0.75 },
   { id: 'moko',     name: 'もこもこ', len: 0.06, tile: 0.8, bump: 1.5, deep: 0.9, fuzz: 0.15 },
-  { id: 'towel',    name: 'タオル',   len: 0.04, tile: 0.5, bump: 2.1, deep: 1.1, fuzz: 0.1 }
+  { id: 'towel',    name: 'タオル',   len: 0.04, tile: 0.5, bump: 2.1, deep: 1.1, fuzz: 0.1 },
+  // ここから下は、月額メンバーのおまけ（m: 1 = 月550円から、2 = 月1,100円から）。sh はつや
+  { id: 'boa',      name: 'ボア',     len: 0.05, tile: 0.7, bump: 1.9, deep: 1.0, fuzz: 0.2, m: 1 },
+  { id: 'denim',    name: 'デニム',   len: 0.012, tile: 0.8, bump: 1.6, deep: 0.5, fuzz: 0.9, m: 1 },
+  { id: 'felt',     name: 'フェルト', len: 0.018, tile: 0.9, bump: 1.0, deep: 0.35, fuzz: 0.85, m: 1 },
+  { id: 'satin',    name: 'サテン',   len: 0.006, tile: 0.8, bump: 0.5, deep: 0.15, fuzz: 1, sh: 0.55, m: 2 },
+  { id: 'corduroy', name: 'コーデュロイ', len: 0.02, tile: 0.7, bump: 2.0, deep: 0.8, fuzz: 0.7, m: 2 },
+  { id: 'knit',     name: 'ニット',   len: 0.025, tile: 0.6, bump: 1.8, deep: 0.9, fuzz: 0.5, m: 2 },
+  { id: 'velour',   name: 'ベロア',   len: 0.022, tile: 0.8, bump: 0.9, deep: 0.4, fuzz: 0.85, sh: 0.3, m: 2 },
+  { id: 'quilt',    name: 'キルト',   len: 0.014, tile: 0.55, bump: 2.4, deep: 1.2, fuzz: 0.9, m: 2 }
+];
+
+// 服の柄（月1,100円から）。c = 服の色、c2 = 柄の色。1つの大きさは、型紙の 10 ます
+const DYES = [
+  { id: 'plain', name: '無地' }, { id: 'stripe', name: 'たてじま' }, { id: 'border', name: 'よこじま' }, { id: 'dot', name: '水玉' },
+  { id: 'check', name: 'チェック' }, { id: 'gingham', name: 'ギンガム' }, { id: 'heart', name: 'ハート' }, { id: 'star', name: 'ほし' }
+];
+
+// ぬい撮りの背景。h は、絵の高さのうち、床の奥のふちがある所（上から）。m は月額メンバーのおまけ
+const BGS = [
+  { id: 'shop',   name: 'お店' },
+  { id: 'bed',    name: 'ベッド', h: 0.56 }, { id: 'window', name: '窓辺', h: 0.56 }, { id: 'park', name: '公園', h: 0.47 }, { id: 'cafe', name: 'カフェ', h: 0.59 },
+  { id: 'star',   name: '星空', h: 0.5, m: 1 }, { id: 'sakura', name: '桜', h: 0.55, m: 1 }, { id: 'beach', name: '海辺', h: 0.45, m: 1 }, { id: 'snow', name: '雪の夜', h: 0.48, m: 1 }
 ];
 
 // 糸の色
@@ -47,7 +69,20 @@ const PARTS = [
   { id: 'kuchi',  name: 'くち',     size: 44, pair: 0 },
   { id: 'cheek',  name: 'ほっぺ',   size: 40, pair: 1 },
   { id: 'ribbon', name: 'リボン',   size: 62, pair: 0 },
-  { id: 'heart',  name: 'ハート',   size: 34, pair: 0 }
+  { id: 'heart',  name: 'ハート',   size: 34, pair: 0 },
+  // 月額メンバーのおまけ。m: 1 = 月550円から（限定の部品）、2 = 月1,100円から（小物。たおす角度も変えられる）
+  { id: 'star',   name: 'ほし',     size: 40, pair: 0, m: 1 },
+  { id: 'flower', name: 'おはな',   size: 44, pair: 0, m: 1 },
+  { id: 'kira',   name: 'キラ目',   size: 30, pair: 1, m: 1 },
+  { id: 'patch',  name: 'つぎあて', size: 46, pair: 0, m: 1 },
+  { id: 'pom',    name: 'ぽんぽん', size: 40, pair: 0, m: 1 },
+  { id: 'beret',  name: 'ベレー帽', size: 110, pair: 0, m: 2, acc: 1 },
+  { id: 'straw',  name: 'むぎわら', size: 140, pair: 0, m: 2, acc: 1 },
+  { id: 'crown',  name: 'おうかん', size: 90, pair: 0, m: 2, acc: 1 },
+  { id: 'glasses', name: 'めがね',  size: 120, pair: 0, m: 2, acc: 1 },
+  { id: 'bag',    name: 'リュック', size: 120, pair: 0, m: 2, acc: 1 },
+  { id: 'tag',    name: '名札',     size: 80, pair: 0, m: 2, acc: 1 },
+  { id: 'bowtie', name: 'ネクタイ', size: 70, pair: 0, m: 2, acc: 1 }
 ];
 
 // 紙の色（白い絵が見えるように。1つ目が最初の色）

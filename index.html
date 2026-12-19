@@ -22,6 +22,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #e9c3ca; color: #5a3f38; font-family: "RnMaru", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   #app { position: relative; margin: 0 auto; height: 100dvh; width: min(100vw, max(100dvh * 0.64, 390px)); min-width: min(100vw, 340px); overflow: hidden; background: #f3d9d6; box-shadow: 0 0 40px #8a4c5a55; }
+  #bgimg { position: absolute; inset: 0; background-repeat: no-repeat; display: none; } body[data-s=shop].bgon #bgimg { display: block; }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   .scr { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; pointer-events: none; padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
   .scr > * { pointer-events: auto; }
@@ -106,12 +107,25 @@
   #how { text-align: center; } #how b { display: inline-block; white-space: nowrap; font-size: 13px; background: #fffaf2; border-radius: 99px; padding: 5px 14px; font-weight: normal; box-shadow: 0 2px 8px #4a2a1630; }
   #mpanel { padding-top: 0; min-height: 196px; } #mpanel[data-tab=part] { min-height: 224px; }
   #mtabs { display: flex; margin: 0 -8px; } #mtabs button { flex: 1; height: 36px; border-radius: 0; font-size: 14px; background: #ecd6c8; color: #7d635a; } #mtabs button:first-child { border-radius: 16px 0 0 0; } #mtabs button:last-child { border-radius: 0 16px 0 0; } #mtabs button.on { background: #fffaf2; color: #5a3f38; box-shadow: inset 0 3.5px 0 #f2688a; }
-  #mpanel [data-for] { display: none; } #mpanel[data-tab=wata] [data-for~=wata], #mpanel[data-tab=nuno] [data-for~=nuno], #mpanel[data-tab=nuno].brush [data-for~=brush] { display: flex; } #mpanel[data-tab=part] [data-for~=part] { display: block; }
-  #mpanel.brush #edges { display: none !important; } #mpanel.brush [data-z="4"] { display: none; } #cloths i { width: 27px; height: 27px; border-radius: 7px; background-size: 60px; filter: contrast(1.7) sepia(.6) brightness(1.35); box-shadow: inset 0 0 0 1px #0002; flex: 0 0 auto; } #cloths button { height: 44px; }
+  #mpanel [data-for] { display: none; } #mpanel[data-tab=wata] [data-for~=wata], #mpanel[data-tab=nuno] [data-for~=nuno], #mpanel[data-tab=nuno].brush [data-for~=brush], #mpanel[data-tab=nuno].dye [data-for~=dye] { display: flex; } #mpanel.dye #edges { display: none !important; } #mpanel[data-tab=part] [data-for~=part] { display: block; }
+  #mpanel.brush #edges { display: none !important; } #mpanel.brush [data-z="4"], #mpanel.dye [data-z="4"] { display: none; } #cloths i { width: 27px; height: 27px; border-radius: 7px; background-size: 60px; filter: contrast(1.7) sepia(.6) brightness(1.35); box-shadow: inset 0 0 0 1px #0002; flex: 0 0 auto; } #cloths button { height: 44px; }
   #pickPart { text-align: center; font-size: 14px; line-height: 130px; margin: 0; } #mpanel #kDel, #mpanel #kDup, #mpanel #kWarp, #mpanel #kEdit { display: none !important; }
 
   /* お店 */
-  #shop { justify-content: flex-end; gap: 9px; }
+  #shop { justify-content: flex-start; gap: 9px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; } #shop::-webkit-scrollbar { display: none; } #shopGap { flex: 0 0 auto; width: 1px; pointer-events: none !important; }   /* 応援欄は、下へ送ると出てくる */
+  /* 月額メンバーのおまけ：鍵つきは「限定」の印。押すと案内が出る */
+  #plist button, #slist button, #cloths button, #ways button, #bglist button { position: relative; }
+  .lock { opacity: .62; } .lock::after { content: "限定"; position: absolute; top: 2px; right: 2px; font: 800 8.5px/1 sans-serif; color: #fff; background: #e0688c; border-radius: 99px; padding: 3px 5px; letter-spacing: 0; }
+  #plist { grid-auto-flow: column; grid-template-columns: none !important; grid-template-rows: repeat(2, auto); grid-auto-columns: calc((100% - 30px) / 7.4); overflow-x: auto; scrollbar-width: none; } #plist::-webkit-scrollbar, #cloths::-webkit-scrollbar, #bglist::-webkit-scrollbar { display: none; }
+  #cloths { overflow-x: auto; scrollbar-width: none; } #cloths button { flex: 0 0 auto; min-width: 23%; padding: 0 8px; }
+  #ways button[data-w=dye] { flex: 1.1; }
+  #dyeBtn { flex: 3; display: flex; align-items: center; justify-content: center; gap: 8px; } #dyeBtn canvas { width: 46px; height: 24px; border-radius: 6px; box-shadow: inset 0 0 0 1px #0002; } #dyeOff.on { background: #ffd0da; box-shadow: inset 0 0 0 2.5px #f2688a; }
+  #ds h3 { font: 13px "RnPop"; margin: 8px 0 5px; text-align: left; } #dgrid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; } #dgrid i, #d2 i { aspect-ratio: 1; border-radius: 7px; cursor: pointer; box-shadow: inset 0 0 0 1px #0002; } #dgrid i.on, #d2 i.on { outline: 3px solid #f2688a; outline-offset: 1px; }
+  #dpat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } #dpat button { box-shadow: none; background: #f4e5da; border-radius: 11px; padding: 4px 2px; font-size: 11.5px; } #dpat button.on { background: #ffd0da; box-shadow: inset 0 0 0 2.5px #f2688a; } #dpat canvas { display: block; width: 100%; aspect-ratio: 2; border-radius: 6px; margin-bottom: 2px; }
+  #d2 { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; } #ds .rw { margin-top: 12px; } #ds .rw button { height: 42px; }
+  #bgBtn { position: absolute; left: 10px; top: max(8px, env(safe-area-inset-top)); width: 58px; height: 48px; z-index: 3; } body.tilt #level2 { left: 74px; }
+  #bglist { position: absolute; left: 8px; right: 8px; top: calc(max(8px, env(safe-area-inset-top)) + 54px); z-index: 3; display: none; gap: 6px; overflow-x: auto; padding: 6px; background: #fffaf2ee; border-radius: 14px; box-shadow: 0 6px 18px #4a2a1640; } #bglist.on { display: flex; }
+  #bglist button { flex: 0 0 auto; width: 62px; padding: 3px 3px 4px; border-radius: 10px; box-shadow: none; background: #f4e5da; font-size: 10.5px; } #bglist button.on { background: #ffd0da; box-shadow: inset 0 0 0 2.5px #f2688a; } #bglist canvas { display: block; width: 56px; height: 74px; border-radius: 7px; margin-bottom: 2px; }
   #card { position: relative; width: 100%; background: #fff7c9; border-radius: 3px; padding: 10px 14px 10px; box-shadow: 0 8px 20px #5a2f3a45, inset 0 0 0 5px #fff7c9, inset 0 0 0 7px #f08ba2; font-family: "RnHand", "RnMaru", sans-serif; transform: rotate(-1deg) translateY(130%); transition: transform .42s cubic-bezier(.2, 1.35, .4, 1); -webkit-text-stroke: .55px currentColor; }
   body.carded #card { transform: rotate(-1deg); }
   #card .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 2px 4px 0; }
@@ -141,6 +155,7 @@
 </head>
 <body data-s="title">
 <div id="app">
+  <div id="bgimg"></div>
   <canvas id="gl"></canvas>
   <div id="title" class="scr">
     <div class="row"><button id="start" class="main">描きはじめる</button><button id="toShelf1">たな</button></div>
@@ -177,16 +192,17 @@
         <div id="mtabs"><button data-m="wata">わた</button><button data-m="nuno">布をかえる</button><button data-m="part">部品をなおす</button></div>
         <div class="rw up" id="hows" data-for="wata"><button data-h="in" class="ib" data-ic="in">ふくらます</button><button data-h="out" class="ib" data-ic="out">へこます</button><button data-h="sharp" class="ib" data-ic="sharp">とがらす</button><button data-h="flat" class="ib" data-ic="flat">なめらかに</button></div>
         <div class="rw" id="cloths" data-for="nuno"></div>
-        <div class="rw" id="ways" data-for="nuno"><button data-w="wear">ぜんぶ変える</button><button data-w="cloth">なぞった所だけ</button></div>
-        <div class="rw" id="edges" data-for="nuno"><span>ふちの線</span><button data-e="keep">のこす</button><button data-e="cut">けす</button></div>
-        <div class="rw up" id="sizes" data-for="wata brush"><span>広さ</span><button data-z="3" class="ib"><div class="dot" data-ic="thin"></div>線</button><button data-z="0" class="ib"><div class="dot"><i style="width:7px;height:7px"></i></div>小</button><button data-z="1" class="ib"><div class="dot"><i style="width:14px;height:14px"></i></div>中</button><button data-z="2" class="ib"><div class="dot"><i style="width:22px;height:22px"></i></div>大</button><button data-z="4" class="ib"><div class="dot" data-ic="whole"></div>全体</button></div>
-        <div class="rw" id="twins" data-for="wata brush"><button id="symBtn" class="ib sw">左右おなじ</button><button id="bothBtn" class="ib sw">表とうらおなじ</button></div>
+        <div class="rw" id="ways" data-for="nuno"><button data-w="wear">ぜんぶ変える</button><button data-w="cloth">なぞった所だけ</button><button data-w="dye">服をかく</button></div>
+        <div class="rw" id="dyeRow" data-for="dye"><button id="dyeBtn"><canvas width="92" height="48"></canvas>服の色と柄</button><button id="dyeOff">けす</button></div>
+        <div class="rw" id="edges" data-for="nuno wearonly"><span>ふちの線</span><button data-e="keep">のこす</button><button data-e="cut">けす</button></div>
+        <div class="rw up" id="sizes" data-for="wata brush dye"><span>広さ</span><button data-z="3" class="ib"><div class="dot" data-ic="thin"></div>線</button><button data-z="0" class="ib"><div class="dot"><i style="width:7px;height:7px"></i></div>小</button><button data-z="1" class="ib"><div class="dot"><i style="width:14px;height:14px"></i></div>中</button><button data-z="2" class="ib"><div class="dot"><i style="width:22px;height:22px"></i></div>大</button><button data-z="4" class="ib"><div class="dot" data-ic="whole"></div>全体</button></div>
+        <div class="rw" id="twins" data-for="wata brush dye"><button id="symBtn" class="ib sw">左右おなじ</button><button id="bothBtn" class="ib sw">表とうらおなじ</button></div>
         <div id="mPart" data-for="part"><p id="pickPart">なおしたい部品を、押してね</p></div>
       </div>
       <div class="foot"><button id="backBtn">もどる</button><button id="doneBtn" class="main">できた！</button></div>
     </div>
   </div>
-  <div id="shop" class="scr"><button id="level2" class="tool level" data-ic="level">まっすぐ</button>
+  <div id="shop" class="scr"><button id="bgBtn" class="tool" data-ic="photo">背景</button><button id="level2" class="tool level" data-ic="level">まっすぐ</button><div id="bglist"></div><div id="shopGap"></div>
     <div id="card"><canvas id="orig" width="200" height="220"></canvas><div class="top"><input id="name" maxlength="14" spellcheck="false" autocomplete="off" aria-label="ぬいぐるみの名前"><div id="price"></div></div><label id="lineBox"><span>ひとこと<i id="canWrite">名前もひとことも、押すと書けるよ</i></span><textarea id="line" rows="2" maxlength="40" spellcheck="false" autocomplete="off"></textarea></label></div>
     <div id="after">
       <div id="btns"><button id="again" class="main">もう1つ作る</button><button id="save">画像を保存</button><button id="share">Xでシェア</button><button id="toShelf2">たな</button></div>
@@ -196,6 +212,7 @@
     </div>
   </div>
   <div id="shelf" class="scr"><h2>わたしのたな</h2><div id="rack"></div><div class="row"><button id="shelfNew" class="main">描く</button><button id="shelfBack">もどる</button></div></div>
+  <div id="ds" class="sheet"><div><h2>服の色と柄</h2><h3>色</h3><div id="dgrid"></div><h3>柄</h3><div id="dpat"></div><h3>柄の色</h3><div id="d2"></div><div class="rw"><button id="dsX" class="main">これでOK</button></div></div></div>
   <div id="cs" class="sheet"><div><h2>ほかの色</h2><div id="cgrid"></div><div class="rw"><button id="csPick">絵から色をとる</button><label>自分で作る<input type="color" id="csOwn"></label><button id="csX">とじる</button></div></div></div>
   <button id="mute" aria-label="音"></button>
   <div id="flash"></div>
@@ -203,14 +220,14 @@
 <div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
 
 <script src="three.min.js?v=2"></script>
-<script src="scenes.js?v=35"></script>
-<script src="nurie.js?v=35"></script>
-<script src="font.js?v=35"></script>
-<script src="audio.js?v=35"></script>
-<script src="tex.js?v=35"></script>
-<script src="cloth.js?v=35"></script>
-<script src="nui.js?v=35"></script>
-<script src="kiri.js?v=35"></script>
+<script src="scenes.js?v=36"></script>
+<script src="nurie.js?v=36"></script>
+<script src="font.js?v=36"></script>
+<script src="audio.js?v=36"></script>
+<script src="tex.js?v=36"></script>
+<script src="cloth.js?v=36"></script>
+<script src="nui.js?v=36"></script>
+<script src="kiri.js?v=36"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -270,7 +287,7 @@ const pg = () => G2[D.side];
 const svgL = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3f38" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
   pen: svgL('<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>'), thin: svgL('<path d="M4 17C8 5 12 20 20 7"/>', 1.8), undo: svgL('<path d="M4 9h10a5.500 5.500 0 0 1 0 11H8"/><path d="M8 4L3.500 9 8 14"/>'), trash: svgL('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', 2),
-  flip: svgL('<path d="M12 3v18" stroke-dasharray="2.500 3"/><path d="M8.500 6H4v12h4.500M15.500 6H20v12h-4.500"/>'), copy: svgL('<rect x="4" y="4" width="11" height="12" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V9"/>'), book: svgL('<circle cx="6.500" cy="6.500" r="2.500"/><circle cx="17.500" cy="6.500" r="2.500"/><circle cx="12" cy="13" r="8" fill="#ffd0da"/><path d="M9.200 12v.4M14.800 12v.4M10.500 16q1.500 1.200 3 0"/>', 1.9), spin: svgL('<path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20.500 3v4.500H16"/>'), tilt: svgL('<path d="M18.500 4v4.500h-4.500"/><path d="M18 8.300A8 8 0 1 0 20 13"/><path d="M12 8.500v7M9.500 13l2.500 2.500 2.500-2.500"/>'), level: svgL('<path d="M12 4v13M7.500 8.500L12 4l4.500 4.500M5 20.500h14"/>'),
+  flip: svgL('<path d="M12 3v18" stroke-dasharray="2.500 3"/><path d="M8.500 6H4v12h4.500M15.500 6H20v12h-4.500"/>'), copy: svgL('<rect x="4" y="4" width="11" height="12" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V9"/>'), book: svgL('<circle cx="6.500" cy="6.500" r="2.500"/><circle cx="17.500" cy="6.500" r="2.500"/><circle cx="12" cy="13" r="8" fill="#ffd0da"/><path d="M9.200 12v.4M14.800 12v.4M10.500 16q1.500 1.200 3 0"/>', 1.9), spin: svgL('<path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20.500 3v4.500H16"/>'), tilt: svgL('<path d="M18.500 4v4.500h-4.500"/><path d="M18 8.300A8 8 0 1 0 20 13"/><path d="M12 8.500v7M9.500 13l2.500 2.500 2.500-2.500"/>'), level: svgL('<path d="M12 4v13M7.500 8.500L12 4l4.500 4.500M5 20.500h14"/>'), photo: svgL('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.600"/>'),
   tap: svgL('<path d="M9 12V5.500a1.700 1.700 0 0 1 3.400 0V11l5 1.200a2.200 2.200 0 0 1 1.700 2.500L18.300 20h-7L6.500 14.500a1.600 1.600 0 0 1 2.500-1.800z"/>', 2), same: '<svg viewBox="0 0 24 24" stroke="#5a3f38" stroke-width="1.8"><circle cx="7.500" cy="7.500" r="4" fill="#f2688a"/><circle cx="17" cy="11" r="3" fill="#f2688a"/><circle cx="9.500" cy="17.500" r="3.500" fill="#f2688a"/></svg>', loop: svgL('<path d="M12 4c6 0 9 3 8.500 7.500S16 20 11 20 3.500 16 4 11.500 7 4 12 4z" stroke-dasharray="3.500 3.500"/>'),
   zoom: svgL('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 7.800v5.400M7.800 10.500h5.400"/>'), zout: svgL('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M7.800 10.500h5.400"/>'),
   in: svgL('<path d="M3 19h3c0-13 12-13 12 0h3"/><path d="M12 15V6M9 8.500l3-3 3 3"/>', 2), out: svgL('<path d="M3 8h3c0 13 12 13 12 0h3"/><path d="M12 3v9M9 9.500l3 3 3-3"/>', 2), sharp: svgL('<path d="M3 19h4c3 0 4-6 5-14 1 8 2 14 5 14h4"/>'), flat: svgL('<path d="M3 17h18"/><path d="M3 11q1.500-4 3 0t3 0 3 0 3 0 3 0 3 0" stroke-width="1.500"/>'), whole: svgL('<circle cx="12" cy="12" r="9" fill="#5a3f38"/><path d="M12 7.500v9M7.500 12h9" stroke="#fff"/>', 2),
@@ -291,6 +308,20 @@ $('csPick').onclick = () => { closeColors(); D.tool = 'pick'; sfx('pick', 0.8); 
 document.querySelectorAll('[data-ic]').forEach(b => b.insertAdjacentHTML('afterbegin', ICON[b.dataset.ic]));
 const mixHex = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), k)).toString(16).padStart(2, '0')).join('');
 const soft = p => !!NUI.SOFT[p.id], kindOf = k => PARTS.find(v => (v.key || v.id) === k);
+// ---- 月額メンバーのおまけ（段は gunhana-support.js が持つ。0=なし、1=月550円、2=月1,100円、3=月3,300円）。今まで無料だった物には鍵をかけない ----
+const lvl = () => { try { return window.ghMember ? window.ghMember.level() : 0; } catch (e) { return 0; } }, locked = v => !!v && (v.m || 0) > lvl();
+const LOCK_MSG = '月額メンバーのおまけです。できあがりの画面の下で、くわしく見られます';
+function lockNote() { sfx('undo', 0.5); if (S.scr === 'make') $('how').firstChild.textContent = LOCK_MSG; else if (S.scr === 'shop') $('msg').textContent = LOCK_MSG; else note(LOCK_MSG); }
+function drawLocks() {
+  document.querySelectorAll('#plist button').forEach(b => b.classList.toggle('lock', locked(kindOf(b.dataset.k))));
+  document.querySelectorAll('#slist button').forEach((b, i) => b.classList.toggle('lock', locked(NURIE[i])));
+  document.querySelectorAll('#cloths button').forEach((b, i) => b.classList.toggle('lock', locked(CLOTHS[i])));
+  document.querySelector('#ways [data-w=dye]').classList.toggle('lock', locked({ m: 2 }));
+  document.querySelectorAll('#bglist button').forEach((b, i) => b.classList.toggle('lock', locked(BGS[i])));
+}
+addEventListener('gh-member', () => { drawLocks(); if (S.scr === 'shop') { if (locked(BGS.find(b => b.id === S.bg))) setBg('shop'); S.card = null; } });
+// 追加の布は、遊び始めてから読みこむ
+let cloth2 = null; function needCloth2() { return cloth2 = cloth2 || new Promise(ok => { const e = document.createElement('script'); e.src = 'cloth2.js?v=1'; e.onload = () => { document.querySelectorAll('#cloths i').forEach((i, k) => { i.style.backgroundImage = `url(${CLOTH_TEX[CLOTHS[k].id] || ''})`; }); if (S.nui) S.nui.wear(S.nui.cloth); ok(); }; e.onerror = ok; document.head.append(e); }); }
 // 縫いつける部品の、新しい1つ分の数値
 const nuno = (k, x, y, c) => ({ id: 'nuno', x, y, s: k.size, l: k.l, k: k.k, f: k.f, t: k.t || 0, z: k.z || 0, b: 0, r: x < AW / 2 ? k.r : -k.r, m: 0, c, c2: mixHex(c, '#fff3dc', 0.72) });
 const tmpC = NUI.mk(AW, AH), tmp = tmpC.getContext('2d');
@@ -299,7 +330,7 @@ document.querySelectorAll('#plist button').forEach(b => { const c = b.querySelec
   if (v.key === 'kiru') { c.lineCap = c.lineJoin = 'round'; c.fillStyle = '#c98d55'; c.beginPath(); c.ellipse(40, 62, 32, 18, 0, 0, 7); c.fill(); c.fillStyle = '#f2688a'; c.beginPath(); c.moveTo(22, 36); c.quadraticCurveTo(26, 8, 34, 6); c.quadraticCurveTo(48, 12, 54, 36); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.setLineDash([7, 8]); c.beginPath(); c.moveTo(14, 42); c.lineTo(64, 42); c.stroke(); c.setLineDash([]); return; }
   if (!k) { c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#c98d55'; c.lineWidth = 5; c.setLineDash([9, 9]); c.beginPath(); c.ellipse(36, 44, 26, 24, 0, 0, 7); c.stroke(); c.setLineDash([]); c.fillStyle = '#f2688a'; c.beginPath(); c.moveTo(34, 52); c.lineTo(38, 38); c.lineTo(64, 12); c.lineTo(74, 22); c.lineTo(48, 48); c.fill(); return; }
   if (k === 'nuno') { const up = v.r > 2; drawPart(c, { ...nuno(v, 40, 40, '#c98d55'), t: 0, z: 0, s: v.l ? 27 : 54, r: up ? 2.7 : 0.6, x: v.l ? up ? 49 : 54 : 40, y: v.l ? up ? 56 : 20 : 40 }); return; }
-  drawPart(c, { id: k, x: 40, y: k === 'ribbon' ? 32 : 40, s: k === 'ribbon' ? 70 : k === 'cheek' ? 62 : 52, r: 0 }); });
+  drawPart(c, { id: k, x: 40, y: k === 'ribbon' ? 32 : 40, s: k === 'ribbon' ? 70 : k === 'cheek' ? 62 : v.acc ? 66 : 52, r: 0 }); });
 
 // 布の部品の中心線（紙の上）。a は根もと 0 〜 先 1、w はそこの太さ
 function spine(p) {
@@ -336,6 +367,21 @@ function drawPart(g, p) {
   if (p.id === 'kuchi') { g.strokeStyle = p.c || '#3a2620'; g.lineWidth = r * 0.17; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -r * 0.75); g.lineTo(0, -r * 0.28); g.moveTo(0, -r * 0.28); g.arc(-r * 0.42, -r * 0.28, r * 0.42, 0, Math.PI * 0.82); g.moveTo(r * 0.42 + r * 0.42 * Math.cos(Math.PI * 0.18), -r * 0.28 + r * 0.42 * Math.sin(Math.PI * 0.18)); g.arc(r * 0.42, -r * 0.28, r * 0.42, Math.PI * 0.18, Math.PI); g.stroke(); }
   if (p.id === 'cheek') { const gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.5), cc = p.c || '#f46078'; gr.addColorStop(0, cc + 'bf'); gr.addColorStop(0.45, cc + '73'); gr.addColorStop(1, cc + '00'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r * 1.5, 0, 7); g.fill(); }
   if (p.id === 'heart') { ball(...(tone(0.25, 0.1) || ['#ff7d8e', '#d93a50'])); g.beginPath(); g.moveTo(0, r * 0.95); g.bezierCurveTo(-r * 1.6, -r * 0.1, -r * 0.9, -r * 1.15, 0, -r * 0.45); g.bezierCurveTo(r * 0.9, -r * 1.15, r * 1.6, -r * 0.1, 0, r * 0.95); g.fill(); }
+  // 月額メンバーのおまけの部品と小物（紙の上の見え方）
+  const C1 = (d) => p.c || d, dark = (d, k = 0.3) => mixHex(C1(d), '#000000', k), rrect = (x, y, w, h, q) => { g.beginPath(); g.roundRect(x, y, w, h, q); };
+  const star = (o, i, n = 5) => { g.beginPath(); for (let k = 0; k < n * 2; k++) { const a = -Math.PI / 2 + k * Math.PI / n, v = k % 2 ? i : o; g.lineTo(Math.cos(a) * v, Math.sin(a) * v); } g.closePath(); };
+  if (p.id === 'star') { ball(mixHex(C1('#ffd34d'), '#ffffff', 0.35), dark('#ffd34d', 0.15)); star(r, r * 0.46); g.fill(); }
+  if (p.id === 'flower') { g.fillStyle = C1('#f6a5c0'); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k / 5 * Math.PI * 2; g.beginPath(); g.ellipse(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.32, r * 0.48, a + Math.PI / 2, 0, 7); g.fill(); } g.fillStyle = '#ffc93c'; g.beginPath(); g.arc(0, 0, r * 0.34, 0, 7); g.fill(); }
+  if (p.id === 'kira') { ball(...(tone(0.35, 0.35) || ['#6a5a58', '#120c0c'])); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.save(); g.translate(-r * 0.3, -r * 0.32); star(r * 0.36, r * 0.12, 4); g.fill(); g.restore(); g.beginPath(); g.arc(r * 0.32, r * 0.3, r * 0.13, 0, 7); g.fill(); }
+  if (p.id === 'patch') { g.rotate(0.12); g.fillStyle = C1('#8fcf6a'); rrect(-r * 0.85, -r * 0.75, r * 1.7, r * 1.5, r * 0.35); g.fill(); g.strokeStyle = '#fff3dc'; g.lineWidth = r * 0.09; g.setLineDash([r * 0.18, r * 0.14]); rrect(-r * 0.66, -r * 0.56, r * 1.32, r * 1.12, r * 0.25); g.stroke(); g.setLineDash([]); }
+  if (p.id === 'pom') { ball('#ffffff', mixHex(C1('#ffffff'), '#9a8f8a', 0.35)); g.beginPath(); for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, v = r * (k % 2 ? 0.86 : 1); g.lineTo(Math.cos(a) * v, Math.sin(a) * v); } g.fill(); if (p.c) { g.globalAlpha = 0.55; g.fillStyle = p.c; g.fill(); g.globalAlpha = 1; } }
+  if (p.id === 'beret') { ball(mixHex(C1('#e2474b'), '#ffffff', 0.2), dark('#e2474b', 0.25)); g.beginPath(); g.ellipse(0, r * 0.1, r, r * 0.55, 0, 0, 7); g.fill(); g.fillStyle = dark('#e2474b', 0.35); g.fillRect(-r * 0.05, -r * 0.62, r * 0.1, r * 0.22); }
+  if (p.id === 'straw') { g.fillStyle = '#e8c77c'; g.beginPath(); g.ellipse(0, r * 0.3, r, r * 0.3, 0, 0, 7); g.fill(); g.fillStyle = '#dcb763'; rrect(-r * 0.5, -r * 0.4, r, r * 0.72, r * 0.25); g.fill(); g.fillStyle = C1('#e2474b'); g.fillRect(-r * 0.5, r * 0.05, r, r * 0.16); }
+  if (p.id === 'crown') { g.fillStyle = C1('#f2c14e'); g.beginPath(); g.moveTo(-r * 0.8, r * 0.5); g.lineTo(-r * 0.8, -r * 0.2); g.lineTo(-r * 0.45, r * 0.12); g.lineTo(-r * 0.2, -r * 0.6); g.lineTo(0, r * 0.05); g.lineTo(r * 0.2, -r * 0.6); g.lineTo(r * 0.45, r * 0.12); g.lineTo(r * 0.8, -r * 0.2); g.lineTo(r * 0.8, r * 0.5); g.closePath(); g.fill(); g.fillStyle = '#ff5a7a'; for (const x of [-0.8, -0.2, 0.2, 0.8]) { g.beginPath(); g.arc(x * r, (Math.abs(x) > 0.5 ? -0.2 : -0.6) * r, r * 0.09, 0, 7); g.fill(); } }
+  if (p.id === 'glasses') { g.strokeStyle = C1('#3b3230'); g.lineWidth = r * 0.09; g.fillStyle = '#dff4ff55'; for (const k of [-1, 1]) { g.beginPath(); g.arc(k * r * 0.46, 0, r * 0.37, 0, 7); g.fill(); g.stroke(); } g.beginPath(); g.arc(0, r * 0.05, r * 0.13, Math.PI, 0); g.stroke(); }
+  if (p.id === 'bag') { g.fillStyle = C1('#79c8ee'); rrect(-r * 0.62, -r * 0.75, r * 1.24, r * 1.5, r * 0.4); g.fill(); g.fillStyle = dark('#79c8ee', 0.2); rrect(-r * 0.6, -r * 0.75, r * 1.2, r * 0.75, r * 0.35); g.fill(); rrect(-r * 0.38, r * 0.15, r * 0.76, r * 0.45, r * 0.12); g.fill(); g.fillStyle = '#8a5a3a'; g.beginPath(); g.arc(0, -r * 0.05, r * 0.07, 0, 7); g.fill(); }
+  if (p.id === 'tag') { g.fillStyle = '#fffdf7'; rrect(-r, -r * 0.5, r * 2, r, r * 0.15); g.fill(); g.strokeStyle = C1('#f28fb0'); g.lineWidth = r * 0.08; rrect(-r * 0.9, -r * 0.4, r * 1.8, r * 0.8, r * 0.08); g.stroke(); g.fillStyle = '#5a3f38'; g.globalAlpha = 0.4; g.fillRect(-r * 0.55, -r * 0.04, r * 1.1, r * 0.08); g.globalAlpha = 1; }
+  if (p.id === 'bowtie') { g.fillStyle = C1('#3f6fc4'); for (const k of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(k * r, -r * 0.55); g.quadraticCurveTo(k * r * 1.1, 0, k * r, r * 0.55); g.closePath(); g.fill(); } g.fillStyle = dark('#3f6fc4', 0.25); g.beginPath(); g.ellipse(0, 0, r * 0.22, r * 0.28, 0, 0, 7); g.fill(); }
   if (p.id === 'ribbon') { for (const s of [-1, 1]) { g.fillStyle = p.c ? mixHex(p.c, '#000000', 0.25) : '#b82a42'; g.beginPath(); g.moveTo(0, 0); g.lineTo(s * r * 0.55, r * 0.95); g.lineTo(s * r * 0.2, r * 0.9); g.fill(); ball(...(tone(0.2, 0.12) || ['#f4657c', '#c92f48']), r * 1.1); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(s * r * 0.5, -r * 0.8, s * r * 1.05, -r * 0.6, s * r, 0); g.bezierCurveTo(s * r * 1.05, r * 0.6, s * r * 0.5, r * 0.7, 0, 0); g.fill(); } g.fillStyle = p.c || '#d93a54'; g.beginPath(); g.ellipse(0, 0, r * 0.2, r * 0.24, 0, 0, 7); g.fill(); }
   g.restore();
 }
@@ -413,17 +459,17 @@ $('flip').onclick = e => {
 };
 // 塗り絵の下絵をえらぶ（今の絵は「もどす」で戻せる）
 $('nurie').onclick = () => {
-  if (st) return; if (!$('slist').children.length) for (const v of NURIE) { const b = document.createElement('button'), c = NUI.mk(300, 330), g = c.getContext('2d'); g.scale(0.5, 0.5); for (const p of v.parts.filter(behind)) drawPart(g, p); v.paint(g); for (const p of sorted(v.parts)) if (!behind(p)) drawPart(g, p); b.append(c, v.name); b.onclick = () => pickNurie(v); $('slist').append(b); }
-  $('sheet').classList.add('on'); sfx('pick', 0.8);
+  if (st) return; if (!$('slist').children.length) for (const v of NURIE) { const b = document.createElement('button'), c = NUI.mk(300, 330), g = c.getContext('2d'); g.scale(0.5, 0.5); for (const p of v.parts.filter(behind)) drawPart(g, p); v.paint(g); for (const p of sorted(v.parts)) if (!behind(p)) drawPart(g, p); b.append(c, v.name); b.onclick = () => locked(v) ? lockNote() : pickNurie(v); $('slist').append(b); }
+  drawLocks(); $('sheet').classList.add('on'); sfx('pick', 0.8);
 };
 $('sheetX').onclick = () => { $('sheet').classList.remove('on'); sfx('btn', 0.6); }; $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').classList.remove('on'); };
 function pickNurie(v) { $('sheet').classList.remove('on'); keepUndo(); bumpRev(0); ag.clearRect(0, 0, AW, AH); v.paint(ag); D.lay = []; D.parts = JSON.parse(JSON.stringify(v.parts)); D.drawn = D.filled = true; D.sel = null; D.tab = 'paint'; D.tool = 'fill'; if (D.color === COLORS[0]) D.color = COLORS[3]; sfx('part', 0.9); ui(); note('色をえらんで、ぬりたい所を押してね'); }
 // 魚のように、表と裏を同じにする（左右は、ちゃんと裏から見た向きになる）
 $('copy').onclick = () => { if (!D.out || !D.side) return; keepUndo(); const g = pg(); g.clearRect(0, 0, AW, AH); g.drawImage(D.out.front, 0, 0); D.lay = []; D.parts = PAGE[0].parts.map(p => ({ ...p, x: AW - p.x, r: -(p.r || 0) })); D.drawn = true; D.sel = null; sfx('part', 0.9); ui(); };
-$('plist').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k === 'kaku') return openPiece(); if (b.dataset.k === 'kiru') return openCut(); D.kind = b.dataset.k; D.arm = true; D.sel = null; sfx('pick', 0.8); ui(); note('絵の、つけたい所を押してね'); };
+$('plist').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (locked(kindOf(b.dataset.k))) return lockNote(); if (b.dataset.k === 'kaku') return openPiece(); if (b.dataset.k === 'kiru') return openCut(); D.kind = b.dataset.k; D.arm = true; D.sel = null; sfx('pick', 0.8); ui(); note('絵の、つけたい所を押してね'); };
 // 部品の数値。[名前, 下, 上]
 const KNOB = { s: ['大きさ', 12, 360], l: ['長さ', 0, 4], k: ['先の太さ', 0.05, 2.2], w: ['太さ', 0.05, 2.2], f: ['前後のあつみ', 0.12, 1.5], b: ['まげる', -3, 3], r: ['向き', -Math.PI, Math.PI], t: ['たおす', -1.55, 1.55], z: ['前・後ろ', -1.1, 1.1] }, PAT = ['なし', '先だけ', '内がわ', 'しま', '水玉'];
-const knobsOf = q => !q || q.id === 'nuno' ? ['s', 'l', 'w', 'r', 'k', 'f', 'b', 't', 'z'] : q.id === 'kaita' ? ['s', 'f', 'r', 't', 'z'] : ['s', 'r'], mainOf = q => q.id === 'nuno' ? ['s', 'l', 'w', 'r'] : ['s', 'r'], topOf = (k, q) => k === 's' && q && q.id === 'kaita' ? 640 : KNOB[k][2];
+const knobsOf = q => !q || q.id === 'nuno' ? ['s', 'l', 'w', 'r', 'k', 'f', 'b', 't', 'z'] : q.id === 'kaita' ? ['s', 'f', 'r', 't', 'z'] : kindOf(q.id) && kindOf(q.id).acc ? ['s', 'r', 't'] : ['s', 'r'], mainOf = q => q.id === 'nuno' ? ['s', 'l', 'w', 'r'] : ['s', 'r'], topOf = (k, q) => k === 's' && q && q.id === 'kaita' ? 640 : KNOB[k][2];
 const turnOf = v => { while (v > Math.PI) v -= Math.PI * 2; while (v < -Math.PI) v += Math.PI * 2; return v; };
 $('pcol').innerHTML = dots(COLORS) + MINE + MORE; setMine();
 function drawKnobs() {
@@ -630,6 +676,7 @@ const desk = new THREE.Group(); sc.add(desk);
   const c = NUI.mk(512, 600), g = c.getContext('2d'); g.fillStyle = '#7fb7a2'; g.fillRect(0, 0, 512, 600); g.strokeStyle = '#ffffff55'; for (let i = 0; i <= 12; i++) { g.lineWidth = i % 4 ? 1 : 2.5; g.beginPath(); g.moveTo(16 + i * 40, 16); g.lineTo(16 + i * 40, 584); g.stroke(); } for (let i = 0; i <= 14; i++) { g.lineWidth = i % 4 ? 1 : 2.5; g.beginPath(); g.moveTo(16, 16 + i * 40.57); g.lineTo(496, 16 + i * 40.57); g.stroke(); }
   const m = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.9, 0.04), std(0xffffff, { map: NUI.texture(c), roughness: 0.85 })); m.position.set(0, 0.95, -0.47); m.receiveShadow = m.castShadow = true; desk.add(m); desk.userData.mat = m; }
 const past = new THREE.Group(); sc.add(past);
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.3 })); catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; catcher.visible = false; sc.add(catcher);
 
 /* 綿 */
 const puffTex = (() => { const c = NUI.mk(128, 128), g = c.getContext('2d'); for (let i = 0; i < 260; i++) { const a = Math.random() * 7, r = Math.pow(Math.random(), 0.7) * 44, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r, s = 6 + Math.random() * 12, v = 226 + Math.random() * 29 - (y > 70 ? 12 : 0); const gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, `rgba(${v},${v},${v - 3},.5)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } return NUI.texture(c); })();
@@ -657,17 +704,40 @@ function resize() {
 // 見せたい物が、ボタンや札に隠れない所に入るようにカメラを置く（top/bottom は隠れる高さ）
 function frame(now) {
   const n = S.nui, w = (n ? n.w : 2) + 0.35, h = (n ? n.h : 2) + 0.3, t = Math.tan(cam.fov * Math.PI / 360);
-  let top = 56, bot = 120; if (S.scr === 'make') { top = 102; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { top = 26; bot = $('after').offsetHeight + $('card').offsetHeight + 40; } if (S.scr === 'title') { top = 30; bot = 130; }
+  let top = 56, bot = 120; if (S.scr === 'make') { top = 102; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { const a = $('after').querySelector('.links'); top = 26; bot = (a.offsetTop + a.offsetHeight - $('card').offsetTop) + 40; const sh = $('shop'); $('shopGap').style.height = Math.max(120, sh.clientHeight - (bot - 40) - 9 - 18 - 30) + 'px'; } if (S.scr === 'title') { top = 30; bot = 130; }
   const free = Math.max(120, vh - top - bot), d = Math.max(h * vh / free / (2 * t), w / (2 * t * cam.aspect)) + 0.2 + (n ? n.front * 0.55 : 0), per = 2 * t * d / vh; S.room = e => e * vh / free / (2 * t) + 0.2 + (n ? n.front * 0.55 : 0); S.mid = h / 2 - 0.1;
   C.td = d; C.tx = 0; C.ty = h / 2 - 0.1 + (top - bot) / 2 * per; C.tup = S.scr === 'make' ? 0 : S.scr === 'title' ? 0.15 : 0.42; if (now) { C.d = C.td; C.y = C.ty; C.up = C.tup; }
   cam.setViewOffset;
 }
-function setCam() { const f = S.fit || 1, y = (S.mid || 0) + (C.y - (S.mid || 0)) * f; cam.position.set(C.x, y + C.up, C.d * f); cam.lookAt(C.x, y, 0); }
+function setCam() { const f = S.fit || 1, y = (S.mid || 0) + (C.y - (S.mid || 0)) * f; cam.position.set(C.x, y + C.up, C.d * f); cam.lookAt(C.x, y, 0); if (S.scr === 'shop' && S.bg !== 'shop') placeBg(); }
+/* ---- ぬい撮りの背景 ---- */
+let bgData = null, bgLast = ''; const BGIMG = {};
+S.bg = (() => { try { return localStorage.getItem('nui-bg') || 'shop'; } catch (e) { return 'shop'; } })();
+function needBgs() { return bgData = bgData || new Promise(ok => { const e = document.createElement('script'); e.src = 'bgs.js?v=1'; e.onload = () => { for (const k in BG_DATA) { const i = new Image(); i.src = BG_DATA[k]; BGIMG[k] = i; } ok(); }; e.onerror = ok; document.head.append(e); }); }
+// 絵の床の奥のふち（h）が、ぬいぐるみの少し後ろの床に重なるように、絵の大きさと場所を決める。o は {w, h, y（床の奥の高さ）}
+function bgFit(b, W, H, y) { const dh = Math.max(H, W * 1.5, y / b.h, (H - y) / (1 - b.h)), dw = dh / 1.5; return { w: dw, h: dh, x: (W - dw) / 2, y: y - b.h * dh }; }
+const horizon = (c, H) => { const v = new THREE.Vector3(0, 0, -1.3).project(c); return (1 - v.y) / 2 * H; };
+function placeBg() {
+  const b = BGS.find(v => v.id === S.bg), el = $('bgimg'); if (!b || !b.h || !BGIMG[b.id]) return; const W = el.clientWidth, H = el.clientHeight, f = bgFit(b, W, H, horizon(cam, H)), k = [b.id, f.w, f.h, f.x, f.y].map(v => typeof v === 'number' ? Math.round(v) : v).join();
+  if (k === bgLast) return; bgLast = k; el.style.backgroundImage = `url(${BG_DATA[b.id]})`; el.style.backgroundSize = `${f.w}px ${f.h}px`; el.style.backgroundPosition = `${f.x}px ${f.y}px`;
+}
+function setBg(id) {
+  const b = BGS.find(v => v.id === id); if (!b || locked(b)) id = 'shop'; S.bg = id; try { localStorage.setItem('nui-bg', id); } catch (e) {} S.card = null; bgLast = '';
+  const on = id !== 'shop'; document.body.classList.toggle('bgon', on); shop.visible = past.visible = !on && (S.scr === 'shop' || S.scr === 'title'); catcher.visible = on && S.scr === 'shop'; if (on) needBgs().then(() => { bgLast = ''; if (S.bg === id) placeBg(); }); drawBgList();
+}
+function drawBgList() {
+  const l = $('bglist'); if (!l.children.length) l.innerHTML = BGS.map(b => `<button data-id="${b.id}"><canvas width="112" height="148"></canvas>${b.name}</button>`).join('');
+  l.querySelectorAll('button').forEach((e, i) => { const b = BGS[i], g = e.querySelector('canvas').getContext('2d'), im = BGIMG[b.id]; e.classList.toggle('on', b.id === S.bg);
+    if (b.id === 'shop') { for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? '#f9d5da' : '#f4c3cb'; g.fillRect(k * 28, 0, 28, 148); } g.fillStyle = '#c58c5c'; g.fillRect(0, 100, 112, 14); } else if (im && im.complete && im.naturalWidth) g.drawImage(im, 0, 0, 720, 1080 * 0.82, 0, 0, 112, 148); else { g.fillStyle = '#ecd6c8'; g.fillRect(0, 0, 112, 148); } });
+  drawLocks();
+}
+$('bgBtn').onclick = () => { const l = $('bglist'), on = !l.classList.contains('on'); l.classList.toggle('on', on); sfx('pick', 0.8); drawBgList(); if (on) needBgs().then(drawBgList); };
+$('bglist').onclick = e => { const b = e.target.closest('button'); if (!b) return; const v = BGS.find(x => x.id === b.dataset.id); if (locked(v)) return lockNote(); $('msg').textContent = ''; setBg(v.id); sfx('part', 0.7); };
 function clearNui() { if (S.nui) { S.nui.dispose(); S.nui = null; } stitch.count = 0; stitchList = []; for (const b of bits) b.o.removeFromParent(); bits.length = 0; }
 function setNui(n) { clearNui(); S.nui = n; sc.add(n.group); Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0 }); Object.assign(sq, { v: 1, s: 0 }); Object.assign(lean, { v: 0, s: 0 }); Object.assign(poke, { v: 0, s: 0, on: false }); Object.assign(body, { y: 0, v: 0, air: false }); }
 
 function go(s) {
-  S.scr = s; document.body.dataset.s = s; document.body.classList.remove('stuff', 'carded'); shop.visible = past.visible = s === 'shop' || s === 'title'; desk.visible = s === 'make'; $('gl').style.visibility = s === 'draw' || s === 'shelf' ? 'hidden' : 'visible'; S.t = 0; $('msg').textContent = '';
+  S.scr = s; document.body.dataset.s = s; document.body.classList.remove('stuff', 'carded'); shop.visible = past.visible = s === 'shop' || s === 'title'; desk.visible = s === 'make'; if (s === 'shop') { setBg(S.bg); $('shop').scrollTop = 0; } else { catcher.visible = false; $('bglist').classList.remove('on'); } $('gl').style.visibility = s === 'draw' || s === 'shelf' ? 'hidden' : 'visible'; S.t = 0; $('msg').textContent = '';
   bgm(); drawSteps(); if (s === 'draw') { ui(); requestAnimationFrame(resize); } else if (s !== 'shelf') frame(true);
 }
 
@@ -682,42 +752,66 @@ async function title() {
 }
 
 /* ---- 縫う・綿をつめる ---- */
-function startMake() { needKanji();
+function startMake() { needKanji(); needCloth2(); NUI.setTag('');
   if (D.side === 2) return addPiece(); D.side = 0; D.sel = null; if (tabOf() !== 'wata') T.how = 'in'; const n = NUI.make({ art, parts: PAGE[0].parts, artB: PAGE[1].drawn ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[S.cloth], edge: S.edge });
   if (!n) { ui(); note(PAGE[0].drawn ? WORDS.tooSmall : WORDS.empty); sfx('undo', 0.6); return; }
   setNui(n); go('make'); S.phase = 'cut'; S.puff = 0.03; S.shown = 0.03; S.vPuff = 0; S.hold = null; S.past = []; S.item = null; S.spin = 0; S.last = S.gain && S.gain.url === art.toDataURL() ? S.gain : null; if (S.last) n.unpack(S.last.g); n.u.uFur.value = 0.004; n.puff(0.03); n.parts.forEach(p => { p.o.visible = false; }); planStitches(n);
   const m = desk.userData.mat; m.scale.set(Math.max(1, (n.w + 0.3) / 2.5), Math.max(1, (n.h + 0.3) / 2.9), 1); m.position.y = n.h / 2; sfx('cut', 0.9); drawStuff(); frame(true);
 }
-$('cloths').innerHTML = CLOTHS.map((c, i) => `<button data-i="${i}" class="ib"><i style="background-image:url(${CLOTH_TEX[c.id] || ''})"></i>${c.name}</button>`).join('');
+$('cloths').innerHTML = CLOTHS.map((c, i) => `<button data-i="${i}" class="ib"><i style="background-image:url(${CLOTH_TEX[c.id] || ''})"></i>${c.name}</button>`).join(''); drawLocks();
 function drawCloths() { document.querySelectorAll('#cloths button').forEach((b, i) => b.classList.toggle('on', i === (T.how === 'cloth' ? T.cloth : S.cloth))); document.querySelectorAll('#ways button').forEach(b => b.classList.toggle('on', b.dataset.w === T.how)); document.querySelectorAll('#edges button').forEach(b => b.classList.toggle('on', b.dataset.e === S.edge)); }
 $('cloths').onclick = e => {
-  const b = e.target.closest('button'); if (!b || !S.nui || S.phase !== 'stuff') return; T.cloth = +b.dataset.i;
-  if (T.how === 'cloth') { sfx('pick', 0.8); drawCloths(); } else feltAll();
+  const b = e.target.closest('button'); if (!b || !S.nui || S.phase !== 'stuff') return; if (locked(CLOTHS[+b.dataset.i])) return lockNote(); T.cloth = +b.dataset.i;
+  if (T.how === 'cloth' || T.how === 'dye') { if (!S.nui.canFelt(T.cloth)) $('how').firstChild.textContent = '1つのぬいぐるみに使える布は、4種類までです'; sfx('pick', 0.8); drawCloths(); drawDye(); } else feltAll();
 };
-$('ways').onclick = e => { const w = e.target.dataset.w; if (!w || w === T.how) return; if (w === 'cloth' && T.cloth === S.cloth) T.cloth = (S.cloth + 1) % CLOTHS.length; setHow(w); };
+$('ways').onclick = e => { const w = e.target.closest('button') && e.target.closest('button').dataset.w; if (!w || w === T.how) return; if (w === 'dye' && locked({ m: 2 })) return lockNote(); if (w === 'cloth' && T.cloth === S.cloth) T.cloth = (S.cloth + 1) % CLOTHS.length; setHow(w); };
 $('edges').onclick = e => { const v = e.target.dataset.e; if (!v || v === S.edge || S.phase !== 'stuff') return; keepMake(); S.edge = v; remake(); sfx('part', 0.8); drawStuff(); };
 $('mtabs').onclick = e => { const m = e.target.dataset.m; if (m && m !== tabOf()) setHow(m === 'wata' ? T.wata || 'in' : m === 'nuno' ? 'wear' : 'part'); };
-const tabOf = () => T.how === 'part' ? 'part' : T.how === 'cloth' || T.how === 'wear' ? 'nuno' : 'wata';
+const tabOf = () => T.how === 'part' ? 'part' : T.how === 'cloth' || T.how === 'wear' || T.how === 'dye' ? 'nuno' : 'wata';
 // 布をぬる：なぞった所を、えらんだ布に。くっつけた部品は、押すとまるごと変わる
 function feltAt(h) {
-  const n = S.nui, k = T.cloth + 1; let hit = 0; if (h.from === undefined) h.from = h.part || null;
-  if (h.from) { if (h.done) return 0; h.done = 1; for (const q of T.sym ? mates(h.from.q) : [h.from.q]) if (q.cl !== T.cloth) { q.cl = T.cloth; hit = 1; } for (const t of n.parts) if (t.soft) n.update(t); return hit; }
-  if (h.part) { h.was = null; return 0; } const at = spots(h), w = h.was && h.was.length === at.length && h.was[0].b === h.b ? h.was : at;
-  at.forEach((a, i) => { hit |= n.brush(a.b, w[i].x, w[i].y, a.x, a.y, Math.max(a.r, 4.5), k); }); h.was = at; n.mark(at); return hit;
+  const n = S.nui, dye = T.how === 'dye', off = dye && T.dyeOff, k = off ? 0 : T.cloth + 1; let hit = 0; if (h.from === undefined) h.from = h.part || null;
+  if (h.from) { if (h.done) return 0; h.done = 1; for (const q of T.sym ? mates(h.from.q) : [h.from.q]) { const cl = off ? undefined : T.cloth; if (q.cl !== cl) { if (cl === undefined) delete q.cl; else q.cl = cl; hit = 1; } if (dye && q.id === 'nuno') { if (!('c0' in q)) q.c0 = q.c; const c = off ? q.c0 : T.dye.c; if (q.c !== c) { q.c = c; q.c2 = mixHex(c, '#fff3dc', 0.72); hit = 1; } } } for (const t of n.parts) if (t.soft) n.update(t); return hit; }
+  if (h.part) { h.was = null; return 0; } const at = spots(h), w = h.was && h.was.length === at.length && h.was[0].b === h.b ? h.was : at, fill = dye && !off ? dyeFill() : null;
+  at.forEach((a, i) => { const r = Math.max(a.r, 4.5); hit |= n.brush(a.b, w[i].x, w[i].y, a.x, a.y, r, k); if (dye) { n.dye(a.b, w[i].x, w[i].y, a.x, a.y, r, fill); hit = 1; } }); h.was = at; n.mark(at); return hit;
 }
+// ---- 服の色と柄（月1,100円から）----
+const DYE_PAL = [0.93, 0.83, 0.72, 0.61, 0.5, 0.38, 0.25].flatMap((l, y) => [hsl(0, 0, [1, 0.86, 0.72, 0.56, 0.4, 0.24, 0.07][y]), ...[[0, 0.85], [18, 0.62], [32, 0.95], [50, 0.98], [85, 0.65], [145, 0.6], [185, 0.75], [213, 0.85], [268, 0.65], [332, 0.85]].map(([h, s]) => hsl(h, s, l))]);
+const DYE_2 = ['#ffffff', '#fff3dc', '#3b3230', '#7a4c30', '#e2474b', '#f28fb0', '#ffd34d', '#8fcf6a', '#3f9b74', '#79c8ee', '#3f6fc4'];
+// 柄の1つ分（型紙の10ます＝服の絵の20ドット）
+function dyeTile(p, c, c2, z = 1) {
+  const t = NUI.mk(20 * z, 20 * z), g = t.getContext('2d'), S2 = 20 * z; g.scale(z, z); g.fillStyle = c; g.fillRect(0, 0, 20, 20); g.fillStyle = c2;
+  if (p === 'stripe') g.fillRect(7, 0, 6, 20); if (p === 'border') g.fillRect(0, 7, 20, 6); if (p === 'dot') { g.beginPath(); g.arc(10, 10, 3.6, 0, 7); g.fill(); }
+  if (p === 'check') { g.fillRect(0, 0, 10, 10); g.fillRect(10, 10, 10, 10); } if (p === 'gingham') { g.globalAlpha = 0.5; g.fillRect(0, 0, 10, 20); g.fillRect(0, 0, 20, 10); g.globalAlpha = 1; g.fillRect(0, 0, 10, 10); }
+  if (p === 'heart') { g.beginPath(); g.moveTo(10, 15); g.bezierCurveTo(3, 10, 5, 4, 10, 7.5); g.bezierCurveTo(15, 4, 17, 10, 10, 15); g.fill(); }
+  if (p === 'star') { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, v = i % 2 ? 2.4 : 5.6; g.lineTo(10 + Math.cos(a) * v, 10 + Math.sin(a) * v); } g.fill(); }
+  return t;
+}
+function dyeFill() { const d = T.dye; return d.p === 'plain' ? d.c : tmp.createPattern(dyeTile(d.p, d.c, d.c2), 'repeat'); }
+function drawDye() {
+  const c = $('dyeBtn').querySelector('canvas'), g = c.getContext('2d'); g.fillStyle = g.createPattern(dyeTile(T.dye.p, T.dye.c, T.dye.c2, 1.2), 'repeat'); g.fillRect(0, 0, 92, 48); $('dyeOff').classList.toggle('on', T.dyeOff); $('dyeBtn').classList.toggle('on', !T.dyeOff);
+  document.querySelectorAll('#dgrid i').forEach(i => i.classList.toggle('on', i.dataset.c === T.dye.c)); document.querySelectorAll('#d2 i').forEach(i => i.classList.toggle('on', i.dataset.c === T.dye.c2));
+  document.querySelectorAll('#dpat button').forEach((b, i) => { b.classList.toggle('on', DYES[i].id === T.dye.p); const k = b.querySelector('canvas').getContext('2d'); k.fillStyle = k.createPattern(dyeTile(DYES[i].id, T.dye.c, T.dye.c2, 1.6), 'repeat'); k.fillRect(0, 0, 120, 60); });
+}
+$('dgrid').innerHTML = dots(DYE_PAL); $('d2').innerHTML = dots(DYE_2); $('dpat').innerHTML = DYES.map(p => `<button><canvas width="120" height="60"></canvas>${p.name}</button>`).join('');
+$('dgrid').onclick = e => { if (e.target.dataset.c) { T.dye.c = e.target.dataset.c; T.dyeOff = false; sfx('pick', 0.7); drawDye(); } };
+$('d2').onclick = e => { if (e.target.dataset.c) { T.dye.c2 = e.target.dataset.c; T.dyeOff = false; if (T.dye.p === 'plain') T.dye.p = 'dot'; sfx('pick', 0.7); drawDye(); } };
+$('dpat').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.dye.p = DYES[[...b.parentNode.children].indexOf(b)].id; T.dyeOff = false; sfx('pick', 0.7); drawDye(); };
+$('dyeBtn').onclick = () => { T.dyeOff = false; drawDye(); $('ds').classList.add('on'); sfx('pick', 0.8); }; $('dyeOff').onclick = () => { T.dyeOff = !T.dyeOff; sfx('pick', 0.7); drawDye(); };
+$('dsX').onclick = () => { $('ds').classList.remove('on'); sfx('btn', 0.6); }; $('ds').onclick = e => { if (e.target === $('ds')) $('ds').classList.remove('on'); };
 function feltAll() { keepMake(); S.cloth = T.cloth; for (const p of PAGE) for (const q of p.parts) delete q.cl; S.nui.wear(CLOTHS[S.cloth]); S.nui.feltClear(); sfx('stuff1', 0.8); sq.s += 0.5; frame(); drawCloths(); }
 // 綿：さわった所を押している間だけ入る（ぬける）。広さの「全体」（4）は、どこを押しても体じゅう
-const T = { how: 'in', size: 1, sym: false, both: false, cloth: 1 }, HOW = { in: 'ふくらませたい所を、長押し', sharp: 'とがらせたい所を、長押し', out: 'へこませたい所を、長押し', flat: 'でこぼこした所を、なでる', part: '部品を押して、引っぱる', cloth: '布をえらんで、変えたい所をなぞる', wear: '布をえらぶと、ぜんぶ変わるよ' }, sizeOf = () => CFG.sizes[T.size] || CFG.sizes[2];
+const T = { how: 'in', size: 1, sym: false, both: false, cloth: 1, dye: { c: '#e2474b', c2: '#ffffff', p: 'plain' }, dyeOff: false }, HOW = { in: 'ふくらませたい所を、長押し', sharp: 'とがらせたい所を、長押し', out: 'へこませたい所を、長押し', flat: 'でこぼこした所を、なでる', part: '部品を押して、引っぱる', cloth: '布をえらんで、変えたい所をなぞる', dye: '服にしたい所を、なぞってね', wear: '布をえらぶと、ぜんぶ変わるよ' }, sizeOf = () => CFG.sizes[T.size] || CFG.sizes[2];
 const WHOLE = { in: 'どこかを長押しすると、ぜんぶふくらむ', out: 'どこかを長押しすると、ぜんぶへこむ', flat: 'どこかを長押しすると、ぜんぶなめらかに' };
 const LINE = { in: 'なぞると、もり上がった線がかける', sharp: 'なぞると、とがった線がかける', out: 'なぞると、みぞがかける' };
 function drawStuff() {
-  const tab = tabOf(), p = $('mpanel'), on = (id, k, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset[k] === String(v))); p.dataset.tab = tab; p.classList.toggle('brush', T.how === 'cloth');
+  const tab = tabOf(), p = $('mpanel'), on = (id, k, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset[k] === String(v))); p.dataset.tab = tab; p.classList.toggle('brush', T.how === 'cloth'); p.classList.toggle('dye', T.how === 'dye');
   on('mtabs', 'm', tab); on('hows', 'h', T.how); on('sizes', 'z', T.size); $('symBtn').classList.toggle('on', T.sym); $('bothBtn').classList.toggle('on', T.both); document.querySelector('[data-z="4"]').disabled = T.how === 'sharp';
   $('how').firstChild.textContent = T.how === 'in' && !(S.past && S.past.length) && S.nui && !D.filled && S.nui.traits.hollow > 0.2 ? '中もうめるなら、絵にもどって、ぬりつぶしてね' : T.size === 4 && tab === 'wata' ? WHOLE[T.how] : T.how === 'in' && T.size !== 3 && !(S.past && S.past.length) ? 'このまま「できた！」でもOK。ふくらませるなら長押し' : T.size === 3 && LINE[T.how] || HOW[T.how];
   if (tab === 'part') $('mPart').append($('knobs')); else $('parts').append($('knobs')); document.querySelector('[data-m=part]').disabled = !S.nui || !S.nui.parts.length; drawCloths(); $('unstuff').disabled = !(S.past && S.past.length);
 }
 $('hows').onclick = e => { const b = e.target.closest('button'); if (b) setHow(b.dataset.h); };
-function setHow(h) { T.how = h; if (tabOf() === 'wata') T.wata = h; if (T.size === 4 && (h === 'sharp' || h === 'cloth')) T.size = 1; if (h === 'cloth') S.nui.feltOn(); D.sel = S.nui.sel = null; S.nui.mark(); sfx('pick', 0.8); drawStuff(); drawKnobs(); frame(); }
+function setHow(h) { T.how = h; if (tabOf() === 'wata') T.wata = h; if (T.size === 4 && (h === 'sharp' || h === 'cloth' || h === 'dye')) T.size = 1; if (h === 'cloth' || h === 'dye') S.nui.feltOn(); if (h === 'dye') drawDye(); D.sel = S.nui.sel = null; S.nui.mark(); sfx('pick', 0.8); drawStuff(); drawKnobs(); frame(); }
 $('sizes').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.size = +b.dataset.z; sfx('pick', 0.8); drawStuff(); };
 $('symBtn').onclick = () => { T.sym = !T.sym; sfx('pick', 0.8); drawStuff(); say(T.sym ? SAY.sym : SAY.one); }; $('bothBtn').onclick = () => { T.both = !T.both; sfx('pick', 0.8); drawStuff(); say(T.both ? SAY.both : SAY.solo); };
 // 効く所（左右おそろいなら2か所。まん中の近くは、まん中にそろえる）
@@ -758,7 +852,7 @@ $('unstuff').onclick = () => {
   sq.s += 0.8; sfx('undo', 0.6); frame(); drawStuff(); drawKnobs();
 };
 function holdOn(h) { if (S.phase !== 'stuff' || S.hold) return; keepMake(); S.hold = h; S.beat = 0; }
-function holdOff() { if (!S.hold) return; if (T.how === 'cloth' && S.nui && feltAt(S.hold)) sfx('poke', 0.6); S.hold = null; if (S.nui) S.nui.mark(); if (S.nui && S.phase === 'stuff') { for (const t of S.nui.parts) if (t.rested) { t.soft.rest(); t.rested = 0; } S.nui.refresh(160); frame(); } }
+function holdOff() { if (!S.hold) return; if ((T.how === 'cloth' || T.how === 'dye') && S.nui && feltAt(S.hold)) sfx('poke', 0.6); S.hold = null; if (S.nui) S.nui.mark(); if (S.nui && S.phase === 'stuff') { for (const t of S.nui.parts) if (t.rested) { t.soft.rest(); t.rested = 0; } S.nui.refresh(160); frame(); } }
 for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, holdOff);
 // いちばん手前の部品
 function hitPart() { let best = null; for (const t of S.nui.parts) { const h = ray.intersectObject(t.soft ? t.soft.cast : t.o, true)[0]; if (h && (!best || h.distance < best.h.distance)) best = { t, h }; } return best; }
@@ -775,7 +869,7 @@ function spot(e) {
 }
 function stuffing1(dt) {
   const n = S.nui, h = S.hold, was = S.puff, dir = T.how === 'out' ? -1 : 1; let moved = 0;
-  if (T.how === 'cloth') { if (feltAt(h)) { h.beat = 1; } S.beat -= dt; if (h.beat && S.beat <= 0) { h.beat = 0; S.beat = 0.2; sfx('poke', 0.6, 0.9 + Math.random() * 0.25); } return; }
+  if (T.how === 'cloth' || T.how === 'dye') { if (feltAt(h)) { h.beat = 1; } S.beat -= dt; if (h.beat && S.beat <= 0) { h.beat = 0; S.beat = 0.2; sfx('poke', 0.6, 0.9 + Math.random() * 0.25); } return; }
   if (h.all && T.how === 'flat') { const r = sizeOf(); for (const b of [0, 1]) moved |= n.shape.flat(b, 0, 0, r, dt, 1); for (const t of n.parts) if (t.soft && t.soft.shape) { for (const b of [0, 1]) moved |= t.soft.shape.flat(b, 0, 0, t.soft.wide(r), dt, 1); t.soft.shape.refresh(30); t.rested = 1; } n.refresh(30); }
   else if (h.all) { S.puff = clamp(S.puff + dir * CFG.puffSpeed * dt, CFG.puffMin, CFG.puffMax); moved = S.puff !== was; }
   else if (T.size === 3 && T.how !== 'flat' && (!h.part || h.part.soft.shape)) {   // 極小：前のコマの場所からつないで、線にする
@@ -814,12 +908,12 @@ function toShop() {
   body.y = 1.5; body.v = 0; body.air = true; Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0 }); sfx('shop', 0.7);
 }
 function fillCard() {
-  const it = S.item, idea = it.idea || {}; for (const k of ['name', 'line']) { $(k).value = it[k] === idea[k] ? '' : it[k]; $(k).placeholder = idea[k] || WORDS.blank[k]; } $('price').textContent = priceOf(it); $('price').className = priceSize(it); $('canWrite').className = $('name').value || $('line').value ? 'off' : '';
+  const it = S.item, idea = it.idea || {}; needKanji().then(() => NUI.setTag(S.item && S.item.name)); for (const k of ['name', 'line']) { $(k).value = it[k] === idea[k] ? '' : it[k]; $(k).placeholder = idea[k] || WORDS.blank[k]; } $('price').textContent = priceOf(it); $('price').className = priceSize(it); $('canWrite').className = $('name').value || $('line').value ? 'off' : '';
   const c = $('orig').getContext('2d'); c.clearRect(0, 0, 200, 220); $('orig').style.background = it.paper || ''; const im = new Image(); im.onload = () => { c.drawImage(im, 0, 0, 200, 220); c.save(); c.scale(1 / 3, 1 / 3); drawUnder(c, it.parts); c.restore(); }; im.src = it.art;
 }
 // 名前とひとこと。変換中の Enter では閉じない。空にしたら、うすい字の言葉にもどる
 for (const k of ['name', 'line']) {
-  $(k).addEventListener('input', () => { const v = $(k).value.replace(/\n/g, ''); if (v !== $(k).value) $(k).value = v; if (S.item) { S.item[k] = v.trim() || (S.item.idea || {})[k] || WORDS.blank[k]; saveItem(); S.card = null; } $('canWrite').className = 'off'; });
+  $(k).addEventListener('input', () => { const v = $(k).value.replace(/\n/g, ''); if (v !== $(k).value) $(k).value = v; if (S.item) { S.item[k] = v.trim() || (S.item.idea || {})[k] || WORDS.blank[k]; saveItem(); S.card = null; if (k === 'name') NUI.setTag(S.item.name); } $('canWrite').className = 'off'; });
   $(k).addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $(k).blur(); } });
 }
 // 札がついた時、値段がくるくる回って決まる
@@ -843,8 +937,8 @@ function photo(c, w, h) {
 let rack = []; try { rack = JSON.parse(localStorage.getItem('nui-rack') || '[]'); } catch (e) {}
 function saveItem() { if (!S.item) return; if (!S.item.thumb) S.item.thumb = thumb(); const i = rack.findIndex(r => r.id === S.item.id); if (i >= 0) rack[i] = S.item; else rack.unshift(S.item); rack = rack.slice(0, CFG.maxSave); for (let k = 0; k < 12; k++) { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); break; } catch (e) { if (rack.length <= 1) break; rack.pop(); } } }
 function thumb() {
-  const n = S.nui, vis = [shop.visible, past.visible, desk.visible]; shop.visible = past.visible = desk.visible = false; const keep = [n.group.rotation.clone(), n.group.position.clone()]; n.group.rotation.set(0, 0, 0); n.group.position.set(0, n.low, 0); const c = new THREE.PerspectiveCamera(20, 1, 0.1, 50), m = Math.max(n.w, n.h) + 0.3, d = m / (2 * Math.tan(10 * Math.PI / 180)); c.position.set(0, m / 2 + 0.1, d); c.lookAt(0, m / 2 - 0.15, 0);
-  const big = photo(c, 640, 640); n.group.rotation.copy(keep[0]); n.group.position.copy(keep[1]); const o = NUI.mk(320, 320), og2 = o.getContext('2d'); og2.imageSmoothingQuality = 'high'; og2.drawImage(big, 0, 0, 320, 320); [shop.visible, past.visible, desk.visible] = vis; let u = o.toDataURL('image/webp', 0.85); if (!u.startsWith('data:image/webp')) u = o.toDataURL('image/png'); return { u, m };
+  const n = S.nui, vis = [shop.visible, past.visible, desk.visible, catcher.visible]; shop.visible = past.visible = desk.visible = catcher.visible = false; const keep = [n.group.rotation.clone(), n.group.position.clone()]; n.group.rotation.set(0, 0, 0); n.group.position.set(0, n.low, 0); const c = new THREE.PerspectiveCamera(20, 1, 0.1, 50), m = Math.max(n.w, n.h) + 0.3, d = m / (2 * Math.tan(10 * Math.PI / 180)); c.position.set(0, m / 2 + 0.1, d); c.lookAt(0, m / 2 - 0.15, 0);
+  const big = photo(c, 640, 640); n.group.rotation.copy(keep[0]); n.group.position.copy(keep[1]); const o = NUI.mk(320, 320), og2 = o.getContext('2d'); og2.imageSmoothingQuality = 'high'; og2.drawImage(big, 0, 0, 320, 320); [shop.visible, past.visible, desk.visible, catcher.visible] = vis; let u = o.toDataURL('image/webp', 0.85); if (!u.startsWith('data:image/webp')) u = o.toDataURL('image/png'); return { u, m };
 }
 // お店の後ろに、前に作った物を並べる
 const thumbTex = {};
@@ -935,7 +1029,9 @@ function shareCard() {
   // ぬいぐるみの写真
   const k = new THREE.PerspectiveCamera(27, W / GH, 0.1, 60), t = Math.tan(27 * Math.PI / 360), h = n.h + 0.42, d = Math.max(h / (2 * t), (n.w + 1.1) / (2 * t * W / GH)) + 0.35 + n.front * 0.8; k.position.set(0, h / 2 + 0.3, d); k.lookAt(0, h / 2 - 0.17, 0);
   const keep = [n.group.rotation.clone(), n.group.position.clone()], rear = Math.cos(turn.y) * Math.cos(turn.x) < -0.3; n.group.rotation.set(0, rear ? Math.PI - 0.12 : -0.12, 0); n.group.position.y = n.low; n.u.uSquash.value = 1; n.u.uLean.value = 0; n.u.uPokeAmt.value = 0; n.place(S.t);
+  const bg = BGS.find(v => v.id === S.bg), im = bg && bg.h && BGIMG[bg.id]; if (im && im.naturalWidth) { const f = bgFit(bg, W, GH, horizon(k, GH)); g.drawImage(im, f.x, f.y, f.w, f.h); }
   g.drawImage(photo(k, W, GH), 0, 0); n.group.rotation.copy(keep[0]); n.group.position.copy(keep[1]);
+  if (lvl() >= 1) { g.font = '700 34px "RnPop"'; const t = '★ サポーター', tw = g.measureText(t).width + 44; g.fillStyle = '#f0a63a'; g.beginPath(); g.roundRect(40, 40, tw, 58, 29); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 40 + tw / 2, 71); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
   // もとの絵（後ろ向きで撮る時は、裏の絵）
   const sheet = NUI.mk(AW, AH), sg = sheet.getContext('2d'); if (rear) { const o = NUI.outline(art); sg.drawImage(artB, 0, 0); sg.globalCompositeOperation = 'destination-in'; sg.drawImage(o.alpha, 0, 0); sg.globalCompositeOperation = 'destination-over'; sg.drawImage(o.back, 0, 0); sg.globalCompositeOperation = 'source-over'; } else sg.drawImage(art, 0, 0); drawUnder(sg, rear ? it.partsB : it.parts);
   g.save(); g.translate(878, 178); g.rotate(0.075); g.shadowColor = '#5a2f3a66'; g.shadowBlur = 22; g.shadowOffsetY = 8; g.fillStyle = '#fffdf7'; g.fillRect(-138, -150, 276, 302); g.shadowColor = 'transparent'; g.fillStyle = it.paper || '#fffdf7'; g.fillRect(-126, -140, 252, 277); g.drawImage(sheet, -126, -140, 252, 277); g.fillStyle = '#f8b9c6cc'; g.rotate(-0.05); g.fillRect(-56, -172, 112, 40); g.restore();
@@ -959,6 +1055,11 @@ $('share').onclick = async () => {
 /* ---- 確認用（?mute で音なし） ---- */
 window.DBG = { S, D, CFG, R, sc, cam, C, sq, step, setCam, T, PAGE, startMake, toShop, toDraw, title, shareCard, holdOn, holdOff, revive, turn, openShelf, ui, go, art, ag, frame, resize, get rack() { return rack; }, manual: false, run(sec) { for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); setCam(); R.render(sc, cam); } };
 { const ro = new ResizeObserver(resize); ro.observe($('app')); ro.observe($('paperBox')); } ui(); resize(); requestAnimationFrame(loop); title();
+</script>
+<script>
+// 応援欄に出す、このゲームの月額メンバーのおまけ（gunhana-support.js が読む）
+window.GH_PERKS = [["月550円", ["限定の部品（ほし・おはな・キラ目・つぎあて・ぽんぽん）", "限定の下絵（くじら・りす・ユニコーン）", "限定の布（ボア・デニム・フェルト）", "限定のぬい撮りの背景（星空・桜・海辺・雪の夜）", "できあがりの画像に「★ サポーター」の印"]], ["月1,100円", ["月550円のおまけを全部", "＋ 服をかく：ぬいぐるみの上をなぞった所が、別の色・柄（8種類）の布になる", "＋ 小物（ベレー帽・むぎわら帽子・おうかん・めがね・リュック・名札・ネクタイ）。好きな所に、好きな大きさと向きで", "＋ さらに布（サテン・コーデュロイ・ニット・ベロア・キルト）"]], ["月3,300円", ["月1,100円と月550円のおまけを全部", "＋ 月に1つ、ほしい物をリクエスト"]]];
+addEventListener('load', () => drawLocks());
 </script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
 </body>

@@ -38,12 +38,22 @@
 
 棚に並ぶと、札がつく。名前とひとことは自分で書く（書かなければ、うすい字の言葉がそのまま使われる）。**値段は決められない。** ふつうの値段のほか、1円・100兆円・どんぐり3こなども出る。同じ絵なら同じ値段（`scenes.js` の `PRICES`）。ぬいぐるみは、押すとへこみ、横になぞると回る。作った物は12個まで「たな」に残る（このブラウザの中だけ）。
 
+## 月額メンバーのおまけ（2026-12-19）
+
+段は全ゲーム共通の `gunhana-support.js`（`window.ghMember.level()`）が持つ。**今まで無料だった物には鍵をかけない**（新しく足した物だけ）。鍵の物には「限定」の印が出て、押すと案内が出る。上の段は下の段のおまけを全部ふくむ。
+
+- 無料（全員）：ぬい撮りの背景（ベッド・窓辺・公園・カフェ）。お店の左上の「背景」から。今のお店の棚もそのまま選べる。
+- 月550円：限定の部品（ほし・おはな・キラ目・つぎあて・ぽんぽん）、限定の下絵（くじら・りす・ユニコーン）、布（ボア・デニム・フェルト）、背景（星空・桜・海辺・雪の夜）、できあがりの画像に「★ サポーター」の印。
+- 月1,100円：「布をかえる」の「服をかく」（なぞった所が、えらんだ布と色・柄の服になる。形は自分で決める）、小物（ベレー帽・むぎわら・おうかん・めがね・リュック・名札・ネクタイ。大きさ・向き・たおす角度を変えられる。名札にはお店でつけた名前が入る）、布（サテン・コーデュロイ・ニット・ベロア・キルト）。
+- 1つのぬいぐるみに使える布は、体の布をふくめて4種類まで。
+
 ## ファイル
 
 - `index.html` … ゲーム本体 / `scenes.js` … 数値・色・紙の色・名前とひと言 / `nui.js` … 絵をぬいぐるみにする部分 / `kiri.js` … 絵を部品にする・コピー・形をかえる / `nurie.js` … 塗り絵の下絵（自作）
 - `three.min.js` … 3D の部品（three.js r160。先頭の「古い形式です」という警告の1行だけ消してある）
 - `bgm.js` … BGM を埋めこんだもの。遊び始めてから読みこむ（`tools/build_bgm.py` で作る）
 - `font.js` `audio.js` `tex.js` `cloth.js` … 書体・効果音・木目・布を埋めこんだもの（手では直さない）
+- `cloth2.js` … おまけの布（遊び始めてから読みこむ。`tools/build_cloth.py`）/ `bgs.js` … ぬい撮りの背景（お店に出てから読みこむ。`tools/build_bg.py`）
 - `kanji.js` … 名前とひとことに使う漢字の書体（お店に出る前に、後から読みこむ。`tools/build_kanji.py`）
 - `assets/*OFL.txt` … 書体のライセンス文（書体といっしょに置く決まり）
 - `tools/`・`素材_*/` … 作り直す道具と元の素材（**公開しない**。`.gitignore` に入れてある）
@@ -57,6 +67,7 @@
 | 縫う音（tick_002） | Kenney（Interface Sounds） | CC0 | https://kenney.nl/assets/interface-sounds |
 | BGM「Cozy Puzzle In-Game 2」（bgm.js。絵をかく・わたを入れる間だけ流す。音量を -20 LUFS にそろえ、ゲームの中でさらに小さくしている。32kHz・96kbps に変換） | MintoDog | CC0（表示は不要） | https://opengameart.org/content/cozy-puzzle-in-game-2 |
 | 木目（oak_veneer_01） | Poly Haven | CC0 | https://polyhaven.com/a/oak_veneer_01 |
-| 布（polar_fleece・curly_teddy_natural・terry_cloth） | Poly Haven | CC0 | https://polyhaven.com/textures/fabric |
+| 布（polar_fleece・curly_teddy_natural・terry_cloth・wool_boucle・denim_fabric_03・scuba_suede・crepe_satin・ribbed_corduroy・knitted_fleece・velour_velvet・quatrefoil_jacquard_fabric） | Poly Haven | CC0 | https://polyhaven.com/textures/fabric |
+| ぬい撮りの背景8枚（bgs.js） | このゲームのために画像生成AIで作成（tools/codex_bg.py、プロンプトは手元の 背景のプロンプト.md。公開はしていない） | このゲームの物 | — |
 | 書体 Mochiy Pop One / Zen Maru Gothic / Hachi Maru Pop | 各プロジェクトの作者 | SIL OFL 1.1 | Google Fonts |
 | three.js r160 | three.js authors | MIT | https://threejs.org/ |
