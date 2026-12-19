@@ -38,6 +38,7 @@
   #mute svg { width: 22px; height: 22px; display: block; }
   #title { justify-content: flex-end; gap: 12px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
   #title .row { display: flex; gap: 10px; align-items: center; }
+  #title [data-gh-member] { width: 100%; display: flex; flex-direction: column; align-items: center; } #title .gh-mem-open { background: #fffaf2d9; border-radius: 999px; padding: 4px 12px; }   /* 木の床の上でも読めるように */
 
   /* いま何番めか（絵の画面と、わたの画面の上に、いつも出る） */
   #steps { position: absolute; left: 10px; right: 52px; top: max(8px, env(safe-area-inset-top)); z-index: 4; height: 38px; display: none; background: #fffaf2; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px #5a331c40; }
@@ -160,6 +161,7 @@
   <div id="title" class="scr">
     <div class="row"><button id="start" class="main">描きはじめる</button><button id="toShelf1">たな</button></div>
     <div class="links"><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
+    <div data-gh-member></div>
   </div>
   <div id="steps"><button data-g="1"><b>1</b>絵をかく</button><button data-g="2"><b>2</b>目や耳をつける</button><button data-g="3"><b>3</b>わたを入れる</button><p>くっつける物をかく</p></div>
   <div id="draw" class="scr">
