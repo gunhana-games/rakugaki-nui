@@ -499,8 +499,20 @@ const NUI = (() => {
       dyeG.save(); dyeG.globalCompositeOperation = fill ? 'source-over' : 'destination-out'; dyeG.drawImage(tmp, (1 - b) * DW, 0); dyeG.restore(); dyeTex.needsUpdate = true; if (fill) me.dyed = true;
     };
     me.dyeClear = () => { if (!dyeCv) return; dyeG.clearRect(0, 0, DW * 2, DH); dyeTex.needsUpdate = true; me.dyed = false; };
+    // ---- 服を取っておく・ほかの子に着せる。体の大きさ（型紙の上の、体がある四角）に合わせて、のばして着せる ----
+    me.box = (() => { let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (p.sd[y * W + x] > 0.25) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return x1 > x0 ? [x0, y0, x1 + 1, y1 + 1] : [0, 0, W, H]; })();
+    me.outfit = () => ({ dye: me.dyed && dyeCv ? packDye() : '', felt: packFelt(), box: me.box.slice() });
+    me.wearOutfit = (o, done) => {
+      const [a0, b0, a1, b1] = o.box, [c0, d0, c1, d1] = me.box, sx = (c1 - c0) / (a1 - a0), sy = (d1 - d0) / (b1 - b0);
+      // 布の場所（100×110 ます）
+      const src = [new Uint8Array(FW * FH), new Uint8Array(FW * FH)]; if (o.felt) { const t = atob(o.felt); let j = 0; for (let i = 0; i < t.length; i += 2) for (let n = t.charCodeAt(i + 1); n--; j++) { const F = src[j / (FW * FH) | 0]; if (F) F[j % (FW * FH)] = Math.min(CLOTHS.length, t.charCodeAt(i)); } }
+      for (let b = 0; b < 2; b++) for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) { const X = ((x + 0.5) * 2 - c0) / sx + a0, Y = ((y + 0.5) * 2 - d0) / sy + b0, i = Math.floor(Y / 2) * FW + Math.floor(X / 2); felt[b][y * FW + x] = X >= 0 && Y >= 0 && X < W && Y < H ? src[b][i] : 0; }
+      if (o.felt) me.feltOn(); feltUp(); fixParts();
+      // 色と柄
+      me.dyeClear(); if (!o.dye) { if (done) done(); return; } me.dyeOn(); const im = new Image(); im.onload = () => { dyeG.clearRect(0, 0, DW * 2, DH); for (let b = 0; b < 2; b++) { dyeG.save(); dyeG.beginPath(); dyeG.rect(b * DW, 0, DW, DH); dyeG.clip(); dyeG.drawImage(im, b * DW + a0 * 2, b0 * 2, (a1 - a0) * 2, (b1 - b0) * 2, b * DW + c0 * 2, d0 * 2, (c1 - c0) * 2, (d1 - d0) * 2); dyeG.restore(); } dyeTex.needsUpdate = true; me.dyed = true; if (window.nuiWake) nuiWake(); if (done) done(); }; im.src = o.dye;
+    };
     const packDye = () => me.dyed && dyeCv ? (u2 => u2.startsWith('data:image/webp') ? u2 : dyeCv.toDataURL('image/png'))(dyeCv.toDataURL('image/webp', 0.9)) : '';
-    const unpackDye = t => { me.dyeClear(); if (!t) return; me.dyeOn(); me.dyed = true; const i = new Image(); i.onload = () => { dyeG.clearRect(0, 0, DW * 2, DH); dyeG.drawImage(i, 0, 0, DW * 2, DH); dyeTex.needsUpdate = true; }; i.src = t; };
+    const unpackDye = t => { me.dyeClear(); if (!t) return; me.dyeOn(); me.dyed = true; const i = new Image(); i.onload = () => { if (window.nuiWake) nuiWake(); dyeG.clearRect(0, 0, DW * 2, DH); dyeG.drawImage(i, 0, 0, DW * 2, DH); dyeTex.needsUpdate = true; }; i.src = t; };
     me.relAt = (b, x, y) => { const v = felt[b][Math.max(0, Math.min(FH - 1, y / 6 | 0)) * FW + Math.max(0, Math.min(FW - 1, x / 6 | 0))]; return v ? CLOTHS[v - 1].len / me.cloth.len : 1; };
     const packFelt = () => { if (!felt.some(F => F.some(v => v))) return ''; const o = []; for (const F of felt) for (let i = 0; i < F.length;) { let n = 1; while (n < 255 && i + n < F.length && F[i + n] === F[i]) n++; o.push(F[i], n); i += n; } return b64(o); };
     const unpackFelt = t => { felt.forEach(F => F.fill(0)); if (t) { const a = atob(t); let j = 0; for (let i = 0; i < a.length; i += 2) for (let n = a.charCodeAt(i + 1); n--; j++) { const F = felt[j / (FW * FH) | 0]; if (F) F[j % (FW * FH)] = Math.min(CLOTHS.length, a.charCodeAt(i)); } me.feltOn(); } feltUp(); };

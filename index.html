@@ -124,7 +124,9 @@
   #ds h3 { font: 13px "RnPop"; margin: 8px 0 5px; text-align: left; } #dgrid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; } #dgrid i, #d2 i { aspect-ratio: 1; border-radius: 7px; cursor: pointer; box-shadow: inset 0 0 0 1px #0002; } #dgrid i.on, #d2 i.on { outline: 3px solid #f2688a; outline-offset: 1px; }
   #dpat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } #dpat button { box-shadow: none; background: #f4e5da; border-radius: 11px; padding: 4px 2px; font-size: 11.5px; } #dpat button.on { background: #ffd0da; box-shadow: inset 0 0 0 2.5px #f2688a; } #dpat canvas { display: block; width: 100%; aspect-ratio: 2; border-radius: 6px; margin-bottom: 2px; }
   #d2 { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; } #ds .rw { margin-top: 12px; } #ds .rw button { height: 42px; }
-  #bgBtn { position: absolute; left: 10px; top: max(8px, env(safe-area-inset-top)); width: 58px; height: 48px; z-index: 3; } body.tilt #level2 { left: 74px; }
+  #bgBtn, #rollBtn2, #dressBtn { position: absolute; left: 10px; top: max(8px, env(safe-area-inset-top)); width: 58px; height: 48px; z-index: 3; } #rollBtn2 { left: 74px; } #dressBtn { left: 138px; } body.tilt #level2 { left: 202px; } #dressBtn.lock::after { top: -4px; right: -4px; }
+  body.dress #mtabs [data-m=wata] { display: none; }   /* 着せかえの時は、わたはさわらない */
+  #closetBtn { flex: 1.4; font-size: 12px; } #cl .rw .main { flex: 2.2; font-size: 15px; white-space: nowrap; letter-spacing: -.03em; } #cl .clTip { font-size: 12px; margin: 0 0 8px; color: #8a6a5a; } #clist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 46vh; overflow-y: auto; } #clist > div { position: relative; background: #f4e5da; border-radius: 12px; padding: 5px; cursor: pointer; } #clist canvas { display: block; width: 100%; aspect-ratio: 100 / 110; border-radius: 8px; background: #fffdf7; } #clist input { width: 100%; box-sizing: border-box; border: 0; background: transparent; font: 12px "RnPop"; text-align: center; padding: 3px 0 0; color: #5a3f38; } #clist .del { position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; padding: 0; border-radius: 99px; font-size: 13px; line-height: 26px; background: #fff; box-shadow: 0 1px 4px #0003; } #clist .del.ask { width: auto; padding: 0 8px; background: #e2474b; color: #fff; } #clist .none { grid-column: 1 / 4; text-align: center; font-size: 13px; padding: 18px 0; background: none; cursor: default; }
   #bglist { position: absolute; left: 8px; right: 8px; top: calc(max(8px, env(safe-area-inset-top)) + 54px); z-index: 3; display: none; gap: 6px; overflow-x: auto; padding: 6px; background: #fffaf2ee; border-radius: 14px; box-shadow: 0 6px 18px #4a2a1640; } #bglist.on { display: flex; }
   #bglist button { flex: 0 0 auto; width: 62px; padding: 3px 3px 4px; border-radius: 10px; box-shadow: none; background: #f4e5da; font-size: 10.5px; } #bglist button.on { background: #ffd0da; box-shadow: inset 0 0 0 2.5px #f2688a; } #bglist canvas { display: block; width: 56px; height: 74px; border-radius: 7px; margin-bottom: 2px; }
   #card { position: relative; width: 100%; background: #fff7c9; border-radius: 3px; padding: 10px 14px 10px; box-shadow: 0 8px 20px #5a2f3a45, inset 0 0 0 5px #fff7c9, inset 0 0 0 7px #f08ba2; font-family: "RnHand", "RnMaru", sans-serif; transform: rotate(-1deg) translateY(130%); transition: transform .42s cubic-bezier(.2, 1.35, .4, 1); -webkit-text-stroke: .55px currentColor; }
@@ -186,7 +188,7 @@
     <div id="sheet"><div><h2>どれをぬる？</h2><div id="slist"></div><button id="sheetX">とじる</button></div></div>
   </div>
   <div id="make" class="scr">
-    <div id="corner"><button id="spinBtn" class="tool" data-ic="spin">横にまわす</button><button id="tiltBtn" class="tool" data-ic="tilt">縦にまわす</button><button id="level1" class="tool level" data-ic="level">まっすぐ</button><i></i><button id="unstuff" class="tool" data-ic="undo">もどす</button></div>
+    <div id="corner"><button id="spinBtn" class="tool" data-ic="spin">横にまわす</button><button id="tiltBtn" class="tool" data-ic="tilt">縦にまわす</button><button id="rollBtn" class="tool" data-ic="roll">寝かせる</button><button id="level1" class="tool level" data-ic="level">まっすぐ</button><i></i><button id="unstuff" class="tool" data-ic="undo">もどす</button></div>
     <div style="flex:1;pointer-events:none"></div>
     <div id="stuffRow">
       <div id="how"><b></b></div>
@@ -195,7 +197,7 @@
         <div class="rw up" id="hows" data-for="wata"><button data-h="in" class="ib" data-ic="in">ふくらます</button><button data-h="out" class="ib" data-ic="out">へこます</button><button data-h="sharp" class="ib" data-ic="sharp">とがらす</button><button data-h="flat" class="ib" data-ic="flat">なめらかに</button></div>
         <div class="rw" id="cloths" data-for="nuno"></div>
         <div class="rw" id="ways" data-for="nuno"><button data-w="wear">ぜんぶ変える</button><button data-w="cloth">なぞった所だけ</button><button data-w="dye">服をかく</button></div>
-        <div class="rw" id="dyeRow" data-for="dye"><button id="dyeBtn"><canvas width="92" height="48"></canvas>服の色と柄</button><button id="dyeOff">けす</button></div>
+        <div class="rw" id="dyeRow" data-for="dye"><button id="dyeBtn"><canvas width="92" height="48"></canvas>服の色と柄</button><button id="dyeOff">けす</button><button id="closetBtn">クローゼット</button></div>
         <div class="rw" id="edges" data-for="nuno wearonly"><span>ふちの線</span><button data-e="keep">のこす</button><button data-e="cut">けす</button></div>
         <div class="rw up" id="sizes" data-for="wata brush dye"><span>広さ</span><button data-z="3" class="ib"><div class="dot" data-ic="thin"></div>線</button><button data-z="0" class="ib"><div class="dot"><i style="width:7px;height:7px"></i></div>小</button><button data-z="1" class="ib"><div class="dot"><i style="width:14px;height:14px"></i></div>中</button><button data-z="2" class="ib"><div class="dot"><i style="width:22px;height:22px"></i></div>大</button><button data-z="4" class="ib"><div class="dot" data-ic="whole"></div>全体</button></div>
         <div class="rw" id="twins" data-for="wata brush dye"><button id="symBtn" class="ib sw">左右おなじ</button><button id="bothBtn" class="ib sw">表とうらおなじ</button></div>
@@ -204,7 +206,7 @@
       <div class="foot"><button id="backBtn">もどる</button><button id="doneBtn" class="main">できた！</button></div>
     </div>
   </div>
-  <div id="shop" class="scr"><button id="bgBtn" class="tool" data-ic="photo">背景</button><button id="level2" class="tool level" data-ic="level">まっすぐ</button><div id="bglist"></div><div id="shopGap"></div>
+  <div id="shop" class="scr"><button id="bgBtn" class="tool" data-ic="photo">背景</button><button id="rollBtn2" class="tool" data-ic="roll">寝かせる</button><button id="dressBtn" class="tool" data-ic="dress">着せかえ</button><button id="level2" class="tool level" data-ic="level">まっすぐ</button><div id="bglist"></div><div id="shopGap"></div>
     <div id="card"><canvas id="orig" width="200" height="220"></canvas><div class="top"><input id="name" maxlength="14" spellcheck="false" autocomplete="off" aria-label="ぬいぐるみの名前"><div id="price"></div></div><label id="lineBox"><span>ひとこと<i id="canWrite">名前もひとことも、押すと書けるよ</i></span><textarea id="line" rows="2" maxlength="40" spellcheck="false" autocomplete="off"></textarea></label></div>
     <div id="after">
       <div id="btns"><button id="again" class="main">もう1つ作る</button><button id="save">画像を保存</button><button id="share">Xでシェア</button><button id="toShelf2">たな</button></div>
@@ -214,6 +216,7 @@
     </div>
   </div>
   <div id="shelf" class="scr"><h2>わたしのたな</h2><div id="rack"></div><div class="row"><button id="shelfNew" class="main">描く</button><button id="shelfBack">もどる</button></div></div>
+  <div id="cl" class="sheet"><div><h2>クローゼット</h2><p class="clTip">押すと、その服を着せます。形がちがう子にも、体の大きさに合わせて着せます</p><div id="clist"></div><div class="rw"><button id="clPut" class="main">いまの服をしまう</button><button id="clX">とじる</button></div></div></div>
   <div id="ds" class="sheet"><div><h2>服の色と柄</h2><h3>色</h3><div id="dgrid"></div><h3>柄</h3><div id="dpat"></div><h3>柄の色</h3><div id="d2"></div><div class="rw"><button id="dsX" class="main">これでOK</button></div></div></div>
   <div id="cs" class="sheet"><div><h2>ほかの色</h2><div id="cgrid"></div><div class="rw"><button id="csPick">絵から色をとる</button><label>自分で作る<input type="color" id="csOwn"></label><button id="csX">とじる</button></div></div></div>
   <button id="mute" aria-label="音"></button>
@@ -222,14 +225,14 @@
 <div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
 
 <script src="three.min.js?v=2"></script>
-<script src="scenes.js?v=36"></script>
-<script src="nurie.js?v=36"></script>
-<script src="font.js?v=36"></script>
-<script src="audio.js?v=36"></script>
-<script src="tex.js?v=36"></script>
-<script src="cloth.js?v=36"></script>
-<script src="nui.js?v=36"></script>
-<script src="kiri.js?v=36"></script>
+<script src="scenes.js?v=37"></script>
+<script src="nurie.js?v=37"></script>
+<script src="font.js?v=37"></script>
+<script src="audio.js?v=37"></script>
+<script src="tex.js?v=37"></script>
+<script src="cloth.js?v=37"></script>
+<script src="nui.js?v=37"></script>
+<script src="kiri.js?v=37"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -289,7 +292,7 @@ const pg = () => G2[D.side];
 const svgL = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3f38" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
   pen: svgL('<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>'), thin: svgL('<path d="M4 17C8 5 12 20 20 7"/>', 1.8), undo: svgL('<path d="M4 9h10a5.500 5.500 0 0 1 0 11H8"/><path d="M8 4L3.500 9 8 14"/>'), trash: svgL('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', 2),
-  flip: svgL('<path d="M12 3v18" stroke-dasharray="2.500 3"/><path d="M8.500 6H4v12h4.500M15.500 6H20v12h-4.500"/>'), copy: svgL('<rect x="4" y="4" width="11" height="12" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V9"/>'), book: svgL('<circle cx="6.500" cy="6.500" r="2.500"/><circle cx="17.500" cy="6.500" r="2.500"/><circle cx="12" cy="13" r="8" fill="#ffd0da"/><path d="M9.200 12v.4M14.800 12v.4M10.500 16q1.500 1.200 3 0"/>', 1.9), spin: svgL('<path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20.500 3v4.500H16"/>'), tilt: svgL('<path d="M18.500 4v4.500h-4.500"/><path d="M18 8.300A8 8 0 1 0 20 13"/><path d="M12 8.500v7M9.500 13l2.500 2.500 2.500-2.500"/>'), level: svgL('<path d="M12 4v13M7.500 8.500L12 4l4.500 4.500M5 20.500h14"/>'), photo: svgL('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.600"/>'),
+  flip: svgL('<path d="M12 3v18" stroke-dasharray="2.500 3"/><path d="M8.500 6H4v12h4.500M15.500 6H20v12h-4.500"/>'), copy: svgL('<rect x="4" y="4" width="11" height="12" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V9"/>'), book: svgL('<circle cx="6.500" cy="6.500" r="2.500"/><circle cx="17.500" cy="6.500" r="2.500"/><circle cx="12" cy="13" r="8" fill="#ffd0da"/><path d="M9.200 12v.4M14.800 12v.4M10.500 16q1.500 1.200 3 0"/>', 1.9), spin: svgL('<path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20.500 3v4.500H16"/>'), dress: svgL('<path d="M9 3.500L4 6.500l1.800 4L8 9.500V20.500h8V9.500l2.200 1L20 6.500l-5-3a3 3 0 0 1-6 0z"/>'), roll: svgL('<path d="M2 21h20"/><rect x="3" y="8" width="5.500" height="12" rx="2.750" stroke-dasharray="2 2"/><rect x="11" y="14.500" width="11" height="5.500" rx="2.750"/><path d="M6 5.500Q12 2 17 10"/><path d="M17.500 6.500L17 10l-3.300-1"/>'), tilt: svgL('<path d="M18.500 4v4.500h-4.500"/><path d="M18 8.300A8 8 0 1 0 20 13"/><path d="M12 8.500v7M9.500 13l2.500 2.500 2.500-2.500"/>'), level: svgL('<path d="M12 4v13M7.500 8.500L12 4l4.500 4.500M5 20.500h14"/>'), photo: svgL('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.600"/>'),
   tap: svgL('<path d="M9 12V5.500a1.700 1.700 0 0 1 3.400 0V11l5 1.200a2.200 2.200 0 0 1 1.700 2.500L18.300 20h-7L6.500 14.500a1.600 1.600 0 0 1 2.500-1.800z"/>', 2), same: '<svg viewBox="0 0 24 24" stroke="#5a3f38" stroke-width="1.8"><circle cx="7.500" cy="7.500" r="4" fill="#f2688a"/><circle cx="17" cy="11" r="3" fill="#f2688a"/><circle cx="9.500" cy="17.500" r="3.500" fill="#f2688a"/></svg>', loop: svgL('<path d="M12 4c6 0 9 3 8.500 7.500S16 20 11 20 3.500 16 4 11.500 7 4 12 4z" stroke-dasharray="3.500 3.500"/>'),
   zoom: svgL('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 7.800v5.400M7.800 10.500h5.400"/>'), zout: svgL('<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M7.800 10.500h5.400"/>'),
   in: svgL('<path d="M3 19h3c0-13 12-13 12 0h3"/><path d="M12 15V6M9 8.500l3-3 3 3"/>', 2), out: svgL('<path d="M3 8h3c0 13 12 13 12 0h3"/><path d="M12 3v9M9 9.500l3 3 3-3"/>', 2), sharp: svgL('<path d="M3 19h4c3 0 4-6 5-14 1 8 2 14 5 14h4"/>'), flat: svgL('<path d="M3 17h18"/><path d="M3 11q1.500-4 3 0t3 0 3 0 3 0 3 0 3 0" stroke-width="1.500"/>'), whole: svgL('<circle cx="12" cy="12" r="9" fill="#5a3f38"/><path d="M12 7.500v9M7.500 12h9" stroke="#fff"/>', 2),
@@ -319,11 +322,11 @@ function drawLocks() {
   document.querySelectorAll('#slist button').forEach((b, i) => b.classList.toggle('lock', locked(NURIE[i])));
   document.querySelectorAll('#cloths button').forEach((b, i) => b.classList.toggle('lock', locked(CLOTHS[i])));
   document.querySelector('#ways [data-w=dye]').classList.toggle('lock', locked({ m: 2 }));
-  document.querySelectorAll('#bglist button').forEach((b, i) => b.classList.toggle('lock', locked(BGS[i])));
+  document.querySelectorAll('#bglist button').forEach((b, i) => b.classList.toggle('lock', locked(BGS[i]))); $('dressBtn').classList.toggle('lock', locked({ m: 2 }));
 }
 addEventListener('gh-member', () => { drawLocks(); if (S.scr === 'shop') { if (locked(BGS.find(b => b.id === S.bg))) setBg('shop'); S.card = null; } });
 // 追加の布は、遊び始めてから読みこむ
-let cloth2 = null; function needCloth2() { return cloth2 = cloth2 || new Promise(ok => { const e = document.createElement('script'); e.src = 'cloth2.js?v=1'; e.onload = () => { document.querySelectorAll('#cloths i').forEach((i, k) => { i.style.backgroundImage = `url(${CLOTH_TEX[CLOTHS[k].id] || ''})`; }); if (S.nui) S.nui.wear(S.nui.cloth); ok(); }; e.onerror = ok; document.head.append(e); }); }
+let cloth2 = null; function needCloth2() { return cloth2 = cloth2 || new Promise(ok => { const e = document.createElement('script'); e.src = 'cloth2.js?v=1'; e.onload = () => { wake(); document.querySelectorAll('#cloths i').forEach((i, k) => { i.style.backgroundImage = `url(${CLOTH_TEX[CLOTHS[k].id] || ''})`; }); if (S.nui) S.nui.wear(S.nui.cloth); ok(); }; e.onerror = ok; document.head.append(e); }); }
 // 縫いつける部品の、新しい1つ分の数値
 const nuno = (k, x, y, c) => ({ id: 'nuno', x, y, s: k.size, l: k.l, k: k.k, f: k.f, t: k.t || 0, z: k.z || 0, b: 0, r: x < AW / 2 ? k.r : -k.r, m: 0, c, c2: mixHex(c, '#fff3dc', 0.72) });
 const tmpC = NUI.mk(AW, AH), tmp = tmpC.getContext('2d');
@@ -655,7 +658,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { fin
 // パソコンは、ホイールで
 $('work').addEventListener('wheel', e => { e.preventDefault(); if (st || S.scr !== 'draw') return; const p = inPaper({ x: e.clientX, y: e.clientY }), z = D.zoom || { s: 1, x: 0, y: 0 }, u = (p.x - z.x) / z.s, v = (p.y - z.y) / z.s, s = clamp(z.s * Math.exp(-clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.01 : 0.0022)), 1, CFG.zoomMax), had = !!D.zoom; view(s, p.x - u * s, p.y - v * s); D.aim = false; if (had !== !!D.zoom) ui(); else drawOv(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
-document.addEventListener('touchmove', e => { if (!e.target.closest('#rack,#sheet,#knobs')) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (e.target.id !== 'viewImg') e.preventDefault(); });
+document.addEventListener('touchmove', e => { if (!e.target.closest('#rack,#sheet,#knobs,#shop,.sheet,#plist,#cloths,#bglist')) e.preventDefault(); /* 送って見る所だけは、指で動かせるように */ }, { passive: false }); document.addEventListener('dblclick', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (e.target.id !== 'viewImg') e.preventDefault(); });
 
 /* ==== 立体の部屋 ==== */
 const R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true });
@@ -696,10 +699,10 @@ function planStitches(n) {
   stitchList.forEach((t, i) => { const p = t.s[vote >= 0 ? 0 : 1]; t.x = p[0]; t.y = p[1]; m.compose(new THREE.Vector3(p[0], p[1], 0.03), t.qt, one); stitch.setMatrixAt(i, m); }); stitch.instanceMatrix.needsUpdate = true; stitch.count = 0;
 }
 
-const C = { x: 0, y: 1, d: 6, tx: 0, ty: 1, td: 6, up: 0.3, tup: 0.3 }, turn = { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0 }, sq = { v: 1, s: 0 }, lean = { v: 0, s: 0 }, poke = { v: 0, s: 0, on: false }, body = { y: 0, v: 0, air: false };
+const C = { x: 0, y: 1, d: 6, tx: 0, ty: 1, td: 6, up: 0.3, tup: 0.3 }, turn = { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0, z: 0, hz: 0 }, sq = { v: 1, s: 0 }, lean = { v: 0, s: 0 }, poke = { v: 0, s: 0, on: false }, body = { y: 0, v: 0, air: false };
 let vw = 1, vh = 1, quality = 1;
 function resize() {
-  const r = $('app').getBoundingClientRect(), pr = Math.min(devicePixelRatio || 1, 2) * quality;
+  const r = $('app').getBoundingClientRect(), pr = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2) * quality;   // スマホは少し下げる（毛の見た目はほぼ同じ）
   if (r.width !== vw || r.height !== vh || pr !== R.getPixelRatio()) { vw = r.width; vh = r.height; R.setPixelRatio(pr); R.setSize(vw, vh, false); } cam.aspect = vw / vh; cam.updateProjectionMatrix();
   const b = $('paperBox').getBoundingClientRect(), w = Math.min(b.width, b.height * AW / AH); if (w > 0) { $('paper').style.width = w + 'px'; $('paper').style.height = w * AH / AW + 'px'; } if (S.scr !== 'draw') frame();
 }
@@ -725,7 +728,7 @@ function placeBg() {
 }
 function setBg(id) {
   const b = BGS.find(v => v.id === id); if (!b || locked(b)) id = 'shop'; S.bg = id; try { localStorage.setItem('nui-bg', id); } catch (e) {} S.card = null; bgLast = '';
-  const on = id !== 'shop'; document.body.classList.toggle('bgon', on); shop.visible = past.visible = !on && (S.scr === 'shop' || S.scr === 'title'); catcher.visible = on && S.scr === 'shop'; if (on) needBgs().then(() => { bgLast = ''; if (S.bg === id) placeBg(); }); drawBgList();
+  const on = id !== 'shop'; document.body.classList.toggle('bgon', on); shop.visible = past.visible = !on && (S.scr === 'shop' || S.scr === 'title'); catcher.visible = on && S.scr === 'shop'; if (on) needBgs().then(() => { bgLast = ''; wake(); if (S.bg === id) placeBg(); }); drawBgList();
 }
 function drawBgList() {
   const l = $('bglist'); if (!l.children.length) l.innerHTML = BGS.map(b => `<button data-id="${b.id}"><canvas width="112" height="148"></canvas>${b.name}</button>`).join('');
@@ -736,10 +739,10 @@ function drawBgList() {
 $('bgBtn').onclick = () => { const l = $('bglist'), on = !l.classList.contains('on'); l.classList.toggle('on', on); sfx('pick', 0.8); drawBgList(); if (on) needBgs().then(drawBgList); };
 $('bglist').onclick = e => { const b = e.target.closest('button'); if (!b) return; const v = BGS.find(x => x.id === b.dataset.id); if (locked(v)) return lockNote(); $('msg').textContent = ''; setBg(v.id); sfx('part', 0.7); };
 function clearNui() { if (S.nui) { S.nui.dispose(); S.nui = null; } stitch.count = 0; stitchList = []; for (const b of bits) b.o.removeFromParent(); bits.length = 0; }
-function setNui(n) { clearNui(); S.nui = n; sc.add(n.group); Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0 }); Object.assign(sq, { v: 1, s: 0 }); Object.assign(lean, { v: 0, s: 0 }); Object.assign(poke, { v: 0, s: 0, on: false }); Object.assign(body, { y: 0, v: 0, air: false }); }
+function setNui(n) { clearNui(); S.nui = n; sc.add(n.group); Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0, z: 0, hz: 0 }); Object.assign(sq, { v: 1, s: 0 }); Object.assign(lean, { v: 0, s: 0 }); Object.assign(poke, { v: 0, s: 0, on: false }); Object.assign(body, { y: 0, v: 0, air: false }); }
 
 function go(s) {
-  S.scr = s; document.body.dataset.s = s; document.body.classList.remove('stuff', 'carded'); shop.visible = past.visible = s === 'shop' || s === 'title'; desk.visible = s === 'make'; if (s === 'shop') { setBg(S.bg); $('shop').scrollTop = 0; } else { catcher.visible = false; $('bglist').classList.remove('on'); } $('gl').style.visibility = s === 'draw' || s === 'shelf' ? 'hidden' : 'visible'; S.t = 0; $('msg').textContent = '';
+  S.scr = s; document.body.dataset.s = s; document.body.classList.remove('stuff', 'carded', 'dress'); shop.visible = past.visible = s === 'shop' || s === 'title'; desk.visible = s === 'make'; if (s === 'shop') { setBg(S.bg); $('shop').scrollTop = 0; } else { catcher.visible = false; $('bglist').classList.remove('on'); } $('gl').style.visibility = s === 'draw' || s === 'shelf' ? 'hidden' : 'visible'; S.t = 0; $('msg').textContent = '';
   bgm(); drawSteps(); if (s === 'draw') { ui(); requestAnimationFrame(resize); } else if (s !== 'shelf') frame(true);
 }
 
@@ -824,9 +827,11 @@ function spotsOn(h) {   // 鼻の部品の近くは、鼻の真下に
   const r = sizeOf(), mx = S.nui.shape.mirrorX(h.x), a = { x: h.x, y: h.y, b: h.b, r }; for (const p of PAGE[h.b].parts) if (p.id === 'nose' && T.size < 3 && Math.hypot((h.b ? AW - p.x : p.x) / 3 - h.x, p.y / 3 - h.y) < Math.max(r * 0.7, p.s / 6)) { a.x = (h.b ? AW - p.x : p.x) / 3; a.y = p.y / 3; return [a]; }
   if (!T.sym) return [a]; if (Math.abs(mx - h.x) < r * 0.9) { a.x = (mx + h.x) / 2; return [a]; } return [a, { ...a, x: mx }]; }
 $('spinBtn').onclick = () => { turn.home += Math.PI / 2; turn.v = 0; sfx('btn', 0.6); tellSpin(); }; $('tiltBtn').onclick = () => { turn.hx += Math.PI / 2; turn.vx = 0; sfx('btn', 0.6); tellSpin(); };
+// 寝かせる：押すたびに 90度ずつ横にたおす（右・さかさ・左・もとどおり）。二本指をひねっても、たおせる
+for (const k of ['rollBtn', 'rollBtn2']) $(k).onclick = () => { turn.hz = Math.round(turn.hz / (Math.PI / 2) + 1) * (Math.PI / 2); sfx('btn', 0.6); if (S.scr === 'make') tellSpin(); S.card = null; };
 function tellSpin() { $('how').firstChild.textContent = matchMedia('(pointer: coarse)').matches ? '二本指でなぞっても、回せるよ' : '何もない所を引いても、回せるよ'; }
 // まっすぐ：近いほうへ回って、正面を向いて立つ
-for (const k of ['level1', 'level2']) $(k).onclick = () => { const T2 = Math.PI * 2; turn.hx = Math.round(turn.x / T2) * T2; turn.home = Math.round(turn.y / T2) * T2; turn.v = turn.vx = 0; sfx('btn', 0.6); };
+for (const k of ['level1', 'level2']) $(k).onclick = () => { const T2 = Math.PI * 2; turn.hx = Math.round(turn.x / T2) * T2; turn.home = Math.round(turn.y / T2) * T2; turn.hz = Math.round(turn.z / T2) * T2; turn.v = turn.vx = 0; sfx('btn', 0.6); };
 // 指の動きで回す。はじめの向き（横か縦）だけに回り、大きくそれたら両方に回る
 function rotate(g, dx, dy) {
   g.ax = (g.ax || 0) + dx; g.ay = (g.ay || 0) + dy; const X = Math.abs(g.ax), Y = Math.abs(g.ay); if (!g.way && Math.max(X, Y) > 6) g.way = X > Y * 1.6 ? 'x' : Y > X * 1.6 ? 'y' : 'xy'; if (g.way === 'x' && Y > 36 || g.way === 'y' && X > 36) g.way = 'xy'; if (!g.way) return;
@@ -835,11 +840,16 @@ function rotate(g, dx, dy) {
 // 指を止めてから離した時は、そこで止まる。はらった時だけ、少し回り続ける
 function letGo() { if (performance.now() - (turn.at || 0) > 60) turn.v = turn.vx = 0; turn.v = clamp(turn.v, -9, 9); turn.vx = clamp(turn.vx, -5, 5); }
 // 立っている時のまん中を軸にして回す。お店では、棚の上をころがるように高さを合わせる
-function pose(n, y, x, z, low) {
+const poseM = new THREE.Matrix4(), poseV = new THREE.Vector3();
+function lowest(n, e) { const a = n.geo && n.geo.attributes.position; if (!a) return -n.low; const k = n.u.uShrink.value, f = n.u.uPuff.value; let m = Infinity; for (let i = 0; i < a.count; i += 5) { const y = (e[1] * a.getX(i) + e[5] * a.getY(i)) * k + e[9] * a.getZ(i) * f; if (y < m) m = y; } return m; }
+function pose(n, y, x, z, low, roll = 0) {
   // 軸を合わせ直すのは、立っている時だけ。傾けたまま部品を動かしても、体はずれない
-  const k = Math.cos(x) < 0.98 && S.hh ? 0 : S.axis !== n ? 1 : 0.15; S.axis = n; S.cy = lerp(S.cy || 0, n.h / 2 - n.low, k); S.hh = lerp(S.hh || 0, n.h, k);
-  const c = Math.cos(x), q = Math.sin(x), cy = S.cy, dep = Math.hypot(Math.cos(y) * (n.front + n.back * S.puff) / 2, Math.sin(y) * n.w / 2), E = Math.hypot(c * S.hh / 2, q * dep); S.tall = E * 2; S.deep = Math.abs(q) * n.h / 2;
-  n.group.rotation.set(x, y, 0); n.group.position.set(0, body.y + low + cy * (1 - c) + (S.scr === 'shop' ? E - S.hh / 2 : 0), z - cy * q);
+  const k = (Math.cos(x) < 0.98 || Math.cos(roll) < 0.98) && S.hh ? 0 : S.axis !== n ? 1 : 0.15; S.axis = n; S.cy = lerp(S.cy || 0, n.h / 2 - n.low, k); S.hh = lerp(S.hh || 0, n.h, k);
+  // roll：自分の正面の軸のまわりに寝かせる（横に寝ている姿）。そのあと横にまわすと、寝たままテーブルの上で回る
+  const cy = S.cy, D = (n.front + n.back * S.puff) / 2; n.group.rotation.set(x, y, roll); poseM.makeRotationFromEuler(n.group.rotation); const e = poseM.elements, ext = i => Math.hypot(e[i] * n.w / 2, e[i + 4] * S.hh / 2, e[i + 8] * D);
+  const E = ext(1); S.tall = E * 2; S.wide = ext(0) * 2; S.deep = Math.abs(Math.sin(x)) * n.h / 2; poseV.set(0, cy, 0).applyMatrix4(poseM);
+  // お店では、いちばん下の所が棚にのるように（形をそのまま見るので、どんな向きでも浮かない・しずまない）
+  n.group.position.set(-poseV.x, S.scr === 'shop' ? body.y - lowest(n, e) : body.y + low + cy - poseV.y, z - poseV.z);
 }
 const partsNow = () => JSON.stringify([PAGE[0].parts, PAGE[1].parts]);
 function keepMake() { S.past.push({ e: S.edge, puff: S.puff, g: S.nui.pack(), q: partsNow(), c: S.cloth }); if (S.past.length > 30) S.past.shift(); drawStuff(); }
@@ -906,11 +916,11 @@ function makeItem() {
 // 目の部品がなくても、ペンで顔を描いていることがある（中ほどに小さな別の色があれば、顔とみなす）
 function hasFace() { const n = S.nui; return n.traits.colors > 1 || n.traits.dark > 0; }
 function toShop() {
-  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; S.item = makeItem(); S.saved = false; S.roll = 1; go('shop'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
-  body.y = 1.5; body.v = 0; body.air = true; Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0 }); sfx('shop', 0.7);
+  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; if (S.dress) { const it = S.dress; S.dress = null; Object.assign(it, { gain: n.pack(), cloth: S.cloth, edge: S.edge, puff: S.puff, parts: JSON.parse(JSON.stringify(PAGE[0].parts)), partsB: JSON.parse(JSON.stringify(PAGE[1].parts)), thumb: null }); S.item = it; S.roll = 0; } else { S.item = makeItem(); S.roll = 1; } S.saved = false;   /* 着せかえの時は、同じ子を上書きする */ go('shop'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
+  body.y = 1.5; body.v = 0; body.air = true; Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0, z: turn.hz }); sfx('shop', 0.7);   /* 寝かせた姿は、お店でもそのまま */
 }
 function fillCard() {
-  const it = S.item, idea = it.idea || {}; needKanji().then(() => NUI.setTag(S.item && S.item.name)); for (const k of ['name', 'line']) { $(k).value = it[k] === idea[k] ? '' : it[k]; $(k).placeholder = idea[k] || WORDS.blank[k]; } $('price').textContent = priceOf(it); $('price').className = priceSize(it); $('canWrite').className = $('name').value || $('line').value ? 'off' : '';
+  const it = S.item, idea = it.idea || {}; needKanji().then(() => { NUI.setTag(S.item && S.item.name); wake(); }); for (const k of ['name', 'line']) { $(k).value = it[k] === idea[k] ? '' : it[k]; $(k).placeholder = idea[k] || WORDS.blank[k]; } $('price').textContent = priceOf(it); $('price').className = priceSize(it); $('canWrite').className = $('name').value || $('line').value ? 'off' : '';
   const c = $('orig').getContext('2d'); c.clearRect(0, 0, 200, 220); $('orig').style.background = it.paper || ''; const im = new Image(); im.onload = () => { c.drawImage(im, 0, 0, 200, 220); c.save(); c.scale(1 / 3, 1 / 3); drawUnder(c, it.parts); c.restore(); }; im.src = it.art;
 }
 // 名前とひとこと。変換中の Enter では閉じない。空にしたら、うすい字の言葉にもどる
@@ -961,12 +971,43 @@ async function revive(it) {
   setNui(n); n.unpack(it.gain); S.item = it; S.card = null; S.puff = S.shown = it.puff; n.puff(it.puff); go('shop'); S.phase = 'drop'; fillCard(); frame(true); putPast(); body.y = 1.2; body.v = 0; body.air = true; sfx('btn', 0.6);
 }
 
+/* ---- 着せかえ（月1,100円から）：お店や棚の子の、服だけを作り直す。もどすと同じ子が上書きされる ---- */
+function toDress() {
+  if (locked({ m: 2 })) return lockNote(); const n = S.nui; if (!n || S.phase === 'drop') return; saveItem(); S.dress = S.item; $('bglist').classList.remove('on');
+  go('make'); document.body.classList.add('stuff', 'dress'); S.phase = 'stuff'; S.t = 2; S.past = []; S.hold = null; S.vPuff = 0; S.shown = S.puff; body.y = 0; body.v = 0; body.air = false; n.parts.forEach(p => { p.o.visible = true; }); n.puff(S.puff); setHow('dye'); sfx('btn', 0.7);
+}
+$('dressBtn').onclick = toDress;
+// クローゼット：作った服（色・柄と、布の場所）を取っておいて、ほかの子にも着せる
+let closet = []; try { closet = JSON.parse(localStorage.getItem('nui-closet') || '[]'); } catch (e) {}
+function saveCloset() { for (let k = 0; k < 20; k++) { try { localStorage.setItem('nui-closet', JSON.stringify(closet)); return true; } catch (e) { if (!closet.length) return false; closet.pop(); } } return false; }
+function closetThumb(o, c) {
+  const g = c.getContext('2d'); g.clearRect(0, 0, 100, 110); g.globalAlpha = 0.45; g.drawImage(o.art ? o.artIm : art, 0, 0, 100, 110); g.globalAlpha = 1;
+  if (o.dye) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, 400, 440, 0, 0, 100, 110); im.src = o.dye; }
+}
+function drawCloset() {
+  const l = $('clist'); l.innerHTML = closet.length ? closet.map((o, i) => `<div data-i="${i}"><canvas width="100" height="110"></canvas><input value="" maxlength="10" aria-label="服の名前"><button class="del">×</button></div>`).join('') : '<p class="none">まだ、しまった服はありません。<br>服をかいたら「いまの服をしまう」</p>';
+  l.querySelectorAll('[data-i]').forEach(e => { const o = closet[+e.dataset.i], inp = e.querySelector('input'); inp.value = o.name; const im = new Image(); im.onload = () => { o.artIm = im; closetThumb({ ...o, art: 1, artIm: im }, e.querySelector('canvas')); }; im.src = o.art; });
+}
+$('closetBtn').onclick = () => { drawCloset(); $('cl').classList.add('on'); sfx('pick', 0.8); };
+$('clX').onclick = () => { $('cl').classList.remove('on'); sfx('btn', 0.6); }; $('cl').onclick = e => { if (e.target === $('cl')) $('cl').classList.remove('on'); };
+$('clPut').onclick = () => {
+  const n = S.nui; if (!n) return; const o = n.outfit(); if (!o.dye && !o.felt) { $('cl').querySelector('.clTip').textContent = 'まだ服がありません。ぬいぐるみの上をなぞって、服をかいてね'; sfx('undo', 0.5); return; }
+  const a = NUI.mk(100, 110); a.getContext('2d').drawImage(art, 0, 0, 100, 110); closet.unshift({ id: Date.now(), name: '服 ' + (closet.reduce((m, c) => Math.max(m, +(c.name.match(/^服 (\d+)$/) || [0, 0])[1]), 0) + 1), ...o, art: a.toDataURL('image/png') }); closet = closet.slice(0, 24);
+  if (!saveCloset()) $('cl').querySelector('.clTip').textContent = 'いっぱいで、しまえませんでした。いらない服を消してね'; drawCloset(); sfx('part', 0.8);
+};
+$('clist').addEventListener('input', e => { const d = e.target.closest('[data-i]'); if (!d) return; closet[+d.dataset.i].name = e.target.value.trim() || '服'; saveCloset(); });
+$('clist').onclick = e => {
+  const d = e.target.closest('[data-i]'); if (!d || e.target.tagName === 'INPUT') return; const i = +d.dataset.i;
+  if (e.target.classList.contains('del')) { if (!e.target.classList.contains('ask')) { e.target.classList.add('ask'); e.target.textContent = '消す？'; return; } closet.splice(i, 1); saveCloset(); drawCloset(); sfx('undo', 0.6); return; }
+  const n = S.nui; if (!n || S.phase !== 'stuff') return; keepMake(); n.wearOutfit(closet[i], () => { S.card = null; }); $('cl').classList.remove('on'); sfx('part', 0.9); $('how').firstChild.textContent = '「' + closet[i].name + '」を着せたよ。なぞると、さらに直せる';
+};
+
 /* ---- さわる・まわす ---- */
 const ray = new THREE.Raycaster(); let drag = null, spin2 = null; const hands = new Map();
 // 二本指は、ぬいぐるみの上からでも回せる。1本目でしかけていた事はやめる
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.target === $('gl')) { hands.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (hands.size === 2 && S.nui && (S.phase === 'stuff' || S.scr === 'shop')) { if (drag && drag.wait) { clearTimeout(drag.wait); drag.wait = 0; } holdOff(); if (drag && drag.pull && drag.on) { if (drag.pull.soft) frame(); else remake(); } poke.on = false; drag = { id: -1 }; spin2 = { at: null }; e.stopPropagation(); } } }, true);
-addEventListener('pointermove', e => { const h = hands.get(e.pointerId); if (!h) return; h.x = e.clientX; h.y = e.clientY; if (!spin2 || hands.size < 2) return; const l = [...hands.values()], m = { x: (l[0].x + l[1].x) / 2, y: (l[0].y + l[1].y) / 2 }, a = spin2.at; spin2.at = m; if (a) rotate(spin2, m.x - a.x, m.y - a.y); });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (hands.delete(e.pointerId) && spin2) { spin2.at = null; if (!hands.size) { spin2 = null; drag = null; letGo(); } } });
+addEventListener('pointermove', e => { const h = hands.get(e.pointerId); if (!h) return; h.x = e.clientX; h.y = e.clientY; if (!spin2 || hands.size < 2) return; const l = [...hands.values()], m = { x: (l[0].x + l[1].x) / 2, y: (l[0].y + l[1].y) / 2 }, a = spin2.at, an = Math.atan2(l[1].y - l[0].y, l[1].x - l[0].x); spin2.at = m; if (a) { rotate(spin2, m.x - a.x, m.y - a.y); let da = an - spin2.an; da -= Math.round(da / (Math.PI * 2)) * Math.PI * 2; spin2.tw = (spin2.tw || 0) + da; if (Math.abs(spin2.tw) > 0.15 || spin2.twist) { spin2.twist = 1; turn.z -= da; turn.hz = turn.z; } } spin2.an = an; S.card = null; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (hands.delete(e.pointerId) && spin2) { spin2.at = null; spin2.an = undefined; if (!hands.size) { spin2 = null; drag = null; letGo(); } } });
 $('gl').addEventListener('pointerdown', e => {
   if (S.scr === 'title') { toDraw(true); return; } const n = S.nui; if (!n || S.phase === 'cut' || S.phase === 'sew' || S.phase === 'fill' || drag) return; try { $('gl').setPointerCapture(e.pointerId); } catch (x) {}
   if (S.scr === 'make' && T.how === 'part') { spot(e); const pt = hitPart(); D.sel = pt ? pt.t.q : null; n.sel = pt ? mates(pt.t.q) : null; n.mark(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, pull: pt && pt.t }; if (pt) { sfx('part', 0.6); sq.s += 0.35; } drawKnobs(); return; }
@@ -976,7 +1017,7 @@ $('gl').addEventListener('pointerdown', e => {
 $('gl').addEventListener('pointermove', e => { if (!drag && S.phase === 'stuff' && e.pointerType === 'mouse') { if (T.how === 'part') { spot(e); $('gl').style.cursor = hitPart() ? 'pointer' : 'grab'; return; } const h = T.how !== 'wear' && spot(e); S.nui.mark(h && T.size < 4 ? spots(h) : null); $('gl').style.cursor = h ? 'pointer' : 'grab'; return; } if (!drag || e.pointerId !== drag.id) return; if (drag.pull) { pull(e); return; } if (drag.fill) { const h = spot(e); if (S.hold) { if (h) Object.assign(S.hold, { part: undefined }, h); else S.hold.was = null; } return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy); if (drag.moved > 8) poke.on = false; rotate(drag, dx, dy); });
 // 見ている向きの面の上で、部品を動かす。横から見ている時に左右へ引くと、前後に動く
 function pull(e) {
-  const t = drag.pull, n = S.nui, dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on) { if (Math.hypot(dx, dy) < 5) return; drag.on = 1; keepMake(); } drag.x = e.clientX; drag.y = e.clientY;
+  const t = drag.pull, n = S.nui, rc = Math.cos(turn.z), rs = Math.sin(turn.z), ex = e.clientX - drag.x, ey = e.clientY - drag.y, dx = rc * ex - rs * ey, dy = rs * ex + rc * ey;   /* 寝かせた時は、指の向きを体の向きに直す */ if (!drag.on) { if (Math.hypot(ex, ey) < 5) return; drag.on = 1; keepMake(); } drag.x = e.clientX; drag.y = e.clientY;
   const k = 2 * Math.tan(cam.fov * Math.PI / 360) * (C.d - 0.4) / vh * 300 / n.shape.sc, c = Math.cos(turn.y), q = t.q, side = t.b ? -1 : 1; if (Math.abs(c) > 0.35) q.x = clamp(q.x + dx * k * Math.sign(c) * side, 2, AW - 2); else if (soft(q)) q.z = clamp((q.z || 0) + dx * Math.sign(Math.sin(turn.y)) * side * k / 267, -1.1, 1.1);
   const cx = Math.cos(turn.x), sx = Math.sin(turn.x); if (Math.abs(cx) > 0.35) q.y = clamp(q.y + dy * k * Math.sign(cx), 2, AH - 2); else if (soft(q) && Math.abs(c) > 0.35) q.z = clamp((q.z || 0) + dy * Math.sign(sx * c) * side * k / 267, -1.1, 1.1); for (const p of mates(q)) if (p !== q) { p.x = AW - q.x; p.y = q.y; if (soft(q)) p.z = q.z; } changed(q, 1);
 }
@@ -985,7 +1026,15 @@ for (const n of ['pointerup', 'pointercancel']) $('gl').addEventListener(n, e =>
 
 /* ---- 毎コマ ---- */
 const spring = (o, to, k, c, dt) => { o.s += ((to - o.v) * k - o.s * c) * dt; o.v += o.s * dt; };
-let prev = 0, slow = 0, seen = 0;
+let prev = 0, slow = 0, seen = 0, drew = true, poked = 0, still = 0, sway = 1; const sig = [];
+function wake() { poked = performance.now(); still = 0; } window.nuiWake = wake; THREE.DefaultLoadingManager.onProgress = wake;
+['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart', 'resize', 'input', 'click', 'change'].forEach(t => addEventListener(t, wake, { capture: true, passive: true }));
+function resting(now) {
+  const n = S.nui, v = [...cam.position.toArray(), ...cam.quaternion.toArray(), sq.v, sq.s, S.puff || 0, turn.y, turn.x, turn.z, S.scr.length, (S.phase || '').length, S.bg.length];
+  if (n) v.push(...n.group.position.toArray(), ...n.group.quaternion.toArray(), ...n.group.scale.toArray(), n.group.children.length);
+  let same = v.length === sig.length; for (let i = 0; i < v.length; i++) if (Math.abs((sig[i] || 0) - v[i]) > 1e-6) same = false; sig.length = 0; sig.push(...v); still = same ? still + 1 : 0;
+  return still > 30 && now - poked > 1500 && !S.hold && !drag && (S.scr === 'shop' || (S.scr === 'make' && S.phase === 'stuff'));
+}
 function step(dt) {
   if (S.freeze > 0) { S.freeze -= dt; return; } S.t += dt; const n = S.nui;
   C.d = lerp(C.d, C.td, 1 - Math.exp(-dt * 7)); C.y = lerp(C.y, C.ty, 1 - Math.exp(-dt * 7)); C.up = lerp(C.up, C.tup, 1 - Math.exp(-dt * 7));
@@ -1001,27 +1050,29 @@ function step(dt) {
   if (S.phase === 'show' && S.t > 0.45 && !document.body.classList.contains('carded')) { document.body.classList.add('carded'); sfx('tag', 0.8); if (S.roll) { rollPrice(); } if (!S.item.thumb) S.wantSave = 1; }
   if (S.wantSave && S.t > 1.1) { S.wantSave = 0; saveItem(); }
   spring(sq, 1, 190, 9, dt); sq.v = clamp(sq.v, 0.55, 1.4); if (S.phase !== 'title') spring(lean, 0, 120, 6, dt); lean.v = clamp(lean.v, -0.4, 0.4); spring(poke, poke.on ? 0.3 : 0, 260, poke.on ? 24 : 11, dt);
-  if (!drag) { turn.v *= Math.exp(-dt * 3.2); turn.y += turn.v * dt; if (Math.abs(turn.v) >= 0.4) turn.home = turn.y; if (S.phase !== 'title' && Math.abs(turn.v) < 0.4) { const h = turn.home + (S.scr === 'shop' && !calm ? Math.sin(S.t * 0.8) * 0.13 : 0); turn.y += (h - turn.y) * (1 - Math.exp(-dt * (S.scr === 'make' ? 7 : 4))); }
-    turn.vx *= Math.exp(-dt * 3.2); turn.x += turn.vx * dt; if (Math.abs(turn.vx) >= 0.4) turn.hx = turn.x; else turn.x += (turn.hx - turn.x) * (1 - Math.exp(-dt * 7)); }
-  document.body.classList.toggle('tilt', S.phase !== 'title' && (Math.cos(turn.x) < 0.985 || Math.cos(turn.y) < 0.9));
-  u.uSquash.value = sq.v; u.uLean.value = lean.v; u.uPokeAmt.value = poke.v; S.lowK = S.phase === 'cut' || S.phase === 'sew' ? 0 : Math.min(1, (S.lowK || 0) + dt * 5); pose(n, turn.y, turn.x, atZ, n.low * S.lowK); n.place(S.t);
+  if (!drag) { turn.v *= Math.exp(-dt * 3.2); turn.y += turn.v * dt; if (Math.abs(turn.v) >= 0.4) turn.home = turn.y; if (S.phase !== 'title' && Math.abs(turn.v) < 0.4) { sway += ((performance.now() - poked < 8000 ? 1 : 0) - sway) * (1 - Math.exp(-dt * 1.2)); if (sway < 0.002) sway = 0; const h = turn.home + (S.scr === 'shop' && !calm ? Math.sin(S.t * 0.8) * 0.13 * sway : 0);   /* 8秒さわらなければ、ゆれをゆっくり止めて休む */ turn.y += (h - turn.y) * (1 - Math.exp(-dt * (S.scr === 'make' ? 7 : 4))); }
+    turn.vx *= Math.exp(-dt * 3.2); turn.x += turn.vx * dt; if (Math.abs(turn.vx) >= 0.4) turn.hx = turn.x; else turn.x += (turn.hx - turn.x) * (1 - Math.exp(-dt * 7)); turn.z += (turn.hz - turn.z) * (1 - Math.exp(-dt * 8)); }
+  document.body.classList.toggle('tilt', S.phase !== 'title' && (Math.cos(turn.x) < 0.985 || Math.cos(turn.y) < 0.9 || Math.cos(turn.z) < 0.985));
+  u.uSquash.value = sq.v; u.uLean.value = lean.v; u.uPokeAmt.value = poke.v; S.lowK = S.phase === 'cut' || S.phase === 'sew' ? 0 : Math.min(1, (S.lowK || 0) + dt * 5); pose(n, turn.y, turn.x, atZ, n.low * S.lowK, turn.z); n.place(S.t);
   // 回した時の高さ・手前への出かたに合わせて、カメラを下げる
-  S.fit = S.room ? Math.max(1, (S.room(S.tall + 0.3) + Math.max(0, S.deep - n.front * 0.55) * 0.8) / C.td) : 1;
+  S.fit = S.room ? Math.max(1, (Math.max(S.room(S.tall + 0.3), (S.wide + 0.35) / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 0.2 + n.front * 0.55) + Math.max(0, S.deep - n.front * 0.55) * 0.8) / C.td) : 1;
 }
 function loop(now) {
-  requestAnimationFrame(loop); if (DBG.manual) return; const dt = Math.min(0.05, (now - prev) / 1000 || 0.016); prev = now; if (S.scr === 'draw' || S.scr === 'shelf' || document.hidden) return; step(dt); setCam(); R.render(sc, cam);
+  requestAnimationFrame(loop); if (DBG.manual) return; const dt = Math.min(0.05, (now - prev) / 1000 || 0.016); prev = now; if (S.scr === 'draw' || S.scr === 'shelf' || document.hidden) return; step(dt); setCam();
+  // 何も動いていない間は、描き直さない（毛の重ね描きが重いので。さわる・読みこむと、すぐ描き直す）
+  if (resting(now)) { drew = false; return; } R.render(sc, cam); if (!drew) { drew = true; return; }
   // 重い端末では、毛の層と細かさをへらす
-  seen++; if (seen > 20) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.03 && quality > 0.55) { quality *= 0.8; slow = 0.016; seen = 0; if (S.nui && S.nui.group.children[0].geometry.instanceCount > 8) NUI_SHELLS.n = 7; } }
+  seen++; if (seen > 20) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.024 && quality > 0.55) { quality *= 0.8; slow = 0.016; seen = 0; if (S.nui && S.nui.group.children[0].geometry.instanceCount > 8) NUI_SHELLS.n = 7; } }
 }
 
 /* ---- ボタン ---- */
 function leaveMake(n) { if (S.nui && S.phase === 'stuff') S.gain = { url: art.toDataURL(), g: S.nui.pack(), puff: S.puff }; D.tab = n === 1 ? 'paint' : 'parts'; toDraw(false); }
-function toDraw(fresh) { D.side = 0; calmDown(); D.sel = null; D.arm = false; $('parts').append($('knobs')); setZoom(null); if (D.tool === 'pick') D.tool = 'pen'; if (fresh) { S.gain = null; S.edge = 'keep'; } if (fresh) { G2.forEach(g => g.clearRect(0, 0, AW, AH)); for (const p of PAGE) { p.parts = []; p.undo = []; p.lay = []; p.drawn = D.filled = false; p.rev = (p.rev || 0) + 1; } D.tab = 'paint'; S.item = null; S.card = null; } sfx('btn', 0.7); clearNui(); go('draw'); }
+function toDraw(fresh) { S.dress = null; D.side = 0; calmDown(); D.sel = null; D.arm = false; $('parts').append($('knobs')); setZoom(null); if (D.tool === 'pick') D.tool = 'pen'; if (fresh) { S.gain = null; S.edge = 'keep'; } if (fresh) { G2.forEach(g => g.clearRect(0, 0, AW, AH)); for (const p of PAGE) { p.parts = []; p.undo = []; p.lay = []; p.drawn = D.filled = false; p.rev = (p.rev || 0) + 1; } D.tab = 'paint'; S.item = null; S.card = null; } sfx('btn', 0.7); clearNui(); go('draw'); }
 $('start').onclick = () => toDraw(true); $('toShelf1').onclick = () => openShelf('title'); $('toShelf2').onclick = () => { saveItem(); openShelf('shop'); };
 $('shelfNew').onclick = () => toDraw(true); $('shelfBack').onclick = () => { sfx('btn', 0.6); if (S.from === 'shop' && S.item) { go('shop'); S.phase = 'show'; S.t = 1; document.body.classList.add('carded'); frame(true); putPast(); } else title(); };
 // 「これでOK」の直後は、同じ場所の「ぬいぐるみにする」を押しまちがえないように、少し待つ
 function doneOK() { okAt = performance.now(); if (D.warp) endWarp(true); else { D.sel = D.stamp = null; sfx('btn', 0.7); ui(); } }
-$('toMake').onclick = () => D.tab === 'parts' && !D.cut && performance.now() - okAt < 500 ? 0 : D.warp || D.stamp || D.tab === 'parts' && !D.cut && D.side < 2 && D.sel ? doneOK() : D.cut ? doCut() : D.side === 2 ? addPiece() : goStep(D.tab === 'parts' ? 3 : 2); $('backBtn').onclick = () => leaveMake(2); $('again').onclick = () => { saveItem(); toDraw(true); };
+$('toMake').onclick = () => D.tab === 'parts' && !D.cut && performance.now() - okAt < 500 ? 0 : D.warp || D.stamp || D.tab === 'parts' && !D.cut && D.side < 2 && D.sel ? doneOK() : D.cut ? doCut() : D.side === 2 ? addPiece() : goStep(D.tab === 'parts' ? 3 : 2); $('backBtn').onclick = () => { if (S.dress) { const it = S.dress; S.dress = null; revive(it); return; } leaveMake(2); }; $('again').onclick = () => { saveItem(); toDraw(true); };
 $('doneBtn').onclick = () => { if (S.phase === 'stuff') toShop(); };
 document.querySelectorAll('.links a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
 
@@ -1029,8 +1080,10 @@ document.querySelectorAll('.links a').forEach(a => a.addEventListener('click', e
 function shareCard() {
   const W = 1080, H = 1350, c = NUI.mk(W, H), g = c.getContext('2d'), n = S.nui, it = S.item, GH = 1040;
   // ぬいぐるみの写真
-  const k = new THREE.PerspectiveCamera(27, W / GH, 0.1, 60), t = Math.tan(27 * Math.PI / 360), h = n.h + 0.42, d = Math.max(h / (2 * t), (n.w + 1.1) / (2 * t * W / GH)) + 0.35 + n.front * 0.8; k.position.set(0, h / 2 + 0.3, d); k.lookAt(0, h / 2 - 0.17, 0);
-  const keep = [n.group.rotation.clone(), n.group.position.clone()], rear = Math.cos(turn.y) * Math.cos(turn.x) < -0.3; n.group.rotation.set(0, rear ? Math.PI - 0.12 : -0.12, 0); n.group.position.y = n.low; n.u.uSquash.value = 1; n.u.uLean.value = 0; n.u.uPokeAmt.value = 0; n.place(S.t);
+  // 寝かせた・たおした時は、その姿のまま写す。立っている時は、少しななめから
+  const keep = [n.group.rotation.clone(), n.group.position.clone()], rear = Math.cos(turn.y) * Math.cos(turn.x) < -0.3, posed = Math.cos(turn.z) < 0.98 || Math.cos(turn.x) < 0.98;
+  if (posed) pose(n, turn.home, turn.hx, 0, n.low, turn.hz); else { n.group.rotation.set(0, rear ? Math.PI - 0.12 : -0.12, 0); n.group.position.y = n.low; } n.u.uSquash.value = 1; n.u.uLean.value = 0; n.u.uPokeAmt.value = 0; n.place(S.t);
+  const ph = posed ? S.tall : n.h, pwd = posed ? S.wide : n.w, k = new THREE.PerspectiveCamera(27, W / GH, 0.1, 60), t = Math.tan(27 * Math.PI / 360), h = ph + 0.42, d = Math.max(h / (2 * t), (pwd + 1.1) / (2 * t * W / GH)) + 0.35 + n.front * 0.8; k.position.set(0, h / 2 + 0.3, d); k.lookAt(0, h / 2 - 0.17, 0);
   const bg = BGS.find(v => v.id === S.bg), im = bg && bg.h && BGIMG[bg.id]; if (im && im.naturalWidth) { const f = bgFit(bg, W, GH, horizon(k, GH)); g.drawImage(im, f.x, f.y, f.w, f.h); }
   g.drawImage(photo(k, W, GH), 0, 0); n.group.rotation.copy(keep[0]); n.group.position.copy(keep[1]);
   if (lvl() >= 1) { g.font = '700 34px "RnPop"'; const t = '★ サポーター', tw = g.measureText(t).width + 44; g.fillStyle = '#f0a63a'; g.beginPath(); g.roundRect(40, 40, tw, 58, 29); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 40 + tw / 2, 71); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
@@ -1060,7 +1113,7 @@ window.DBG = { S, D, CFG, R, sc, cam, C, sq, step, setCam, T, PAGE, startMake, t
 </script>
 <script>
 // 応援欄に出す、このゲームの月額メンバーのおまけ（gunhana-support.js が読む）
-window.GH_PERKS = [["月550円", ["限定の部品（ほし・おはな・キラ目・つぎあて・ぽんぽん）", "限定の下絵（くじら・りす・ユニコーン）", "限定の布（ボア・デニム・フェルト）", "限定のぬい撮りの背景（星空・桜・海辺・雪の夜）", "できあがりの画像に「★ サポーター」の印"]], ["月1,100円", ["月550円のおまけを全部", "＋ 服をかく：ぬいぐるみの上をなぞった所が、別の色・柄（8種類）の布になる", "＋ 小物（ベレー帽・むぎわら帽子・おうかん・めがね・リュック・名札・ネクタイ）。好きな所に、好きな大きさと向きで", "＋ さらに布（サテン・コーデュロイ・ニット・ベロア・キルト）"]], ["月3,300円", ["月1,100円と月550円のおまけを全部", "＋ 月に1つ、ほしい物をリクエスト"]]];
+window.GH_PERKS = [["月550円", ["限定の部品（ほし・おはな・キラ目・つぎあて・ぽんぽん）", "限定の下絵（くじら・りす・ユニコーン）", "限定の布（ボア・デニム・フェルト）", "限定のぬい撮りの背景（星空・桜・海辺・雪の夜）", "できあがりの画像に「★ サポーター」の印"]], ["月1,100円", ["月550円のおまけを全部", "＋ 服をかく：ぬいぐるみの上をなぞった所が、別の色・柄（8種類）の布になる。作った服はクローゼットに取っておいて、ほかの子にも着せられる。棚の子も着せかえできる", "＋ 小物（ベレー帽・むぎわら帽子・おうかん・めがね・リュック・名札・ネクタイ）。好きな所に、好きな大きさと向きで", "＋ さらに布（サテン・コーデュロイ・ニット・ベロア・キルト）"]], ["月3,300円", ["月1,100円と月550円のおまけを全部", "＋ 月に1つ、ほしい物をリクエスト"]]];
 addEventListener('load', () => drawLocks());
 </script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
