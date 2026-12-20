@@ -149,7 +149,12 @@
   #rack div { position: relative; text-align: center; cursor: pointer; padding-bottom: 17px; background: linear-gradient(#0000 calc(100% - 17px), #0002 calc(100% - 17px), #0000), var(--wood) 0 100% / 420px 17px no-repeat; }
   #rack div.e { aspect-ratio: 1 / 1.06; cursor: default; } #rack div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 17px; background: linear-gradient(#fff5, #0000 30%, #6b3a2055); box-shadow: 0 7px 8px #7a3f3a30; }
   #rack img { width: 92%; aspect-ratio: 1; object-fit: contain; object-position: bottom; display: block; margin: 0 auto -8px; } #rack span { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%) rotate(-2deg); z-index: 1; font: 11.5px "RnHand"; -webkit-text-stroke: .4px currentColor; background: #fff7c9; padding: 3px 7px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 1px 3px #5a2f3a50; }
-  #shelf .row { display: flex; gap: 8px; padding-top: 10px; }
+  #shelf .row { display: flex; gap: 8px; padding-top: 10px; } #shelf .row.sub { padding-top: 6px; } #shelf .row.sub button { font-size: 13px; padding: 8px 14px; min-height: 0; } #delMode.on { background: #e2474b; color: #fff; }
+  #rackTip { margin: -4px 0 8px; font-size: 12.5px; color: #8a5a4a; min-height: 0; } #rackTip:empty { display: none; } #rackTip.warn { color: #c2343a; font-weight: 700; }
+  #rack .x { position: absolute; top: 2px; right: 6%; z-index: 2; width: 30px; height: 30px; padding: 0; border-radius: 99px; font-size: 14px; line-height: 30px; background: #fff; color: #c2343a; box-shadow: 0 1px 4px #0003; display: none; } #rack.del .x { display: block; } #rack .x.ask { width: auto; padding: 0 9px; background: #e2474b; color: #fff; } #rack.del img { animation: jig .5s ease-in-out infinite alternate; } @keyframes jig { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+  #fullNote { display: none; margin: 0 auto; font-size: 12.5px; color: #c2343a; background: #fff7f2; border-radius: 12px; padding: 6px 12px; text-align: center; } #fullNote button { margin-left: 6px; font-size: 12px; padding: 4px 10px; min-height: 0; } body.full #fullNote { display: block; }
+  #titleRack { position: absolute; top: max(62px, calc(env(safe-area-inset-top) + 54px)); left: 50%; transform: translateX(-50%); display: none; align-items: flex-end; gap: 4px; padding: 0 12px 13px; cursor: pointer; pointer-events: auto; background: linear-gradient(#0000 calc(100% - 13px), #0000 calc(100% - 13px)), var(--wood) 0 100% / 420px 13px no-repeat; filter: drop-shadow(0 5px 5px #7a3f3a30); } body.has #titleRack { display: flex; } @media (max-height: 700px) { #titleRack img { width: 44px; height: 44px; } #titleRack { top: max(54px, calc(env(safe-area-inset-top) + 48px)); } #tagline { font-size: 15px; padding: 4px 14px; } } #titleRack img { width: 58px; height: 58px; object-fit: contain; object-position: bottom; margin-bottom: -5px; }
+  #tagline { font: 17px "RnPop"; color: #6b4a42; background: #fffaf2d9; border-radius: 999px; padding: 5px 16px; margin: 0 0 4px; }
   #viewer { position: fixed; inset: 0; z-index: 9; background: #000c; color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; } #viewer img { max-width: 100%; max-height: 76vh; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   @media (max-height: 640px) { .big > button, #cloths button { height: 38px; } .rw.up > button { height: 40px; } .up .dot { height: 21px; } .up .ib svg, .up .dot svg { width: 19px; height: 19px; } .up .dot i { transform: scale(.85); } .rw > button { height: 32px; } #line2 button, #fillTip { height: 32px; line-height: 30px; } .panel { gap: 5px; padding: 6px; } #mpanel { padding-top: 0; min-height: 166px; } #mtabs { margin: 0 -6px; } #paint { gap: 6px; } #colors { gap: 4px 6px; } #colors i { max-width: 27px; } #parts { min-height: 146px; } #plist button { height: 56px; } #plist canvas { width: 32px; height: 32px; } #side { gap: 5px; } #side .tool { flex-basis: 42px; } .tool svg, .tool i { width: 19px; height: 19px; } button.main { padding: 9px 26px; font-size: 17px; } #line { font-size: 14px; margin: 5px 4px 2px; } #orig { width: 58px; height: 64px; top: -62px; } }
@@ -161,7 +166,7 @@
   <div id="bgimg"></div>
   <canvas id="gl"></canvas>
   <div id="title" class="scr">
-    <div class="row"><button id="start" class="main">描きはじめる</button><button id="toShelf1">たな</button></div>
+    <div id="titleRack"></div><p id="tagline">描いた絵が、ぬいぐるみになる</p><div class="row"><button id="start" class="main">描きはじめる</button><button id="toShelf1">たな</button></div>
     <div class="links"><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
     <div data-gh-member></div>
   </div>
@@ -209,13 +214,14 @@
   <div id="shop" class="scr"><button id="bgBtn" class="tool" data-ic="photo">背景</button><button id="rollBtn2" class="tool" data-ic="roll">寝かせる</button><button id="dressBtn" class="tool" data-ic="dress">着せかえ</button><button id="level2" class="tool level" data-ic="level">まっすぐ</button><div id="bglist"></div><div id="shopGap"></div>
     <div id="card"><canvas id="orig" width="200" height="220"></canvas><div class="top"><input id="name" maxlength="14" spellcheck="false" autocomplete="off" aria-label="ぬいぐるみの名前"><div id="price"></div></div><label id="lineBox"><span>ひとこと<i id="canWrite">名前もひとことも、押すと書けるよ</i></span><textarea id="line" rows="2" maxlength="40" spellcheck="false" autocomplete="off"></textarea></label></div>
     <div id="after">
+      <div id="fullNote">棚がいっぱい（12体）で、この子はまだ棚にいません<button id="fullOpen">棚で1体手放す</button></div>
       <div id="btns"><button id="again" class="main">もう1つ作る</button><button id="save">画像を保存</button><button id="share">Xでシェア</button><button id="toShelf2">たな</button></div>
       <div id="msg"></div>
       <div class="links"><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a><a href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a></div>
       <div data-gh-support></div>
     </div>
   </div>
-  <div id="shelf" class="scr"><h2>わたしのたな</h2><div id="rack"></div><div class="row"><button id="shelfNew" class="main">描く</button><button id="shelfBack">もどる</button></div></div>
+  <div id="shelf" class="scr"><h2>わたしのたな</h2><p id="rackTip"></p><div id="rack"></div><div class="row sub"><button id="groupBtn">みんなで撮る</button><button id="delMode">手放す</button></div><div class="row"><button id="shelfNew" class="main">描く</button><button id="shelfBack">もどる</button></div></div>
   <div id="cl" class="sheet"><div><h2>クローゼット</h2><p class="clTip">押すと、その服を着せます。形がちがう子にも、体の大きさに合わせて着せます</p><div id="clist"></div><div class="rw"><button id="clPut" class="main">いまの服をしまう</button><button id="clX">とじる</button></div></div></div>
   <div id="ds" class="sheet"><div><h2>服の色と柄</h2><h3>色</h3><div id="dgrid"></div><h3>柄</h3><div id="dpat"></div><h3>柄の色</h3><div id="d2"></div><div class="rw"><button id="dsX" class="main">これでOK</button></div></div></div>
   <div id="cs" class="sheet"><div><h2>ほかの色</h2><div id="cgrid"></div><div class="rw"><button id="csPick">絵から色をとる</button><label>自分で作る<input type="color" id="csOwn"></label><button id="csX">とじる</button></div></div></div>
@@ -225,14 +231,14 @@
 <div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
 
 <script src="three.min.js?v=2"></script>
-<script src="scenes.js?v=37"></script>
-<script src="nurie.js?v=37"></script>
-<script src="font.js?v=37"></script>
-<script src="audio.js?v=37"></script>
-<script src="tex.js?v=37"></script>
-<script src="cloth.js?v=37"></script>
-<script src="nui.js?v=37"></script>
-<script src="kiri.js?v=37"></script>
+<script src="scenes.js?v=38"></script>
+<script src="nurie.js?v=38"></script>
+<script src="font.js?v=38"></script>
+<script src="audio.js?v=38"></script>
+<script src="tex.js?v=38"></script>
+<script src="cloth.js?v=38"></script>
+<script src="nui.js?v=38"></script>
+<script src="kiri.js?v=38"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -709,7 +715,7 @@ function resize() {
 // 見せたい物が、ボタンや札に隠れない所に入るようにカメラを置く（top/bottom は隠れる高さ）
 function frame(now) {
   const n = S.nui, w = (n ? n.w : 2) + 0.35, h = (n ? n.h : 2) + 0.3, t = Math.tan(cam.fov * Math.PI / 360);
-  let top = 56, bot = 120; if (S.scr === 'make') { top = 102; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { const a = $('after').querySelector('.links'); top = 26; bot = (a.offsetTop + a.offsetHeight - $('card').offsetTop) + 40; const sh = $('shop'); $('shopGap').style.height = Math.max(120, sh.clientHeight - (bot - 40) - 9 - 18 - 30) + 'px'; } if (S.scr === 'title') { top = 30; bot = 130; }
+  let top = 56, bot = 120; if (S.scr === 'make') { top = 102; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { const a = $('after').querySelector('.links'); top = 26; bot = (a.offsetTop + a.offsetHeight - $('card').offsetTop) + 40; const sh = $('shop'); $('shopGap').style.height = Math.max(120, sh.clientHeight - (bot - 40) - 9 - 18 - 30) + 'px'; } if (S.scr === 'title') { const tr = $('titleRack'); top = document.body.classList.contains('has') ? tr.offsetTop + tr.offsetHeight + 8 : 30; bot = Math.max(130, $('title').clientHeight - $('tagline').offsetTop + 6); }
   const free = Math.max(120, vh - top - bot), d = Math.max(h * vh / free / (2 * t), w / (2 * t * cam.aspect)) + 0.2 + (n ? n.front * 0.55 : 0), per = 2 * t * d / vh; S.room = e => e * vh / free / (2 * t) + 0.2 + (n ? n.front * 0.55 : 0); S.mid = h / 2 - 0.1;
   C.td = d; C.tx = 0; C.ty = h / 2 - 0.1 + (top - bot) / 2 * per; C.tup = S.scr === 'make' ? 0 : S.scr === 'title' ? 0.15 : 0.42; if (now) { C.d = C.td; C.y = C.ty; C.up = C.tup; }
   cam.setViewOffset;
@@ -747,13 +753,15 @@ function go(s) {
 }
 
 /* ---- 題名（この文字も、ぬいぐるみを作るのと同じしくみで作っている） ---- */
+// 最初の画面の上の小さな棚：作った子が並ぶ（押すと棚へ）
+function drawTitleRack() { const l = rack.filter(r => r.thumb).slice(0, 5); document.body.classList.toggle('has', l.length > 0); $('titleRack').innerHTML = l.map(r => `<img src="${r.thumb.u}" alt="">`).join(''); }
 async function title() {
   clearNui(); go('title'); await fontReady; if (S.scr !== 'title') return;
   const c = NUI.mk(AW, AH), g = c.getContext('2d'), cols = ['#f58a3c', '#ffd34d', '#8fcf6a', '#79c8ee', '#f28fb0', '#a886dc']; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   [...'らくがき'].forEach((ch, i) => { g.font = '146px "RnPop"'; g.fillStyle = g.strokeStyle = cols[i]; g.lineWidth = 2; const x = 84 + i * 144, y = 130 + (i % 2 ? 14 : -6); g.strokeText(ch, x, y); g.fillText(ch, x, y); });
   [...'ぬい'].forEach((ch, i) => { g.font = '272px "RnPop"'; g.fillStyle = g.strokeStyle = cols[4 + i]; g.lineWidth = 1; const x = 168 + i * 264, y = 415 + (i ? 10 : 0); g.strokeText(ch, x, y); g.fillText(ch, x, y); });
   const n = NUI.make({ art: c, cloth: CLOTHS[1], parts: [], join: false, trim: false, holes: true, fat: 0.6 });
-  if (S.scr !== 'title' || !n) return; setNui(n); S.phase = 'title'; frame(true); putPast();
+  if (S.scr !== 'title' || !n) return; setNui(n); S.phase = 'title'; drawTitleRack(); frame(true); past.clear();
 }
 
 /* ---- 縫う・綿をつめる ---- */
@@ -947,7 +955,8 @@ function photo(c, w, h) {
 
 /* ---- 棚に残す ---- */
 let rack = []; try { rack = JSON.parse(localStorage.getItem('nui-rack') || '[]'); } catch (e) {}
-function saveItem() { if (!S.item) return; if (!S.item.thumb) S.item.thumb = thumb(); const i = rack.findIndex(r => r.id === S.item.id); if (i >= 0) rack[i] = S.item; else rack.unshift(S.item); rack = rack.slice(0, CFG.maxSave); for (let k = 0; k < 12; k++) { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); break; } catch (e) { if (rack.length <= 1) break; rack.pop(); } } }
+function saveItem() { if (!S.item) return false; if (!S.item.thumb) S.item.thumb = thumb(); const i = rack.findIndex(r => r.id === S.item.id); if (i < 0 && rack.length >= CFG.maxSave) { document.body.classList.add('full'); return false; } document.body.classList.remove('full'); if (i >= 0) rack[i] = S.item; else rack.unshift(S.item); for (let k = 0; k < 12; k++) { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); break; } catch (e) { if (rack.length <= 1) break; rack.pop(); } } return true; }
+const putRack = () => { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); } catch (e) {} };
 function thumb() {
   const n = S.nui, vis = [shop.visible, past.visible, desk.visible, catcher.visible]; shop.visible = past.visible = desk.visible = catcher.visible = false; const keep = [n.group.rotation.clone(), n.group.position.clone()]; n.group.rotation.set(0, 0, 0); n.group.position.set(0, n.low, 0); const c = new THREE.PerspectiveCamera(20, 1, 0.1, 50), m = Math.max(n.w, n.h) + 0.3, d = m / (2 * Math.tan(10 * Math.PI / 180)); c.position.set(0, m / 2 + 0.1, d); c.lookAt(0, m / 2 - 0.15, 0);
   const big = photo(c, 640, 640); n.group.rotation.copy(keep[0]); n.group.position.copy(keep[1]); const o = NUI.mk(320, 320), og2 = o.getContext('2d'); og2.imageSmoothingQuality = 'high'; og2.drawImage(big, 0, 0, 320, 320); [shop.visible, past.visible, desk.visible, catcher.visible] = vis; let u = o.toDataURL('image/webp', 0.85); if (!u.startsWith('data:image/webp')) u = o.toDataURL('image/png'); return { u, m };
@@ -958,8 +967,16 @@ function putPast() {
   past.clear(); const list = rack.filter(r => !S.item || r.id !== S.item.id).slice(0, 4), half = (S.nui ? S.nui.w : 1.4) / 2;
   list.forEach((r, i) => { if (!r.thumb) return; const t = thumbTex[r.id] = thumbTex[r.id] || new THREE.TextureLoader().load(r.thumb.u); t.colorSpace = THREE.SRGBColorSpace; const s = r.thumb.m * 0.62, o = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: 0xd8cdcb, depthWrite: false })); const k = i % 2 ? -1 : 1; o.position.set(k * (half + 0.6 + (i >> 1) * 1.05), s / 2 - 0.15 * 0.62, -1.45 - (i >> 1) * 0.08); o.renderOrder = -1; past.add(o); });
 }
-function openShelf(from) { S.from = from; needKanji(); $('rack').innerHTML = rack.map((r, i) => `<div data-i="${i}"><img src="${r.thumb ? r.thumb.u : ''}" alt=""><span></span></div>`).join('') + (rack.length ? '<div class="e"></div>'.repeat(Math.max(0, Math.max(12, Math.ceil(rack.length / 3) * 3) - rack.length)) : '<p style="grid-column:1/4;text-align:center;line-height:2;margin-top:30%">まだ、なにもいません。<br>1ぴき作ると、ここに並びます。</p>'); document.querySelectorAll('#rack span').forEach((s, i) => { s.textContent = rack[i].name; }); sfx('btn', 0.6); go('shelf'); }
-$('rack').onclick = e => { const d = e.target.closest('[data-i]'); if (d) revive(rack[+d.dataset.i]); };
+function openShelf(from, del) { S.from = from; needKanji(); $('rack').classList.toggle('del', !!del); $('delMode').classList.toggle('on', !!del); $('delMode').textContent = del ? 'おわり' : '手放す'; $('rackTip').className = del && document.body.classList.contains('full') ? 'warn' : ''; $('rackTip').textContent = del ? (document.body.classList.contains('full') ? '手放す子をえらんでね。今の子が入ります' : '× を押すと、その子を手放します') : rack.length ? `${rack.length} / ${CFG.maxSave} 体` : ''; $('groupBtn').style.visibility = $('delMode').style.visibility = rack.length ? '' : 'hidden'; $('rack').innerHTML = rack.map((r, i) => `<div data-i="${i}"><img src="${r.thumb ? r.thumb.u : ''}" alt=""><span></span><button class="x" aria-label="手放す">×</button></div>`).join('') + (rack.length ? '<div class="e"></div>'.repeat(Math.max(0, Math.max(12, Math.ceil(rack.length / 3) * 3) - rack.length)) : '<p style="grid-column:1/4;text-align:center;line-height:2;margin-top:30%">まだ、なにもいません。<br>1ぴき作ると、ここに並びます。</p>'); document.querySelectorAll('#rack span').forEach((s, i) => { s.textContent = rack[i].name; }); sfx('btn', 0.6); go('shelf'); }
+$('rack').onclick = e => {
+  const d = e.target.closest('[data-i]'); if (!d) return; const i = +d.dataset.i, x = e.target.closest('.x');
+  if ($('rack').classList.contains('del')) { if (!x) return; if (!x.classList.contains('ask')) { $('rack').querySelectorAll('.x.ask').forEach(b => { b.classList.remove('ask'); b.textContent = '×'; }); x.classList.add('ask'); x.textContent = '手放す？'; sfx('pick', 0.6); return; }
+    const gone = rack.splice(i, 1)[0]; putRack(); sfx('undo', 0.6); if (S.item && gone && S.item.id === gone.id) { S.item = null; S.from = 'title'; }
+    if (document.body.classList.contains('full') && S.item && saveItem()) { openShelf(S.from); $('rackTip').textContent = '今の子を棚にしまいました'; return; } openShelf(S.from, rack.length > 0); return; }
+  revive(rack[i]);
+};
+$('delMode').onclick = () => { sfx('btn', 0.6); openShelf(S.from, !$('rack').classList.contains('del')); };
+$('fullOpen').onclick = () => { saveItem(); openShelf('shop', true); };
 const load = u => new Promise(ok => { if (!u) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
 // 前の版の「あし・うで・みみ・まる」を、今の部品に読みかえる
 const OLD = { ashi: p => ({ l: p.l, k: 1.1, f: 1, m: 1 }), ude: p => ({ l: p.l, k: 1.2, f: 1 }), mimi: () => ({ l: 0, k: 1, f: 0.45, m: 2, z: -0.5 }), maru: () => ({ l: 0, k: 1, f: 0.8 }) }, modern = l => JSON.parse(JSON.stringify(l || [])).map(p => OLD[p.id] ? { ...p, ...OLD[p.id](p), id: 'nuno' } : p);
@@ -968,7 +985,7 @@ async function revive(it) {
   it.parts = modern(it.parts); it.partsB = modern(it.partsB);
   const im = await Promise.all([load(it.art), load(it.artB)]); if (!im[0]) return; im.forEach((m, i) => { G2[i].clearRect(0, 0, AW, AH); if (m) G2[i].drawImage(m, 0, 0); PAGE[i].parts = JSON.parse(JSON.stringify((i ? it.partsB : it.parts) || [])); PAGE[i].drawn = !!m; PAGE[i].undo = []; PAGE[i].lay = []; bumpRev(i); });
   if (!it.v) NUI.bake(art); D.filled = true; D.side = 0; D.sel = null; S.cloth = it.cloth; S.edge = it.edge || 'keep'; const n = NUI.make({ art, parts: PAGE[0].parts, artB: im[1] ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[it.cloth], edge: S.edge }); if (!n) return;
-  setNui(n); n.unpack(it.gain); S.item = it; S.card = null; S.puff = S.shown = it.puff; n.puff(it.puff); go('shop'); S.phase = 'drop'; fillCard(); frame(true); putPast(); body.y = 1.2; body.v = 0; body.air = true; sfx('btn', 0.6);
+  setNui(n); n.unpack(it.gain); S.item = it; document.body.classList.remove('full'); S.card = null; S.puff = S.shown = it.puff; n.puff(it.puff); go('shop'); S.phase = 'drop'; fillCard(); frame(true); putPast(); body.y = 1.2; body.v = 0; body.air = true; sfx('btn', 0.6);
 }
 
 /* ---- 着せかえ（月1,100円から）：お店や棚の子の、服だけを作り直す。もどすと同じ子が上書きされる ---- */
@@ -1068,11 +1085,11 @@ function loop(now) {
 /* ---- ボタン ---- */
 function leaveMake(n) { if (S.nui && S.phase === 'stuff') S.gain = { url: art.toDataURL(), g: S.nui.pack(), puff: S.puff }; D.tab = n === 1 ? 'paint' : 'parts'; toDraw(false); }
 function toDraw(fresh) { S.dress = null; D.side = 0; calmDown(); D.sel = null; D.arm = false; $('parts').append($('knobs')); setZoom(null); if (D.tool === 'pick') D.tool = 'pen'; if (fresh) { S.gain = null; S.edge = 'keep'; } if (fresh) { G2.forEach(g => g.clearRect(0, 0, AW, AH)); for (const p of PAGE) { p.parts = []; p.undo = []; p.lay = []; p.drawn = D.filled = false; p.rev = (p.rev || 0) + 1; } D.tab = 'paint'; S.item = null; S.card = null; } sfx('btn', 0.7); clearNui(); go('draw'); }
-$('start').onclick = () => toDraw(true); $('toShelf1').onclick = () => openShelf('title'); $('toShelf2').onclick = () => { saveItem(); openShelf('shop'); };
+$('start').onclick = () => toDraw(true); $('toShelf1').onclick = $('titleRack').onclick = () => openShelf('title'); $('toShelf2').onclick = () => { const ok = saveItem(); openShelf('shop', !ok); };
 $('shelfNew').onclick = () => toDraw(true); $('shelfBack').onclick = () => { sfx('btn', 0.6); if (S.from === 'shop' && S.item) { go('shop'); S.phase = 'show'; S.t = 1; document.body.classList.add('carded'); frame(true); putPast(); } else title(); };
 // 「これでOK」の直後は、同じ場所の「ぬいぐるみにする」を押しまちがえないように、少し待つ
 function doneOK() { okAt = performance.now(); if (D.warp) endWarp(true); else { D.sel = D.stamp = null; sfx('btn', 0.7); ui(); } }
-$('toMake').onclick = () => D.tab === 'parts' && !D.cut && performance.now() - okAt < 500 ? 0 : D.warp || D.stamp || D.tab === 'parts' && !D.cut && D.side < 2 && D.sel ? doneOK() : D.cut ? doCut() : D.side === 2 ? addPiece() : goStep(D.tab === 'parts' ? 3 : 2); $('backBtn').onclick = () => { if (S.dress) { const it = S.dress; S.dress = null; revive(it); return; } leaveMake(2); }; $('again').onclick = () => { saveItem(); toDraw(true); };
+$('toMake').onclick = () => D.tab === 'parts' && !D.cut && performance.now() - okAt < 500 ? 0 : D.warp || D.stamp || D.tab === 'parts' && !D.cut && D.side < 2 && D.sel ? doneOK() : D.cut ? doCut() : D.side === 2 ? addPiece() : goStep(D.tab === 'parts' ? 3 : 2); $('backBtn').onclick = () => { if (S.dress) { const it = S.dress; S.dress = null; revive(it); return; } leaveMake(2); }; $('again').onclick = () => { if (!saveItem() && S.item && !$('again').dataset.ask) { $('again').dataset.ask = 1; $('again').textContent = 'しまわずに作る？'; sfx('pick', 0.6); setTimeout(() => { delete $('again').dataset.ask; $('again').textContent = 'もう1つ作る'; }, 3000); return; } delete $('again').dataset.ask; $('again').textContent = 'もう1つ作る'; document.body.classList.remove('full'); toDraw(true); };
 $('doneBtn').onclick = () => { if (S.phase === 'stuff') toShop(); };
 document.querySelectorAll('.links a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
 
@@ -1107,8 +1124,26 @@ $('share').onclick = async () => {
   window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener'); try { if (copy) { await copy; $('msg').textContent = '画像をコピーしました。投稿欄に貼り付けると画像も付きます'; } } catch (e) {}
 };
 
+// 棚のみんなで1枚（並べて撮った写し）
+async function groupCard() {
+  await needKanji(); const W = 1080, H = 1350, c = NUI.mk(W, H), g = c.getContext('2d'), list = rack.slice(0, 12), n = list.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), top = 190, bot = 1240, rh = (bot - top) / rows, cw = (W - 80) / cols, sz = Math.min(rh - 40, cw - 10);
+  for (let x = 0; x < W; x += 90) { g.fillStyle = (x / 90) % 2 ? '#f9d3d8' : '#fbe2e5'; g.fillRect(x, 0, 90, H); }
+  g.fillStyle = '#5a3f38'; g.textAlign = 'center'; g.font = '64px "RnPop"'; g.fillText('わたしのたな', W / 2, 118);
+  if (lvl() >= 1) { g.font = '700 30px "RnPop"'; const t = '★ サポーター', tw = g.measureText(t).width + 40; g.fillStyle = '#f0a63a'; g.beginPath(); g.roundRect(36, 36, tw, 52, 26); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 36 + tw / 2, 63); g.textBaseline = 'alphabetic'; }
+  const ims = await Promise.all(list.map(r => load(r.thumb && r.thumb.u))); const wim = await load(WOOD), woodP = wim && g.createPattern(wim, 'repeat');
+  for (let rI = 0; rI < rows; rI++) { const y = top + (rI + 1) * rh - 30; g.fillStyle = woodP || '#b98a5f'; g.fillRect(24, y, W - 48, 26); g.fillStyle = '#fff3'; g.fillRect(24, y, W - 48, 4); g.fillStyle = '#8d6040'; g.fillRect(24, y + 26, W - 48, 8); g.fillStyle = '#7a3f3a22'; g.fillRect(24, y + 34, W - 48, 14); }
+  list.forEach((r, i) => { const rI = Math.floor(i / cols), inRow = Math.min(cols, n - rI * cols), cI = i % cols, x = W / 2 + (cI - (inRow - 1) / 2) * cw, y = top + (rI + 1) * rh - 30, im = ims[i]; if (im) g.drawImage(im, x - sz / 2, y - sz + 10, sz, sz);
+    g.save(); g.translate(x, y + 22); g.rotate(-0.03); g.font = `${Math.max(22, Math.min(30, sz / 9))}px "RnHand"`; const t = r.name.length > 10 ? r.name.slice(0, 10) + '…' : r.name, tw = g.measureText(t).width + 26; g.shadowColor = '#5a2f3a50'; g.shadowBlur = 6; g.fillStyle = '#fff7c9'; g.fillRect(-tw / 2, -18, tw, 38); g.shadowColor = 'transparent'; g.fillStyle = '#5a3f38'; g.textBaseline = 'middle'; g.fillText(t, 0, 2); g.restore(); });
+  g.fillStyle = '#f4c3cb'; g.fillRect(0, H - 70, W, 70); g.fillStyle = '#5a3f38'; g.textAlign = 'center'; g.font = '30px "RnPop"'; g.fillText('らくがきぬい', W / 2 - 160, H - 22); g.font = '27px "RnMaru"'; g.fillText('gunhana.com/rakugaki-nui', W / 2 + 130, H - 23); return c;
+}
+$('groupBtn').onclick = async () => {
+  if (!rack.length) return; sfx('btn', 0.6); const b = await new Promise(async ok => (await groupCard()).toBlob(ok, 'image/jpeg', 0.92)), file = new File([b], 'rakugaki-nui-tana.jpg', { type: 'image/jpeg' });
+  if (touch() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: `わたしのたな（${rack.length}体）\n#らくがきぬい` + (pageUrl() ? '\n' + pageUrl() : '') }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(b); if (touch()) { $('viewImg').src = url; $('viewer').style.display = 'flex'; return; } const a = document.createElement('a'); a.href = url; a.download = 'rakugaki-nui-tana.jpg'; a.click();
+};
+
 /* ---- 確認用（?mute で音なし） ---- */
-window.DBG = { S, D, CFG, R, sc, cam, C, sq, step, setCam, T, PAGE, startMake, toShop, toDraw, title, shareCard, holdOn, holdOff, revive, turn, openShelf, ui, go, art, ag, frame, resize, get rack() { return rack; }, manual: false, run(sec) { for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); setCam(); R.render(sc, cam); } };
+window.DBG = { groupCard, S, D, CFG, R, sc, cam, C, sq, step, setCam, T, PAGE, startMake, toShop, toDraw, title, shareCard, holdOn, holdOff, revive, turn, openShelf, ui, go, art, ag, frame, resize, get rack() { return rack; }, manual: false, run(sec) { for (let t = 0; t < sec; t += 1 / 60) step(1 / 60); setCam(); R.render(sc, cam); } };
 { const ro = new ResizeObserver(resize); ro.observe($('app')); ro.observe($('paperBox')); } ui(); resize(); requestAnimationFrame(loop); title();
 </script>
 <script>
