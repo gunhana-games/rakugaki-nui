@@ -147,7 +147,7 @@
   #shelf { background: #f6dcd8; pointer-events: auto; } #shelf h2 { font: 20px "RnPop"; margin: 8px 0 10px; }
   #rack { flex: 1; width: 100%; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; row-gap: 14px; padding: 4px 2px 14px; }
   #rack div { position: relative; text-align: center; cursor: pointer; padding-bottom: 17px; background: linear-gradient(#0000 calc(100% - 17px), #0002 calc(100% - 17px), #0000), var(--wood) 0 100% / 420px 17px no-repeat; }
-  #rack div.e { aspect-ratio: 1 / 1.06; cursor: default; } #rack div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 17px; background: linear-gradient(#fff5, #0000 30%, #6b3a2055); box-shadow: 0 7px 8px #7a3f3a30; }
+  #rack div.e { aspect-ratio: 1 / 1.06; cursor: default; } #rack div.lk { cursor: pointer; } #rack div.lk b { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font: 12px "RnPop"; color: #fff; background: #f08ba2cc; border-radius: 99px; padding: 3px 10px; } #rack div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 17px; background: linear-gradient(#fff5, #0000 30%, #6b3a2055); box-shadow: 0 7px 8px #7a3f3a30; }
   #rack img { width: 92%; aspect-ratio: 1; object-fit: contain; object-position: bottom; display: block; margin: 0 auto -8px; } #rack span { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%) rotate(-2deg); z-index: 1; font: 11.5px "RnHand"; -webkit-text-stroke: .4px currentColor; background: #fff7c9; padding: 3px 7px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 1px 3px #5a2f3a50; }
   #shelf .row { display: flex; gap: 8px; padding-top: 10px; } #shelf .row.sub { padding-top: 6px; } #shelf .row.sub button { font-size: 13px; padding: 8px 14px; min-height: 0; } #delMode.on { background: #e2474b; color: #fff; }
   #rackTip { margin: -4px 0 8px; font-size: 12.5px; color: #8a5a4a; min-height: 0; } #rackTip:empty { display: none; } #rackTip.warn { color: #c2343a; font-weight: 700; }
@@ -214,7 +214,7 @@
   <div id="shop" class="scr"><button id="bgBtn" class="tool" data-ic="photo">背景</button><button id="rollBtn2" class="tool" data-ic="roll">寝かせる</button><button id="dressBtn" class="tool" data-ic="dress">着せかえ</button><button id="level2" class="tool level" data-ic="level">まっすぐ</button><div id="bglist"></div><div id="shopGap"></div>
     <div id="card"><canvas id="orig" width="200" height="220"></canvas><div class="top"><input id="name" maxlength="14" spellcheck="false" autocomplete="off" aria-label="ぬいぐるみの名前"><div id="price"></div></div><label id="lineBox"><span>ひとこと<i id="canWrite">名前もひとことも、押すと書けるよ</i></span><textarea id="line" rows="2" maxlength="40" spellcheck="false" autocomplete="off"></textarea></label></div>
     <div id="after">
-      <div id="fullNote">棚がいっぱい（12体）で、この子はまだ棚にいません<button id="fullOpen">棚で1体手放す</button></div>
+      <div id="fullNote"><span id="fullTxt"></span><button id="fullOpen">棚で1体手放す</button></div>
       <div id="btns"><button id="again" class="main">もう1つ作る</button><button id="save">画像を保存</button><button id="share">Xでシェア</button><button id="toShelf2">たな</button></div>
       <div id="msg"></div>
       <div class="links"><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a><a href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a></div>
@@ -231,14 +231,14 @@
 <div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
 
 <script src="three.min.js?v=2"></script>
-<script src="scenes.js?v=38"></script>
-<script src="nurie.js?v=38"></script>
-<script src="font.js?v=38"></script>
-<script src="audio.js?v=38"></script>
-<script src="tex.js?v=38"></script>
-<script src="cloth.js?v=38"></script>
-<script src="nui.js?v=38"></script>
-<script src="kiri.js?v=38"></script>
+<script src="scenes.js?v=39"></script>
+<script src="nurie.js?v=39"></script>
+<script src="font.js?v=39"></script>
+<script src="audio.js?v=39"></script>
+<script src="tex.js?v=39"></script>
+<script src="cloth.js?v=39"></script>
+<script src="nui.js?v=39"></script>
+<script src="kiri.js?v=39"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -322,7 +322,7 @@ const soft = p => !!NUI.SOFT[p.id], kindOf = k => PARTS.find(v => (v.key || v.id
 // ---- 月額メンバーのおまけ（段は gunhana-support.js が持つ。0=なし、1=月550円、2=月1,100円、3=月3,300円）。今まで無料だった物には鍵をかけない ----
 const lvl = () => { try { return window.ghMember ? window.ghMember.level() : 0; } catch (e) { return 0; } }, locked = v => !!v && (v.m || 0) > lvl();
 const LOCK_MSG = '月額メンバーのおまけです。できあがりの画面の下で、くわしく見られます';
-function lockNote() { sfx('undo', 0.5); if (S.scr === 'make') $('how').firstChild.textContent = LOCK_MSG; else if (S.scr === 'shop') $('msg').textContent = LOCK_MSG; else note(LOCK_MSG); }
+function lockNote() { sfx('undo', 0.5); if (S.scr === 'make') $('how').firstChild.textContent = LOCK_MSG; else if (S.scr === 'shop') $('msg').textContent = LOCK_MSG; else if (S.scr === 'shelf') { $('rackTip').className = 'warn'; $('rackTip').textContent = LOCK_MSG; } else note(LOCK_MSG); }
 function drawLocks() {
   document.querySelectorAll('#plist button').forEach(b => b.classList.toggle('lock', locked(kindOf(b.dataset.k))));
   document.querySelectorAll('#slist button').forEach((b, i) => b.classList.toggle('lock', locked(NURIE[i])));
@@ -955,7 +955,7 @@ function photo(c, w, h) {
 
 /* ---- 棚に残す ---- */
 let rack = []; try { rack = JSON.parse(localStorage.getItem('nui-rack') || '[]'); } catch (e) {}
-function saveItem() { if (!S.item) return false; if (!S.item.thumb) S.item.thumb = thumb(); const i = rack.findIndex(r => r.id === S.item.id); if (i < 0 && rack.length >= CFG.maxSave) { document.body.classList.add('full'); return false; } document.body.classList.remove('full'); if (i >= 0) rack[i] = S.item; else rack.unshift(S.item); for (let k = 0; k < 12; k++) { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); break; } catch (e) { if (rack.length <= 1) break; rack.pop(); } } return true; }
+function saveItem() { if (!S.item) return false; if (!S.item.thumb) S.item.thumb = thumb(); const i = rack.findIndex(r => r.id === S.item.id); if (i < 0 && rack.length >= cap()) { fillNote(); document.body.classList.add('full'); return false; } document.body.classList.remove('full'); if (i >= 0) rack[i] = S.item; else rack.unshift(S.item); for (let k = 0; k < 12; k++) { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); break; } catch (e) { if (rack.length <= 1) break; rack.pop(); } } return true; }
 const putRack = () => { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); } catch (e) {} };
 function thumb() {
   const n = S.nui, vis = [shop.visible, past.visible, desk.visible, catcher.visible]; shop.visible = past.visible = desk.visible = catcher.visible = false; const keep = [n.group.rotation.clone(), n.group.position.clone()]; n.group.rotation.set(0, 0, 0); n.group.position.set(0, n.low, 0); const c = new THREE.PerspectiveCamera(20, 1, 0.1, 50), m = Math.max(n.w, n.h) + 0.3, d = m / (2 * Math.tan(10 * Math.PI / 180)); c.position.set(0, m / 2 + 0.1, d); c.lookAt(0, m / 2 - 0.15, 0);
@@ -967,7 +967,7 @@ function putPast() {
   past.clear(); const list = rack.filter(r => !S.item || r.id !== S.item.id).slice(0, 4), half = (S.nui ? S.nui.w : 1.4) / 2;
   list.forEach((r, i) => { if (!r.thumb) return; const t = thumbTex[r.id] = thumbTex[r.id] || new THREE.TextureLoader().load(r.thumb.u); t.colorSpace = THREE.SRGBColorSpace; const s = r.thumb.m * 0.62, o = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: 0xd8cdcb, depthWrite: false })); const k = i % 2 ? -1 : 1; o.position.set(k * (half + 0.6 + (i >> 1) * 1.05), s / 2 - 0.15 * 0.62, -1.45 - (i >> 1) * 0.08); o.renderOrder = -1; past.add(o); });
 }
-function openShelf(from, del) { S.from = from; needKanji(); $('rack').classList.toggle('del', !!del); $('delMode').classList.toggle('on', !!del); $('delMode').textContent = del ? 'おわり' : '手放す'; $('rackTip').className = del && document.body.classList.contains('full') ? 'warn' : ''; $('rackTip').textContent = del ? (document.body.classList.contains('full') ? '手放す子をえらんでね。今の子が入ります' : '× を押すと、その子を手放します') : rack.length ? `${rack.length} / ${CFG.maxSave} 体` : ''; $('groupBtn').style.visibility = $('delMode').style.visibility = rack.length ? '' : 'hidden'; $('rack').innerHTML = rack.map((r, i) => `<div data-i="${i}"><img src="${r.thumb ? r.thumb.u : ''}" alt=""><span></span><button class="x" aria-label="手放す">×</button></div>`).join('') + (rack.length ? '<div class="e"></div>'.repeat(Math.max(0, Math.max(12, Math.ceil(rack.length / 3) * 3) - rack.length)) : '<p style="grid-column:1/4;text-align:center;line-height:2;margin-top:30%">まだ、なにもいません。<br>1ぴき作ると、ここに並びます。</p>'); document.querySelectorAll('#rack span').forEach((s, i) => { s.textContent = rack[i].name; }); sfx('btn', 0.6); go('shelf'); }
+function openShelf(from, del) { S.from = from; needKanji(); $('rack').classList.toggle('del', !!del); $('delMode').classList.toggle('on', !!del); $('delMode').textContent = del ? 'おわり' : '手放す'; $('rackTip').className = del && document.body.classList.contains('full') ? 'warn' : ''; $('rackTip').textContent = del ? (document.body.classList.contains('full') ? '手放す子をえらんでね。今の子が入ります' : '× を押すと、その子を手放します') : rack.length ? (rack.length > cap() ? `${rack.length} 体（無料は${cap()}体まで。今いる子はそのまま）` : `${rack.length} / ${cap()} 体`) : ''; $('groupBtn').style.visibility = $('delMode').style.visibility = rack.length ? '' : 'hidden'; $('rack').innerHTML = rack.map((r, i) => `<div data-i="${i}"><img src="${r.thumb ? r.thumb.u : ''}" alt=""><span></span><button class="x" aria-label="手放す">×</button></div>`).join('') + (rack.length ? Array.from({ length: Math.max(0, Math.max(12, Math.ceil(rack.length / 3) * 3) - rack.length) }, (_, j) => rack.length + j >= cap() ? '<div class="e lk"><b>限定</b></div>' : '<div class="e"></div>').join('') : '<p style="grid-column:1/4;text-align:center;line-height:2;margin-top:30%">まだ、なにもいません。<br>1ぴき作ると、ここに並びます。</p>'); document.querySelectorAll('#rack span').forEach((s, i) => { s.textContent = rack[i].name; }); sfx('btn', 0.6); go('shelf'); }
 $('rack').onclick = e => {
   const d = e.target.closest('[data-i]'); if (!d) return; const i = +d.dataset.i, x = e.target.closest('.x');
   if ($('rack').classList.contains('del')) { if (!x) return; if (!x.classList.contains('ask')) { $('rack').querySelectorAll('.x.ask').forEach(b => { b.classList.remove('ask'); b.textContent = '×'; }); x.classList.add('ask'); x.textContent = '手放す？'; sfx('pick', 0.6); return; }
@@ -975,6 +975,7 @@ $('rack').onclick = e => {
     if (document.body.classList.contains('full') && S.item && saveItem()) { openShelf(S.from); $('rackTip').textContent = '今の子を棚にしまいました'; return; } openShelf(S.from, rack.length > 0); return; }
   revive(rack[i]);
 };
+$('rack').addEventListener('click', e => { if (e.target.closest('.lk')) lockNote(); });
 $('delMode').onclick = () => { sfx('btn', 0.6); openShelf(S.from, !$('rack').classList.contains('del')); };
 $('fullOpen').onclick = () => { saveItem(); openShelf('shop', true); };
 const load = u => new Promise(ok => { if (!u) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
@@ -1124,6 +1125,9 @@ $('share').onclick = async () => {
   window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener'); try { if (copy) { await copy; $('msg').textContent = '画像をコピーしました。投稿欄に貼り付けると画像も付きます'; } } catch (e) {}
 };
 
+// 棚に並べられる数：無料は6体、おやつプラン（月550円）から12体（多い時も、今いる子は消さない）
+addEventListener('gh-member', () => { if (document.body.classList.contains('full') && S.item && S.scr === 'shop') saveItem(); });
+const cap = () => lvl() >= 1 ? 12 : 6, fillNote = () => { $('fullTxt').textContent = lvl() < 1 ? `棚がいっぱい（${cap()}体）。おやつプランなら12体まで` : `棚がいっぱい（${cap()}体）で、この子はまだ棚にいません`; };
 // 棚のみんなで1枚（並べて撮った写し）
 async function groupCard() {
   await needKanji(); const W = 1080, H = 1350, c = NUI.mk(W, H), g = c.getContext('2d'), list = rack.slice(0, 12), n = list.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), top = 190, bot = 1240, rh = (bot - top) / rows, cw = (W - 80) / cols, sz = Math.min(rh - 40, cw - 10);
@@ -1148,7 +1152,7 @@ window.DBG = { groupCard, S, D, CFG, R, sc, cam, C, sq, step, setCam, T, PAGE, s
 </script>
 <script>
 // 応援欄に出す、このゲームの月額メンバーのおまけ（gunhana-support.js が読む）
-window.GH_PERKS = [["月550円", ["限定の部品（ほし・おはな・キラ目・つぎあて・ぽんぽん）", "限定の下絵（くじら・りす・ユニコーン）", "限定の布（ボア・デニム・フェルト）", "限定のぬい撮りの背景（星空・桜・海辺・雪の夜）", "できあがりの画像に「★ サポーター」の印"]], ["月1,100円", ["月550円のおまけを全部", "＋ 服をかく：ぬいぐるみの上をなぞった所が、別の色・柄（8種類）の布になる。作った服はクローゼットに取っておいて、ほかの子にも着せられる。棚の子も着せかえできる", "＋ 小物（ベレー帽・むぎわら帽子・おうかん・めがね・リュック・名札・ネクタイ）。好きな所に、好きな大きさと向きで", "＋ さらに布（サテン・コーデュロイ・ニット・ベロア・キルト）"]], ["月3,300円", ["月1,100円と月550円のおまけを全部", "＋ 月に1つ、ほしい物をリクエスト"]]];
+window.GH_PERKS = [["月550円", ["限定の部品（ほし・おはな・キラ目・つぎあて・ぽんぽん）", "限定の下絵（くじら・りす・ユニコーン）", "限定の布（ボア・デニム・フェルト）", "限定のぬい撮りの背景（星空・桜・海辺・雪の夜）", "棚に12体まで並べられる（無料は6体）", "できあがりの画像に「★ サポーター」の印"]], ["月1,100円", ["月550円のおまけを全部", "＋ 服をかく：ぬいぐるみの上をなぞった所が、別の色・柄（8種類）の布になる。作った服はクローゼットに取っておいて、ほかの子にも着せられる。棚の子も着せかえできる", "＋ 小物（ベレー帽・むぎわら帽子・おうかん・めがね・リュック・名札・ネクタイ）。好きな所に、好きな大きさと向きで", "＋ さらに布（サテン・コーデュロイ・ニット・ベロア・キルト）"]], ["月3,300円", ["月1,100円と月550円のおまけを全部", "＋ 月に1つ、ほしい物をリクエスト"]]];
 addEventListener('load', () => drawLocks());
 </script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
