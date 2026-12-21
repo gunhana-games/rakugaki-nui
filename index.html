@@ -41,7 +41,13 @@
   #title [data-gh-member] { width: 100%; display: flex; flex-direction: column; align-items: center; } #title .gh-mem-open { background: #fffaf2d9; border-radius: 999px; padding: 4px 12px; }   /* 木の床の上でも読めるように */
 
   /* いま何番めか（絵の画面と、わたの画面の上に、いつも出る） */
-  #steps { position: absolute; left: 10px; right: 52px; top: max(8px, env(safe-area-inset-top)); z-index: 4; height: 38px; display: none; background: #fffaf2; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px #5a331c40; }
+  /* コツ：いつでも開ける、作り方の説明 */
+  #kotsuBtn { position: absolute; right: 52px; top: max(8px, env(safe-area-inset-top)); z-index: 5; width: 40px; height: 38px; padding: 0; border-radius: 12px; font-size: 10px; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; } #kotsuBtn svg { width: 20px; height: 20px; display: block; } body[data-s=shop] #kotsuBtn { right: 8px; margin-top: 46px; z-index: 2; width: 38px; } #kotsuBtn.new::after { content: ''; position: absolute; top: 0; right: 0; width: 11px; height: 11px; border-radius: 50%; background: #f2688a; border: 2px solid #fff; }
+  #tp > div { height: 100%; max-height: 700px; display: flex; flex-direction: column; padding: 12px 10px 10px; } #tpTabs { display: flex; gap: 6px; margin-bottom: 8px; } #tpTabs button { flex: 1; padding: 9px 0; font-size: 14px; background: #f4e5da; box-shadow: none; } #tpTabs .on { background: #f2688a; color: #fff; }
+  #tpList { flex: 1; min-height: 0; overflow-y: auto; text-align: left; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } #tpList section { background: #fdeee9; border-radius: 16px; padding: 11px 10px 10px; margin-bottom: 9px; } #tpList h3 { font: 15px/1.35 "RnPop"; margin: 0 0 4px; color: #d94468; } #tpList section > p { font-size: 13px; line-height: 1.55; margin: 0; }
+  .pics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 8px; } .pics.n1 { grid-template-columns: 1fr; } .pics.n3 { grid-template-columns: repeat(3, 1fr); } .pics figure { position: relative; margin: 0; background: #fffaf2; border-radius: 12px; padding: 5px 4px 7px; text-align: center; } .pics div { display: flex; align-items: center; justify-content: center; min-height: 92px; } .pics img { display: block; min-width: 0; } .pics .out { width: 100%; max-width: 132px; } .pics .in + .out { width: 62%; } .pics .in { width: 34%; max-width: 74px; border-radius: 5px; box-shadow: 0 1px 3px #5a331c40; } .pics figcaption { font-size: 12px; line-height: 1.3; margin-top: 3px; } .pics.n3 figcaption { font-size: 11px; }
+  .pics figure::before { position: absolute; left: 6px; top: 5px; width: 20px; height: 20px; border-radius: 50%; color: #fff; font: bold 13px/20px "RnMaru"; z-index: 1; } .pics .ok::before { content: '○'; background: #3fae94; } .pics .ng::before { content: '×'; background: #9b8a84; } #tpX { margin-top: 8px; }
+  #steps { position: absolute; left: 10px; right: 98px; top: max(8px, env(safe-area-inset-top)); z-index: 4; height: 38px; display: none; background: #fffaf2; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px #5a331c40; }
   body[data-s=draw] #steps, body[data-s=make] #steps { display: flex; }
   #steps button { flex: 1 1 auto; padding: 0 2px; border-radius: 0; box-shadow: none; background: none; font-size: 12px; white-space: nowrap; letter-spacing: -.03em; color: #8a6f66; display: flex; align-items: center; justify-content: center; gap: 4px; border-left: 1.5px solid #ecd6c8; } #steps button:first-child { border: 0; } #steps button:active { transform: none; }
   #steps b { width: 18px; height: 18px; line-height: 18px; border-radius: 50%; background: #ecd6c8; font-size: 12px; font-weight: normal; } #steps .on { background: #f2688a; color: #fff; } #steps .on b { background: #fff; color: #e0476d; }
@@ -158,7 +164,8 @@
   #viewer { position: fixed; inset: 0; z-index: 9; background: #000c; color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; } #viewer img { max-width: 100%; max-height: 76vh; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   @media (max-height: 640px) { .big > button, #cloths button { height: 38px; } .rw.up > button { height: 40px; } .up .dot { height: 21px; } .up .ib svg, .up .dot svg { width: 19px; height: 19px; } .up .dot i { transform: scale(.85); } .rw > button { height: 32px; } #line2 button, #fillTip { height: 32px; line-height: 30px; } .panel { gap: 5px; padding: 6px; } #mpanel { padding-top: 0; min-height: 166px; } #mtabs { margin: 0 -6px; } #paint { gap: 6px; } #colors { gap: 4px 6px; } #colors i { max-width: 27px; } #parts { min-height: 146px; } #plist button { height: 56px; } #plist canvas { width: 32px; height: 32px; } #side { gap: 5px; } #side .tool { flex-basis: 42px; } .tool svg, .tool i { width: 19px; height: 19px; } button.main { padding: 9px 26px; font-size: 17px; } #line { font-size: 14px; margin: 5px 4px 2px; } #orig { width: 58px; height: 64px; top: -62px; } }
-  @media (max-width: 350px) { #steps button { font-size: 10.5px; gap: 2px; } .panel button, .big > button { letter-spacing: -.08em; font-size: 11.5px; } .big > button { font-size: 12px; } .gapL { margin-left: 2px; } #line2 { gap: 3px; } #line2 .wd { flex-basis: 25px; } #line2 button { font-size: 11px; } #plist { gap: 3px; } #plist button { font-size: 9px; } #note { font-size: 11px; padding: 6px 9px; } #how b { font-size: 11px; padding: 5px 7px; letter-spacing: -.04em; } #btns { gap: 4px; } #btns button { padding: 10px 7px; font-size: 12px; } #btns .main { font-size: 13px; padding: 10px 10px; } }
+  @media (max-width: 410px) { #steps button { flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.1; } #steps b { width: 15px; height: 15px; font-size: 10.5px; line-height: 15px; } }
+  @media (max-width: 350px) { #steps button { font-size: 10px; } .panel button, .big > button { letter-spacing: -.08em; font-size: 11.5px; } .big > button { font-size: 12px; } .gapL { margin-left: 2px; } #line2 { gap: 3px; } #line2 .wd { flex-basis: 25px; } #line2 button { font-size: 11px; } #plist { gap: 3px; } #plist button { font-size: 9px; } #note { font-size: 11px; padding: 6px 9px; } #how b { font-size: 11px; padding: 5px 7px; letter-spacing: -.04em; } #btns { gap: 4px; } #btns button { padding: 10px 7px; font-size: 12px; } #btns .main { font-size: 13px; padding: 10px 10px; } }
 </style>
 </head>
 <body data-s="title">
@@ -225,20 +232,22 @@
   <div id="cl" class="sheet"><div><h2>クローゼット</h2><p class="clTip">押すと、その服を着せます。形がちがう子にも、体の大きさに合わせて着せます</p><div id="clist"></div><div class="rw"><button id="clPut" class="main">いまの服をしまう</button><button id="clX">とじる</button></div></div></div>
   <div id="ds" class="sheet"><div><h2>服の色と柄</h2><h3>色</h3><div id="dgrid"></div><h3>柄</h3><div id="dpat"></div><h3>柄の色</h3><div id="d2"></div><div class="rw"><button id="dsX" class="main">これでOK</button></div></div></div>
   <div id="cs" class="sheet"><div><h2>ほかの色</h2><div id="cgrid"></div><div class="rw"><button id="csPick">絵から色をとる</button><label>自分で作る<input type="color" id="csOwn"></label><button id="csX">とじる</button></div></div></div>
+  <div id="tp" class="sheet"><div><h2>作り方のコツ</h2><div id="tpTabs"></div><div id="tpList"></div><button id="tpX" class="main">とじる</button></div></div>
+  <button id="kotsuBtn" data-ic="tip" aria-label="作り方のコツ">コツ</button>
   <button id="mute" aria-label="音"></button>
   <div id="flash"></div>
 </div>
 <div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
 
 <script src="three.min.js?v=2"></script>
-<script src="scenes.js?v=40"></script>
-<script src="nurie.js?v=40"></script>
-<script src="font.js?v=40"></script>
-<script src="audio.js?v=40"></script>
-<script src="tex.js?v=40"></script>
-<script src="cloth.js?v=40"></script>
-<script src="nui.js?v=40"></script>
-<script src="kiri.js?v=40"></script>
+<script src="scenes.js?v=41"></script>
+<script src="nurie.js?v=41"></script>
+<script src="font.js?v=41"></script>
+<script src="audio.js?v=41"></script>
+<script src="tex.js?v=41"></script>
+<script src="cloth.js?v=41"></script>
+<script src="nui.js?v=41"></script>
+<script src="kiri.js?v=41"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -297,6 +306,7 @@ for (const k of ['parts', 'undo', 'drawn', 'lay']) Object.defineProperty(D, k, {
 const pg = () => G2[D.side];
 const svgL = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="#5a3f38" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
+  tip: svgL('<path d="M9 18h6M10 21h4M8.500 15.500C6.500 14 5.500 12 5.500 9.700a6.500 6.500 0 0 1 13 0c0 2.300-1 4.300-3 5.800z"/>'),
   pen: svgL('<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>'), thin: svgL('<path d="M4 17C8 5 12 20 20 7"/>', 1.8), undo: svgL('<path d="M4 9h10a5.500 5.500 0 0 1 0 11H8"/><path d="M8 4L3.500 9 8 14"/>'), trash: svgL('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', 2),
   flip: svgL('<path d="M12 3v18" stroke-dasharray="2.500 3"/><path d="M8.500 6H4v12h4.500M15.500 6H20v12h-4.500"/>'), copy: svgL('<rect x="4" y="4" width="11" height="12" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V9"/>'), book: svgL('<circle cx="6.500" cy="6.500" r="2.500"/><circle cx="17.500" cy="6.500" r="2.500"/><circle cx="12" cy="13" r="8" fill="#ffd0da"/><path d="M9.200 12v.4M14.800 12v.4M10.500 16q1.500 1.200 3 0"/>', 1.9), spin: svgL('<path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20.500 3v4.500H16"/>'), dress: svgL('<path d="M9 3.500L4 6.500l1.800 4L8 9.500V20.500h8V9.500l2.200 1L20 6.500l-5-3a3 3 0 0 1-6 0z"/>'), roll: svgL('<path d="M2 21h20"/><rect x="3" y="8" width="5.500" height="12" rx="2.750" stroke-dasharray="2 2"/><rect x="11" y="14.500" width="11" height="5.500" rx="2.750"/><path d="M6 5.500Q12 2 17 10"/><path d="M17.500 6.500L17 10l-3.300-1"/>'), tilt: svgL('<path d="M18.500 4v4.500h-4.500"/><path d="M18 8.300A8 8 0 1 0 20 13"/><path d="M12 8.500v7M9.500 13l2.500 2.500 2.500-2.500"/>'), level: svgL('<path d="M12 4v13M7.500 8.500L12 4l4.500 4.500M5 20.500h14"/>'), photo: svgL('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.600"/>'),
   tap: svgL('<path d="M9 12V5.500a1.700 1.700 0 0 1 3.400 0V11l5 1.200a2.200 2.200 0 0 1 1.700 2.500L18.300 20h-7L6.500 14.500a1.600 1.600 0 0 1 2.500-1.800z"/>', 2), same: '<svg viewBox="0 0 24 24" stroke="#5a3f38" stroke-width="1.8"><circle cx="7.500" cy="7.500" r="4" fill="#f2688a"/><circle cx="17" cy="11" r="3" fill="#f2688a"/><circle cx="9.500" cy="17.500" r="3.500" fill="#f2688a"/></svg>', loop: svgL('<path d="M12 4c6 0 9 3 8.500 7.500S16 20 11 20 3.500 16 4 11.500 7 4 12 4z" stroke-dasharray="3.500 3.500"/>'),
@@ -990,6 +1000,18 @@ async function revive(it) {
   if (!it.v) NUI.bake(art); D.filled = true; D.side = 0; D.sel = null; S.cloth = it.cloth; S.edge = it.edge || 'keep'; const n = NUI.make({ art, parts: PAGE[0].parts, artB: im[1] ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[it.cloth], edge: S.edge }); if (!n) return;
   setNui(n); n.unpack(it.gain); S.item = it; document.body.classList.remove('full'); S.card = null; S.puff = S.shown = it.puff; n.puff(it.puff); go('shop'); S.phase = 'drop'; fillCard(); frame(true); putPast(); body.y = 1.2; body.v = 0; body.air = true; sfx('btn', 0.6);
 }
+
+/* ---- コツ：絵つきの説明（言葉は scenes.js の TIPS、絵は tips.js を開いた時に読みこむ） ---- */
+let tipJs = null; const needTips = () => tipJs = tipJs || new Promise(ok => { const e = document.createElement('script'); e.src = 'tips.js?v=1'; e.onload = ok; e.onerror = () => { tipJs = null; ok(); }; document.head.append(e); });
+let tipSeen = false; try { tipSeen = !!localStorage.getItem('nui-tips'); } catch (e) {} $('kotsuBtn').classList.toggle('new', !tipSeen);
+function drawTips(i) {
+  const im = typeof TIP_IMG === 'undefined' ? {} : TIP_IMG, pic = ([n, cap, k], v) => { const m = im[n] || []; return `<figure class="${k || ''}"><div>${v.paper && m[1] ? `<img class="in" src="${m[1]}" alt="">` : ''}${m[0] ? `<img class="out" src="${m[0]}" alt="">` : ''}</div><figcaption>${cap}</figcaption></figure>`; };
+  $('tpTabs').innerHTML = TIPS.map((s, j) => `<button data-i="${j}" class="${j === i ? 'on' : ''}">${s.name}</button>`).join('');
+  $('tpList').innerHTML = TIPS[i].list.map(v => `<section><h3>${v.t}</h3><p>${v.s}</p>${v.pics.length ? `<div class="pics n${v.pics.length}">${v.pics.map(p => pic(p, v)).join('')}</div>` : ''}</section>`).join(''); $('tpList').scrollTop = 0;
+}
+$('kotsuBtn').onclick = () => { if (S.hold || drag) return; const i = S.scr === 'make' ? 2 : S.scr === 'draw' && D.tab === 'parts' ? 1 : 0; $('tp').classList.add('on'); drawTips(i); needTips().then(() => { if ($('tp').classList.contains('on')) drawTips(+($('tpTabs').querySelector('.on') || { dataset: { i } }).dataset.i); }); sfx('pick', 0.8); $('kotsuBtn').classList.remove('new'); try { localStorage.setItem('nui-tips', '1'); } catch (e) {} };
+$('tpTabs').onclick = e => { const b = e.target.closest('button'); if (b) { drawTips(+b.dataset.i); sfx('pick', 0.8); } };
+$('tpX').onclick = () => { $('tp').classList.remove('on'); sfx('btn', 0.6); }; $('tp').onclick = e => { if (e.target === $('tp')) $('tp').classList.remove('on'); };
 
 /* ---- なおす（無料）：できた子・棚の子を、絵からわたまで直す。「できた！」で同じ子が新しくなる。「やめる」なら何も変わらない ---- */
 const fixSnap = () => JSON.stringify([art.toDataURL(), PAGE[1].drawn ? artB.toDataURL() : '', PAGE[0].parts, PAGE[1].parts]);
