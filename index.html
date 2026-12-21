@@ -93,7 +93,7 @@
   #copy { display: none; } #draw.back #copy { display: flex; } #draw.back #papers, #draw.back #nurie, #draw.s2 #papers, #draw.s2 #nurie, #draw.s2 #clear, #draw.s2 #copy { display: none; }
   #piece, #pieceBar { display: none; } #draw.piece #piece { display: block; } #draw.piece #art, #draw.piece #back, #draw.piece #bg { opacity: .55; } #draw.piece #papers, #draw.piece #nurie, #draw.piece #copy, #draw.piece #flip { display: none; } #draw.piece #pieceBar, #draw.cut #pieceBar { display: block; } #draw.warp #pieceBar { display: block; } #draw.busy #goBack, #draw.busy #flip, #draw.cut #undo, #draw.warp #undo, #draw.busy #add, #draw.busy #knobs { display: none !important; } #draw.held #goBack { display: none; }
   .mode { display: none; flex-direction: column; justify-content: space-between; gap: 6px; min-height: inherit; } .mode p { margin: auto 0; text-align: center; font-size: 13px; line-height: 1.7; } .mode b { font: 16px "RnPop"; } #draw.cut #cutTip, #draw.warp #warpTip, #draw.stamp #stampTip { display: flex; } #cutWay button { padding: 0 2px; } .mode .rw > button { flex: 1 1 auto; }
-  button.main.ok { background: linear-gradient(#6fd0b8, #3fae94); box-shadow: 0 4px 0 #2f8b76, 0 8px 16px #4a2a1640; } #draw:not(.s2) #goBack { display: none; }
+  button.main.ok { background: linear-gradient(#6fd0b8, #3fae94); box-shadow: 0 4px 0 #2f8b76, 0 8px 16px #4a2a1640; } body:not(.fix) #draw:not(.s2) #goBack { display: none; }
   #nurie { background: #ffd0da; } #flip, #copy { background: #bfe3ee; }
   #sheet { position: absolute; inset: 0; z-index: 6; display: none; flex-direction: column; align-items: center; justify-content: center; background: #5a331c99; padding: 12px; } #sheet.on { display: flex; }
   #sheet > div { background: #fffaf2; border-radius: 20px; padding: 14px 12px; width: 100%; max-height: 100%; overflow-y: auto; box-shadow: 0 12px 30px #4a2a1670; text-align: center; } #sheet h2 { font: 18px "RnPop"; margin: 0 0 10px; }
@@ -124,7 +124,7 @@
   #ds h3 { font: 13px "RnPop"; margin: 8px 0 5px; text-align: left; } #dgrid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; } #dgrid i, #d2 i { aspect-ratio: 1; border-radius: 7px; cursor: pointer; box-shadow: inset 0 0 0 1px #0002; } #dgrid i.on, #d2 i.on { outline: 3px solid #f2688a; outline-offset: 1px; }
   #dpat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } #dpat button { box-shadow: none; background: #f4e5da; border-radius: 11px; padding: 4px 2px; font-size: 11.5px; } #dpat button.on { background: #ffd0da; box-shadow: inset 0 0 0 2.5px #f2688a; } #dpat canvas { display: block; width: 100%; aspect-ratio: 2; border-radius: 6px; margin-bottom: 2px; }
   #d2 { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; } #ds .rw { margin-top: 12px; } #ds .rw button { height: 42px; }
-  #bgBtn, #rollBtn2, #dressBtn { position: absolute; left: 10px; top: max(8px, env(safe-area-inset-top)); width: 58px; height: 48px; z-index: 3; } #rollBtn2 { left: 74px; } #dressBtn { left: 138px; } body.tilt #level2 { left: 202px; } #dressBtn.lock::after { top: -4px; right: -4px; }
+  #fixBtn, #bgBtn, #rollBtn2, #dressBtn { position: absolute; left: 10px; top: max(8px, env(safe-area-inset-top)); width: 58px; height: 48px; z-index: 3; } #bgBtn { left: 74px; } #rollBtn2 { left: 138px; } #dressBtn { left: 202px; } #level2 { left: 138px !important; top: calc(max(8px, env(safe-area-inset-top)) + 54px) !important; z-index: 2; } #dressBtn.lock::after { top: -4px; right: -4px; }
   body.dress #mtabs [data-m=wata] { display: none; }   /* 着せかえの時は、わたはさわらない */
   #closetBtn { flex: 1.4; font-size: 12px; } #cl .rw .main { flex: 2.2; font-size: 15px; white-space: nowrap; letter-spacing: -.03em; } #cl .clTip { font-size: 12px; margin: 0 0 8px; color: #8a6a5a; } #clist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 46vh; overflow-y: auto; } #clist > div { position: relative; background: #f4e5da; border-radius: 12px; padding: 5px; cursor: pointer; } #clist canvas { display: block; width: 100%; aspect-ratio: 100 / 110; border-radius: 8px; background: #fffdf7; } #clist input { width: 100%; box-sizing: border-box; border: 0; background: transparent; font: 12px "RnPop"; text-align: center; padding: 3px 0 0; color: #5a3f38; } #clist .del { position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; padding: 0; border-radius: 99px; font-size: 13px; line-height: 26px; background: #fff; box-shadow: 0 1px 4px #0003; } #clist .del.ask { width: auto; padding: 0 8px; background: #e2474b; color: #fff; } #clist .none { grid-column: 1 / 4; text-align: center; font-size: 13px; padding: 18px 0; background: none; cursor: default; }
   #bglist { position: absolute; left: 8px; right: 8px; top: calc(max(8px, env(safe-area-inset-top)) + 54px); z-index: 3; display: none; gap: 6px; overflow-x: auto; padding: 6px; background: #fffaf2ee; border-radius: 14px; box-shadow: 0 6px 18px #4a2a1640; } #bglist.on { display: flex; }
@@ -211,7 +211,7 @@
       <div class="foot"><button id="backBtn">もどる</button><button id="doneBtn" class="main">できた！</button></div>
     </div>
   </div>
-  <div id="shop" class="scr"><button id="bgBtn" class="tool" data-ic="photo">背景</button><button id="rollBtn2" class="tool" data-ic="roll">寝かせる</button><button id="dressBtn" class="tool" data-ic="dress">着せかえ</button><button id="level2" class="tool level" data-ic="level">まっすぐ</button><div id="bglist"></div><div id="shopGap"></div>
+  <div id="shop" class="scr"><button id="fixBtn" class="tool" data-ic="pen">なおす</button><button id="bgBtn" class="tool" data-ic="photo">背景</button><button id="rollBtn2" class="tool" data-ic="roll">寝かせる</button><button id="dressBtn" class="tool" data-ic="dress">着せかえ</button><button id="level2" class="tool level" data-ic="level">まっすぐ</button><div id="bglist"></div><div id="shopGap"></div>
     <div id="card"><canvas id="orig" width="200" height="220"></canvas><div class="top"><input id="name" maxlength="14" spellcheck="false" autocomplete="off" aria-label="ぬいぐるみの名前"><div id="price"></div></div><label id="lineBox"><span>ひとこと<i id="canWrite">名前もひとことも、押すと書けるよ</i></span><textarea id="line" rows="2" maxlength="40" spellcheck="false" autocomplete="off"></textarea></label></div>
     <div id="after">
       <div id="fullNote"><span id="fullTxt"></span><button id="fullOpen">棚で1体手放す</button></div>
@@ -231,14 +231,14 @@
 <div id="viewer"><div>画像を長押しして保存してください</div><img id="viewImg" alt="できたぬいぐるみ"><button id="close">とじる</button></div>
 
 <script src="three.min.js?v=2"></script>
-<script src="scenes.js?v=39"></script>
-<script src="nurie.js?v=39"></script>
-<script src="font.js?v=39"></script>
-<script src="audio.js?v=39"></script>
-<script src="tex.js?v=39"></script>
-<script src="cloth.js?v=39"></script>
-<script src="nui.js?v=39"></script>
-<script src="kiri.js?v=39"></script>
+<script src="scenes.js?v=40"></script>
+<script src="nurie.js?v=40"></script>
+<script src="font.js?v=40"></script>
+<script src="audio.js?v=40"></script>
+<script src="tex.js?v=40"></script>
+<script src="cloth.js?v=40"></script>
+<script src="nui.js?v=40"></script>
+<script src="kiri.js?v=40"></script>
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -430,7 +430,7 @@ function ui() {
   document.querySelectorAll('#colors i').forEach(i => i.classList.toggle('on', i.dataset.c === D.color && D.tool !== 'erase'));
   document.querySelectorAll('.pens button').forEach(b => { const p = b.dataset.p; b.classList.toggle('on', p === 'sym' ? D.sym : p === 'free' ? !D.shape : p === 'line' || p === 'maru' || p === 'kaku' ? D.shape === p : p === 'pen' || p === 'fill' || p === 'erase' ? D.tool === p : +p === D.size); });
   document.querySelectorAll('#plist button').forEach(b => b.classList.toggle('on', b.dataset.k === D.kind && !D.sel));
-  $('tools').dataset.tab = D.tab; $('tools').dataset.tool = D.tool; $('draw').classList.toggle('s2', D.tab === 'parts'); drawSteps();
+  $('tools').dataset.tab = D.tab; $('tools').dataset.tool = D.tool; $('draw').classList.toggle('s2', D.tab === 'parts'); drawSteps(); drawQuit();
   const b = D.side === 2 ? D.host : D.side, pc = D.side === 2; $('hint').innerHTML = pc ? '<span>くっつける物を、<br>つけたい所に描いてね</span>' : D.side ? '' : `<span>ここに描いてね<br>へたでも、だいじょうぶ<br><small>「ぬりえ」から始めてもいいよ${touch() ? '<br>二本指で、大きくしたり動かしたりできるよ' : ''}</small></span>`; $('zoom').innerHTML = D.zoom ? ICON.zout + '元の大きさ' : ICON.zoom + '大きくする'; $('zoom').classList.toggle('aim', !!D.aim); $('flip').innerHTML = ICON.flip + (D.side ? '表にもどる' : 'うらにかく'); $('paper').classList.toggle('back', !!b); $('draw').classList.toggle('back', D.side === 1); $('draw').classList.toggle('piece', pc); const held = D.tab === 'parts' && !!D.sel, ok = held || !!D.warp || !!D.stamp; for (const [k, v] of [['cut', D.cut], ['warp', D.warp], ['stamp', D.stamp], ['busy', D.cut || D.warp || D.stamp], ['held', held]]) $('draw').classList.toggle(k, !!v); $('toMake').classList.toggle('ok', ok && !pc); $('toMake').disabled = !!D.cut && (!D.cut.length || D.cut.some(c => c.bad)); if (D.cut) drawCutBar(); $('toMake').textContent = D.cut ? '部品にする' : pc ? 'これをくっつける' : ok ? 'これでOK' : D.tab === 'parts' ? 'ぬいぐるみにする' : 'つぎへ'; $('undo').disabled = !D.undo.length; drawOv();
 }
 function drawCutBar() {
@@ -461,7 +461,7 @@ document.querySelectorAll('.pens').forEach(l => { l.onclick = e => { const b = e
 function drawSteps() { if (S.scr !== 'draw' && D.zoom) setZoom(null); const n = S.scr === 'make' ? 3 : D.tab === 'parts' ? 2 : 1; document.querySelectorAll('#steps button').forEach(b => b.classList.toggle('on', +b.dataset.g === n)); $('steps').classList.toggle('piece', S.scr === 'draw' && D.side === 2); }
 const calmDown = () => { D.cut = D.sv = D.warp = D.stamp = null; };
 function goStep(n) { if (st) return; calmDown(); if (S.scr === 'make') { if (n < 3) leaveMake(n); return; } if (n === 3) { startMake(); return; } D.tab = n === 2 ? 'parts' : 'paint'; D.sel = null; D.arm = false; sfx('pick', 0.8); ui(); }
-$('steps').onclick = e => { const b = e.target.closest('button'); if (b) goStep(+b.dataset.g); }; $('goBack').onclick = () => goStep(1);
+$('steps').onclick = e => { const b = e.target.closest('button'); if (b) goStep(+b.dataset.g); }; $('goBack').onclick = () => S.fix && D.tab !== 'parts' ? quitFix() : goStep(1);
 // 紙をうらがえす。裏には、できあがりの形と、何も描かなかった時の色が出る
 $('flip').onclick = e => {
   e.stopPropagation(); if (st) return;
@@ -748,7 +748,7 @@ function clearNui() { if (S.nui) { S.nui.dispose(); S.nui = null; } stitch.count
 function setNui(n) { clearNui(); S.nui = n; sc.add(n.group); Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0, z: 0, hz: 0 }); Object.assign(sq, { v: 1, s: 0 }); Object.assign(lean, { v: 0, s: 0 }); Object.assign(poke, { v: 0, s: 0, on: false }); Object.assign(body, { y: 0, v: 0, air: false }); }
 
 function go(s) {
-  S.scr = s; document.body.dataset.s = s; document.body.classList.remove('stuff', 'carded', 'dress'); shop.visible = past.visible = s === 'shop' || s === 'title'; desk.visible = s === 'make'; if (s === 'shop') { setBg(S.bg); $('shop').scrollTop = 0; } else { catcher.visible = false; $('bglist').classList.remove('on'); } $('gl').style.visibility = s === 'draw' || s === 'shelf' ? 'hidden' : 'visible'; S.t = 0; $('msg').textContent = '';
+  S.scr = s; document.body.dataset.s = s; document.body.classList.remove('stuff', 'carded', 'dress'); document.body.classList.toggle('fix', !!S.fix); drawQuit(); shop.visible = past.visible = s === 'shop' || s === 'title'; desk.visible = s === 'make'; if (s === 'shop') { setBg(S.bg); $('shop').scrollTop = 0; } else { catcher.visible = false; $('bglist').classList.remove('on'); } $('gl').style.visibility = s === 'draw' || s === 'shelf' ? 'hidden' : 'visible'; S.t = 0; $('msg').textContent = '';
   bgm(); drawSteps(); if (s === 'draw') { ui(); requestAnimationFrame(resize); } else if (s !== 'shelf') frame(true);
 }
 
@@ -756,7 +756,7 @@ function go(s) {
 // 最初の画面の上の小さな棚：作った子が並ぶ（押すと棚へ）
 function drawTitleRack() { const l = rack.filter(r => r.thumb).slice(0, 5); document.body.classList.toggle('has', l.length > 0); $('titleRack').innerHTML = l.map(r => `<img src="${r.thumb.u}" alt="">`).join(''); }
 async function title() {
-  clearNui(); go('title'); await fontReady; if (S.scr !== 'title') return;
+  S.fix = null; clearNui(); go('title'); await fontReady; if (S.scr !== 'title') return;
   const c = NUI.mk(AW, AH), g = c.getContext('2d'), cols = ['#f58a3c', '#ffd34d', '#8fcf6a', '#79c8ee', '#f28fb0', '#a886dc']; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   [...'らくがき'].forEach((ch, i) => { g.font = '146px "RnPop"'; g.fillStyle = g.strokeStyle = cols[i]; g.lineWidth = 2; const x = 84 + i * 144, y = 130 + (i % 2 ? 14 : -6); g.strokeText(ch, x, y); g.fillText(ch, x, y); });
   [...'ぬい'].forEach((ch, i) => { g.font = '272px "RnPop"'; g.fillStyle = g.strokeStyle = cols[4 + i]; g.lineWidth = 1; const x = 168 + i * 264, y = 415 + (i ? 10 : 0); g.strokeText(ch, x, y); g.fillText(ch, x, y); });
@@ -765,11 +765,12 @@ async function title() {
 }
 
 /* ---- 縫う・綿をつめる ---- */
+function deskFit(n) { const m = desk.userData.mat; m.scale.set(Math.max(1, (n.w + 0.3) / 2.5), Math.max(1, (n.h + 0.3) / 2.9), 1); m.position.y = n.h / 2; }
 function startMake() { needKanji(); needCloth2(); NUI.setTag('');
   if (D.side === 2) return addPiece(); D.side = 0; D.sel = null; if (tabOf() !== 'wata') T.how = 'in'; const n = NUI.make({ art, parts: PAGE[0].parts, artB: PAGE[1].drawn ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[S.cloth], edge: S.edge });
   if (!n) { ui(); note(PAGE[0].drawn ? WORDS.tooSmall : WORDS.empty); sfx('undo', 0.6); return; }
-  setNui(n); go('make'); S.phase = 'cut'; S.puff = 0.03; S.shown = 0.03; S.vPuff = 0; S.hold = null; S.past = []; S.item = null; S.spin = 0; S.last = S.gain && S.gain.url === art.toDataURL() ? S.gain : null; if (S.last) n.unpack(S.last.g); n.u.uFur.value = 0.004; n.puff(0.03); n.parts.forEach(p => { p.o.visible = false; }); planStitches(n);
-  const m = desk.userData.mat; m.scale.set(Math.max(1, (n.w + 0.3) / 2.5), Math.max(1, (n.h + 0.3) / 2.9), 1); m.position.y = n.h / 2; sfx('cut', 0.9); drawStuff(); frame(true);
+  setNui(n); go('make'); S.phase = 'cut'; S.puff = 0.03; S.shown = 0.03; S.vPuff = 0; S.hold = null; S.past = []; S.item = null; S.spin = 0; S.last = S.gain && (S.fix || S.gain.url === art.toDataURL()) ? S.gain : null;   /* なおす時は、絵を変えても、わたと服をそのままの場所に残す */ if (S.last) n.unpack(S.last.g); n.u.uFur.value = 0.004; n.puff(0.03); n.parts.forEach(p => { p.o.visible = false; }); planStitches(n);
+  deskFit(n); sfx('cut', 0.9); drawStuff(); frame(true);
 }
 $('cloths').innerHTML = CLOTHS.map((c, i) => `<button data-i="${i}" class="ib"><i style="background-image:url(${CLOTH_TEX[c.id] || ''})"></i>${c.name}</button>`).join(''); drawLocks();
 function drawCloths() { document.querySelectorAll('#cloths button').forEach((b, i) => b.classList.toggle('on', i === (T.how === 'cloth' ? T.cloth : S.cloth))); document.querySelectorAll('#ways button').forEach(b => b.classList.toggle('on', b.dataset.w === T.how)); document.querySelectorAll('#edges button').forEach(b => b.classList.toggle('on', b.dataset.e === S.edge)); }
@@ -820,7 +821,7 @@ const LINE = { in: 'なぞると、もり上がった線がかける', sharp: '�
 function drawStuff() {
   const tab = tabOf(), p = $('mpanel'), on = (id, k, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset[k] === String(v))); p.dataset.tab = tab; p.classList.toggle('brush', T.how === 'cloth'); p.classList.toggle('dye', T.how === 'dye');
   on('mtabs', 'm', tab); on('hows', 'h', T.how); on('sizes', 'z', T.size); $('symBtn').classList.toggle('on', T.sym); $('bothBtn').classList.toggle('on', T.both); document.querySelector('[data-z="4"]').disabled = T.how === 'sharp';
-  $('how').firstChild.textContent = T.how === 'in' && !(S.past && S.past.length) && S.nui && !D.filled && S.nui.traits.hollow > 0.2 ? '中もうめるなら、絵にもどって、ぬりつぶしてね' : T.size === 4 && tab === 'wata' ? WHOLE[T.how] : T.how === 'in' && T.size !== 3 && !(S.past && S.past.length) ? 'このまま「できた！」でもOK。ふくらませるなら長押し' : T.size === 3 && LINE[T.how] || HOW[T.how];
+  $('how').firstChild.textContent = T.how === 'in' && !(S.past && S.past.length) && S.nui && !D.filled && S.nui.traits.hollow > 0.2 ? '中もうめるなら、絵にもどって、ぬりつぶしてね' : T.size === 4 && tab === 'wata' ? WHOLE[T.how] : S.fix && tab === 'wata' && T.size !== 3 && !(S.past && S.past.length) ? '絵や目は、上の1と2でなおせるよ' : T.how === 'in' && T.size !== 3 && !(S.past && S.past.length) ? 'このまま「できた！」でもOK。ふくらませるなら長押し' : T.size === 3 && LINE[T.how] || HOW[T.how];
   if (tab === 'part') $('mPart').append($('knobs')); else $('parts').append($('knobs')); document.querySelector('[data-m=part]').disabled = !S.nui || !S.nui.parts.length; drawCloths(); $('unstuff').disabled = !(S.past && S.past.length);
 }
 $('hows').onclick = e => { const b = e.target.closest('button'); if (b) setHow(b.dataset.h); };
@@ -924,7 +925,7 @@ function makeItem() {
 // 目の部品がなくても、ペンで顔を描いていることがある（中ほどに小さな別の色があれば、顔とみなす）
 function hasFace() { const n = S.nui; return n.traits.colors > 1 || n.traits.dark > 0; }
 function toShop() {
-  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; if (S.dress) { const it = S.dress; S.dress = null; Object.assign(it, { gain: n.pack(), cloth: S.cloth, edge: S.edge, puff: S.puff, parts: JSON.parse(JSON.stringify(PAGE[0].parts)), partsB: JSON.parse(JSON.stringify(PAGE[1].parts)), thumb: null }); S.item = it; S.roll = 0; } else { S.item = makeItem(); S.roll = 1; } S.saved = false;   /* 着せかえの時は、同じ子を上書きする */ go('shop'); if (window.ghTrack) ghTrack('result_view'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
+  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; if (S.dress) { const it = S.dress; S.dress = null; Object.assign(it, { gain: n.pack(), cloth: S.cloth, edge: S.edge, puff: S.puff, parts: JSON.parse(JSON.stringify(PAGE[0].parts)), partsB: JSON.parse(JSON.stringify(PAGE[1].parts)), thumb: null }); S.item = it; S.roll = 0; } else if (S.fix) { const it = S.fix.it, { id, price, name, line, idea } = it; S.fix = null; S.item = Object.assign(it, makeItem(), { id, price, name, line, idea, thumb: null }); S.roll = 0; } else { S.item = makeItem(); S.roll = 1; } S.saved = false;   /* 着せかえ・なおすの時は、同じ子を上書きする（名前と値段はそのまま） */ go('shop'); if (S.roll && window.ghTrack) ghTrack('result_view'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
   body.y = 1.5; body.v = 0; body.air = true; Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0, z: turn.hz }); sfx('shop', 0.7);   /* 寝かせた姿は、お店でもそのまま */
 }
 function fillCard() {
@@ -982,11 +983,29 @@ const load = u => new Promise(ok => { if (!u) return ok(null); const i = new Ima
 // 前の版の「あし・うで・みみ・まる」を、今の部品に読みかえる
 const OLD = { ashi: p => ({ l: p.l, k: 1.1, f: 1, m: 1 }), ude: p => ({ l: p.l, k: 1.2, f: 1 }), mimi: () => ({ l: 0, k: 1, f: 0.45, m: 2, z: -0.5 }), maru: () => ({ l: 0, k: 1, f: 0.8 }) }, modern = l => JSON.parse(JSON.stringify(l || [])).map(p => OLD[p.id] ? { ...p, ...OLD[p.id](p), id: 'nuno' } : p);
 async function revive(it) {
+  S.fix = null;
   for (const [k, v] of Object.entries(it.arts || {})) if (!NUI.ARTS[k]) { const m = await load(v.url); if (m) { const c = NUI.mk(AW, AH); c.getContext('2d').drawImage(m, 0, 0); if (!it.v) NUI.bake(c); NUI.learn(k, c, { n: v.n, px: v.px, py: v.py, dx: v.dx, dy: v.dy }); } }
   it.parts = modern(it.parts); it.partsB = modern(it.partsB);
   const im = await Promise.all([load(it.art), load(it.artB)]); if (!im[0]) return; im.forEach((m, i) => { G2[i].clearRect(0, 0, AW, AH); if (m) G2[i].drawImage(m, 0, 0); PAGE[i].parts = JSON.parse(JSON.stringify((i ? it.partsB : it.parts) || [])); PAGE[i].drawn = !!m; PAGE[i].undo = []; PAGE[i].lay = []; bumpRev(i); });
   if (!it.v) NUI.bake(art); D.filled = true; D.side = 0; D.sel = null; S.cloth = it.cloth; S.edge = it.edge || 'keep'; const n = NUI.make({ art, parts: PAGE[0].parts, artB: im[1] ? artB : null, partsB: PAGE[1].parts, cloth: CLOTHS[it.cloth], edge: S.edge }); if (!n) return;
   setNui(n); n.unpack(it.gain); S.item = it; document.body.classList.remove('full'); S.card = null; S.puff = S.shown = it.puff; n.puff(it.puff); go('shop'); S.phase = 'drop'; fillCard(); frame(true); putPast(); body.y = 1.2; body.v = 0; body.air = true; sfx('btn', 0.6);
+}
+
+/* ---- なおす（無料）：できた子・棚の子を、絵からわたまで直す。「できた！」で同じ子が新しくなる。「やめる」なら何も変わらない ---- */
+const fixSnap = () => JSON.stringify([art.toDataURL(), PAGE[1].drawn ? artB.toDataURL() : '', PAGE[0].parts, PAGE[1].parts]);
+function beginFix(it) { S.fix = { it, on: false, s: fixSnap() }; }
+function toFix() {
+  const n = S.nui; if (!n || !S.item || S.phase === 'drop') return; saveItem(); beginFix(S.item); $('bglist').classList.remove('on');
+  go('make'); document.body.classList.add('stuff'); S.phase = 'stuff'; S.t = 2; S.past = []; S.hold = null; S.vPuff = 0; S.shown = S.puff; body.y = 0; body.v = 0; body.air = false; n.parts.forEach(p => { p.o.visible = true; }); n.puff(S.puff); deskFit(n); setHow('in'); frame(); sfx('btn', 0.7);
+}
+$('fixBtn').onclick = toFix;
+const fixing = () => S.fix && (S.fix.on || S.scr === 'make' && S.past && S.past.length > 0 || S.fix.s !== fixSnap());
+let quitAt = 0;
+function drawQuit() { const a = performance.now() - quitAt < 3000 ? '直しを消す？' : 'やめる'; $('backBtn').textContent = S.fix ? a : 'もどる'; $('goBack').textContent = S.fix && D.tab !== 'parts' ? a : 'もどる'; }
+// 直した所がある時だけ、もう一度押してもらう
+function quitFix() {
+  if (fixing() && performance.now() - quitAt > 3000) { quitAt = performance.now(); drawQuit(); sfx('pick', 0.6); setTimeout(drawQuit, 3050); return; }
+  quitAt = 0; revive(S.fix.it);
 }
 
 /* ---- 着せかえ（月1,100円から）：お店や棚の子の、服だけを作り直す。もどすと同じ子が上書きされる ---- */
@@ -1065,7 +1084,7 @@ function step(dt) {
   else if (S.phase === 'stuff' && S.hold) stuffing1(dt);
   let atZ = 0; if (S.scr === 'make') { const a = (S.puff - S.shown) * 130 - S.vPuff * 13; S.vPuff += a * dt; S.shown = Math.max(0.02, S.shown + S.vPuff * dt); u.uFur.value = n.furMax * clamp(0.04 + smooth(0.1, 0.55, S.shown), 0.04, 1); n.puff(S.shown); stitch.visible = S.shown < 0.3; desk.position.z = -Math.max(0, Math.max(n.back * S.shown, smooth(0.5, 1, S.shown) * n.w / 2, S.deep || 0) - 0.34); } else atZ = Math.max(0, Math.max(n.w / 2, n.back * S.puff, S.deep || 0) - 1.5) - clamp(n.front - 0.95, 0, 0.7);
   if (S.phase === 'drop' && body.air) { body.v -= 13 * dt; body.y += body.v * dt; if (body.y <= 0) { body.y = 0; body.air = false; sq.s = body.v * 1.5; body.v = 0; sfx('land', 1); S.phase = 'show'; S.t = 0; } }
-  if (S.phase === 'show' && S.t > 0.45 && !document.body.classList.contains('carded')) { document.body.classList.add('carded'); sfx('tag', 0.8); if (S.roll) { rollPrice(); } if (!S.item.thumb) S.wantSave = 1; }
+  if (S.phase === 'show' && S.t > 0.45 && !document.body.classList.contains('carded')) { document.body.classList.add('carded'); sfx('tag', 0.8); if (S.roll) { rollPrice(); } if (!S.item.thumb || !rack.some(r => r.id === S.item.id)) S.wantSave = 1; }
   if (S.wantSave && S.t > 1.1) { S.wantSave = 0; saveItem(); }
   spring(sq, 1, 190, 9, dt); sq.v = clamp(sq.v, 0.55, 1.4); if (S.phase !== 'title') spring(lean, 0, 120, 6, dt); lean.v = clamp(lean.v, -0.4, 0.4); spring(poke, poke.on ? 0.3 : 0, 260, poke.on ? 24 : 11, dt);
   if (!drag) { turn.v *= Math.exp(-dt * 3.2); turn.y += turn.v * dt; if (Math.abs(turn.v) >= 0.4) turn.home = turn.y; if (S.phase !== 'title' && Math.abs(turn.v) < 0.4) { sway += ((performance.now() - poked < 8000 ? 1 : 0) - sway) * (1 - Math.exp(-dt * 1.2)); if (sway < 0.002) sway = 0; const h = turn.home + (S.scr === 'shop' && !calm ? Math.sin(S.t * 0.8) * 0.13 * sway : 0);   /* 8秒さわらなければ、ゆれをゆっくり止めて休む */ turn.y += (h - turn.y) * (1 - Math.exp(-dt * (S.scr === 'make' ? 7 : 4))); }
@@ -1084,13 +1103,13 @@ function loop(now) {
 }
 
 /* ---- ボタン ---- */
-function leaveMake(n) { if (S.nui && S.phase === 'stuff') S.gain = { url: art.toDataURL(), g: S.nui.pack(), puff: S.puff }; D.tab = n === 1 ? 'paint' : 'parts'; toDraw(false); }
-function toDraw(fresh) { S.dress = null; D.side = 0; calmDown(); D.sel = null; D.arm = false; $('parts').append($('knobs')); setZoom(null); if (D.tool === 'pick') D.tool = 'pen'; if (fresh) { S.gain = null; S.edge = 'keep'; } if (fresh) { G2.forEach(g => g.clearRect(0, 0, AW, AH)); for (const p of PAGE) { p.parts = []; p.undo = []; p.lay = []; p.drawn = D.filled = false; p.rev = (p.rev || 0) + 1; } D.tab = 'paint'; S.item = null; S.card = null; } sfx('btn', 0.7); clearNui(); go('draw'); }
+function leaveMake(n) { if (S.dress) beginFix(S.dress); if (S.fix && S.past && S.past.length) S.fix.on = true; if (S.nui && S.phase === 'stuff') S.gain = { url: art.toDataURL(), g: S.nui.pack(), puff: S.puff }; D.tab = n === 1 ? 'paint' : 'parts'; toDraw(false); }
+function toDraw(fresh) { S.dress = null; if (fresh) S.fix = null; D.side = 0; calmDown(); D.sel = null; D.arm = false; $('parts').append($('knobs')); setZoom(null); if (D.tool === 'pick') D.tool = 'pen'; if (fresh) { S.gain = null; S.edge = 'keep'; } if (fresh) { G2.forEach(g => g.clearRect(0, 0, AW, AH)); for (const p of PAGE) { p.parts = []; p.undo = []; p.lay = []; p.drawn = D.filled = false; p.rev = (p.rev || 0) + 1; } D.tab = 'paint'; S.item = null; S.card = null; } sfx('btn', 0.7); clearNui(); go('draw'); }
 $('start').onclick = () => toDraw(true); $('toShelf1').onclick = $('titleRack').onclick = () => openShelf('title'); $('toShelf2').onclick = () => { const ok = saveItem(); openShelf('shop', !ok); };
 $('shelfNew').onclick = () => toDraw(true); $('shelfBack').onclick = () => { sfx('btn', 0.6); if (S.from === 'shop' && S.item) { go('shop'); S.phase = 'show'; S.t = 1; document.body.classList.add('carded'); frame(true); putPast(); } else title(); };
 // 「これでOK」の直後は、同じ場所の「ぬいぐるみにする」を押しまちがえないように、少し待つ
 function doneOK() { okAt = performance.now(); if (D.warp) endWarp(true); else { D.sel = D.stamp = null; sfx('btn', 0.7); ui(); } }
-$('toMake').onclick = () => D.tab === 'parts' && !D.cut && performance.now() - okAt < 500 ? 0 : D.warp || D.stamp || D.tab === 'parts' && !D.cut && D.side < 2 && D.sel ? doneOK() : D.cut ? doCut() : D.side === 2 ? addPiece() : goStep(D.tab === 'parts' ? 3 : 2); $('backBtn').onclick = () => { if (S.dress) { const it = S.dress; S.dress = null; revive(it); return; } leaveMake(2); }; $('again').onclick = () => { if (!saveItem() && S.item && !$('again').dataset.ask) { $('again').dataset.ask = 1; $('again').textContent = 'しまわずに作る？'; sfx('pick', 0.6); setTimeout(() => { delete $('again').dataset.ask; $('again').textContent = 'もう1つ作る'; }, 3000); return; } delete $('again').dataset.ask; $('again').textContent = 'もう1つ作る'; document.body.classList.remove('full'); toDraw(true); };
+$('toMake').onclick = () => D.tab === 'parts' && !D.cut && performance.now() - okAt < 500 ? 0 : D.warp || D.stamp || D.tab === 'parts' && !D.cut && D.side < 2 && D.sel ? doneOK() : D.cut ? doCut() : D.side === 2 ? addPiece() : goStep(D.tab === 'parts' ? 3 : 2); $('backBtn').onclick = () => { if (S.dress) { const it = S.dress; S.dress = null; revive(it); return; } if (S.fix) return quitFix(); leaveMake(2); }; $('again').onclick = () => { if (!saveItem() && S.item && !$('again').dataset.ask) { $('again').dataset.ask = 1; $('again').textContent = 'しまわずに作る？'; sfx('pick', 0.6); setTimeout(() => { delete $('again').dataset.ask; $('again').textContent = 'もう1つ作る'; }, 3000); return; } delete $('again').dataset.ask; $('again').textContent = 'もう1つ作る'; document.body.classList.remove('full'); toDraw(true); };
 $('doneBtn').onclick = () => { if (S.phase === 'stuff') toShop(); };
 document.querySelectorAll('.links a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
 
