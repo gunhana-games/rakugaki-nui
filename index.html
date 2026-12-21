@@ -924,7 +924,7 @@ function makeItem() {
 // 目の部品がなくても、ペンで顔を描いていることがある（中ほどに小さな別の色があれば、顔とみなす）
 function hasFace() { const n = S.nui; return n.traits.colors > 1 || n.traits.dark > 0; }
 function toShop() {
-  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; if (S.dress) { const it = S.dress; S.dress = null; Object.assign(it, { gain: n.pack(), cloth: S.cloth, edge: S.edge, puff: S.puff, parts: JSON.parse(JSON.stringify(PAGE[0].parts)), partsB: JSON.parse(JSON.stringify(PAGE[1].parts)), thumb: null }); S.item = it; S.roll = 0; } else { S.item = makeItem(); S.roll = 1; } S.saved = false;   /* 着せかえの時は、同じ子を上書きする */ go('shop'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
+  const n = S.nui; D.sel = n.sel = null; n.mark(); $('gl').style.cursor = ''; if (S.dress) { const it = S.dress; S.dress = null; Object.assign(it, { gain: n.pack(), cloth: S.cloth, edge: S.edge, puff: S.puff, parts: JSON.parse(JSON.stringify(PAGE[0].parts)), partsB: JSON.parse(JSON.stringify(PAGE[1].parts)), thumb: null }); S.item = it; S.roll = 0; } else { S.item = makeItem(); S.roll = 1; } S.saved = false;   /* 着せかえの時は、同じ子を上書きする */ go('shop'); if (window.ghTrack) ghTrack('result_view'); S.phase = 'drop'; fillCard(); frame(true); n.parts.forEach(p => { p.o.visible = true; }); stitch.count = 0; putPast();
   body.y = 1.5; body.v = 0; body.air = true; Object.assign(turn, { y: 0, v: 0, home: 0, x: 0, vx: 0, hx: 0, z: turn.hz }); sfx('shop', 0.7);   /* 寝かせた姿は、お店でもそのまま */
 }
 function fillCard() {
@@ -1156,5 +1156,69 @@ window.GH_PERKS = [["月550円", ["限定の部品（ほし・おはな・キラ
 addEventListener('load', () => drawLocks());
 </script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
+<!-- アクセス解析ここから -->
+<script>window.GH_RESULT_MANUAL = true;</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-50PH44ZQKQ"></script>
+<script>
+// アクセス解析（Google アナリティクス）。数えるもの：
+//   game_start … 最初に画面を押した   result_view … 結果画面が出た
+//   share … 共有（method: x / native）   more_games … ほかのゲームも遊ぶ   author_x … 作者のX
+(function () {
+  if (location.protocol === 'file:') return;          // ダブルクリックで開いたときは送らない
+  var GAME = 'rakugaki-nui';
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-50PH44ZQKQ');
+  function ev(name, p) { p = p || {}; p.game = GAME; gtag('event', name, p); }
+  window.ghTrack = ev;
+  var isShare = function (u) { return /\/intent\/(post|tweet)/.test(u); };
+
+  var started = false;
+  function start(e) {
+    if (started || (e.target.closest && e.target.closest('a'))) return;
+    started = true; ev('game_start');
+  }
+  addEventListener('pointerdown', start, true);
+  addEventListener('keydown', start, true);
+
+  addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    if (isShare(a.href)) ev('share', { method: 'x' });
+    else if (/^https:\/\/gunhana\.com\/?$/.test(a.href)) ev('more_games');
+    else if (/x\.com\/gunhana_games\/?$/.test(a.href)) ev('author_x');
+  }, true);
+
+  var wo = window.open;
+  window.open = function (u) {
+    if (typeof u === 'string' && isShare(u)) ev('share', { method: 'x' });
+    return wo.apply(window, arguments);
+  };
+  if (navigator.share) {
+    var ns = navigator.share.bind(navigator);
+    navigator.share = function (d) { ev('share', { method: 'native' }); return ns(d); };
+  }
+
+  // 結果画面：「作者のX」のリンクが見えるようになったら1回数える
+  if (!window.GH_RESULT_MANUAL) {
+    var shown = false;
+    setInterval(function () {
+      var v = [].some.call(document.querySelectorAll('a[href^="https://x.com/gunhana_games"]'), function (a) {
+        var r = a.getBoundingClientRect();     // 画面の外に置いて隠している場合も「見えていない」
+        if (!r.width || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
+        for (var el = a; el && el.nodeType === 1; el = el.parentElement) {
+          var s = getComputedStyle(el);
+          if (s.visibility === 'hidden' || s.opacity === '0') return false;
+        }
+        return true;
+      });
+      if (v && !shown) ev('result_view');
+      shown = v;
+    }, 1000);
+  }
+})();
+</script>
+<!-- アクセス解析ここまで -->
 </body>
 </html>
