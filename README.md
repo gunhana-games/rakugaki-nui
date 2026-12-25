@@ -42,6 +42,11 @@
 
 **わたしのたな**（無料は6体まで、おやつプラン（月550円）から12体まで。無料の人には7〜12の枠に「限定」の印。メンバーをやめても、今いる子は消さない）：作った子は棚に並び、押すとお店に出てくる。最初の画面の上の小さな棚にも、新しい子から5体並ぶ（押すと棚へ）。
 - **「コツ」（どの画面でも右上）で、作り方の絵つきの説明が見られる。** 今の工程の章（かく・つける・わた）が開く。言葉は `scenes.js` の `TIPS`。
+- **お正月セット（無料）**：みかん・鏡もち・しめ飾り・おうぎ、服の柄（青海波・うめ）、背景「初日の出」。
+- **「動画」（お店の左上、無料）**：絵 → ぬいぐるみが落ちてくる → 回る → はねる、の7秒の動画（踊っていない時は音なし）を作って保存できる。作れない端末では、ボタンが出ない。
+- **「踊る」（お店の左上、2026-12-25）**：できた子が、曲に合わせて踊る。無料は ゆらゆら・てくてく・手をふる の3つ、月550円で ぴょんぴょん・ツイスト、月1,100円で くるくる・ノリノリ。踊っている時に「動画」を押すと、曲つきの踊りの動画になる。
+- **「ぬいぐるみの部屋」（最初の画面と棚から、2026-12-25）**：棚の子たちが部屋で動きまわる。引っぱって動かす・家具にのせる・夜にすると寝る・みんなで踊る・写真・動画（曲つき）。家具は自分の落書きで作れる（24こまで。床にしく・かべにかざるのも可）。部屋は無料が 子ども部屋・和室・海の部屋、月550円で 木の上の家・おかしの家、月1,100円で お城・宇宙船。部屋の中身は、その端末のブラウザの中だけにしまう。
+- **メンバーの案内**：最初の画面・鍵つきの物を押した時・お店の1行から、見本の写真つきで開く。中身は `scenes.js` の `MEMBER`、写真は `members.js`。ベレー帽・めがねと、服をかく（柄4つ）は無料でためせる。
 - **「なおす」（お店の左上、無料）で、できた子・棚の子を、絵・部品・わたまで全部直せる。** 「できた！」で同じ子が新しくなり、名前・ひとこと・値段はそのまま。「やめる」なら何も変わらない（直した所がある時は2回押し）。絵を変えても、わたと服は前と同じ場所に残るので、形を大きく変えると少しずれる。
 - 「手放す」で、えらんだ子を棚から外せる（× → 「手放す？」の2回押し）。
 - 棚がいっぱいの時は、古い子をだまって消さない。お店に「棚がいっぱい」と出て、1体手放すと今の子が入る。しまわずに「もう1つ作る」を押すと、もう一度押すか確かめる。
@@ -65,7 +70,9 @@
 - `bgm.js` … BGM を埋めこんだもの。遊び始めてから読みこむ（`tools/build_bgm.py` で作る）
 - `font.js` `audio.js` `tex.js` `cloth.js` … 書体・効果音・木目・布を埋めこんだもの（手では直さない）
 - `cloth2.js` … おまけの布（遊び始めてから読みこむ。`tools/build_cloth.py`）/ `bgs.js` … ぬい撮りの背景（お店に出てから読みこむ。`tools/build_bg.py`）
+- `room.js` … ぬいぐるみの部屋 / `rooms.js` … 部屋の絵と最初の家具（部屋を開いた時に読みこむ。`tools/build_room.py`）/ `dance.js` … 踊りの曲（踊る時に読みこむ。`tools/build_dance.py`）
 - `tips.js` … 「コツ」の絵（開いた時に読みこむ。`tools/build_tips.py` が、ゲームの本物のしくみで作って撮る）
+- `members.js` … メンバーの案内の見本の写真（開いた時に読みこむ。`tools/build_tips.py` で `tips.js` と一緒に作る）
 - `kanji.js` … 名前とひとことに使う漢字の書体（お店に出る前に、後から読みこむ。`tools/build_kanji.py`）
 - `assets/*OFL.txt` … 書体のライセンス文（書体といっしょに置く決まり）
 - `tools/`・`素材_*/` … 作り直す道具と元の素材（**公開しない**。`.gitignore` に入れてある）
@@ -78,8 +85,10 @@
 | 効果音（布・はさみ・綿・ボタンなど） | 効果音ラボ | 効果音ラボの利用規約（商用可・表示不要・音そのものの再配布は不可） | https://soundeffect-lab.info/ |
 | 縫う音（tick_002） | Kenney（Interface Sounds） | CC0 | https://kenney.nl/assets/interface-sounds |
 | BGM「Cozy Puzzle In-Game 2」（bgm.js。絵をかく・わたを入れる間だけ流す。音量を -20 LUFS にそろえ、ゲームの中でさらに小さくしている。32kHz・96kbps に変換） | MintoDog | CC0（表示は不要） | https://opengameart.org/content/cozy-puzzle-in-game-2 |
+| 踊りの曲「Happy Clappy Loop」（dance.js。「踊る」と部屋の「みんなで踊る」、その動画で流す。音量をそろえて変換） | OwlishMedia | CC0（表示は不要） | https://opengameart.org/content/happy-clappy-loop |
 | 木目（oak_veneer_01） | Poly Haven | CC0 | https://polyhaven.com/a/oak_veneer_01 |
 | 布（polar_fleece・curly_teddy_natural・terry_cloth・wool_boucle・denim_fabric_03・scuba_suede・crepe_satin・ribbed_corduroy・knitted_fleece・velour_velvet・quatrefoil_jacquard_fabric） | Poly Haven | CC0 | https://polyhaven.com/textures/fabric |
-| ぬい撮りの背景8枚（bgs.js） | このゲームのために画像生成AIで作成（tools/codex_bg.py、プロンプトは手元の 背景のプロンプト.md。公開はしていない） | このゲームの物 | — |
+| ぬい撮りの背景9枚（bgs.js） | このゲームのために画像生成AIで作成（tools/codex_bg.py、プロンプトは手元の 背景のプロンプト.md。公開はしていない） | このゲームの物 | — |
+| 部屋の絵7枚と最初の家具（rooms.js） | 部屋の絵は、このゲームのために画像生成AIで作成。家具の絵は自作 | このゲームの物 | — |
 | 書体 Mochiy Pop One / Zen Maru Gothic / Hachi Maru Pop | 各プロジェクトの作者 | SIL OFL 1.1 | Google Fonts |
 | three.js r160 | three.js authors | MIT | https://threejs.org/ |

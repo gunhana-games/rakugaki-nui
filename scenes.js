@@ -1,6 +1,7 @@
 // らくがきぬい：調整する数値（CFG）と、ことば
 const CFG = {
   volume: 0.5,          // 効果音全体の大きさ
+  danceVolume: 0.42,   // 踊りの曲の大きさ
   bgmVolume: 0.32,     // BGM の大きさ（作っている間だけ、うっすら）
   // ふくらみ
   soft: 8,              // 体のつなぎ目の、なだらかさ
@@ -38,17 +39,32 @@ const CLOTHS = [
   { id: 'quilt',    name: 'キルト',   len: 0.014, tile: 0.55, bump: 2.4, deep: 1.2, fuzz: 0.9, m: 2 }
 ];
 
-// 服の柄（月1,100円から）。c = 服の色、c2 = 柄の色。1つの大きさは、型紙の 10 ます
+// 服の柄。c = 服の色、c2 = 柄の色。1つの大きさは、型紙の 10 ます。m: 2 = 月1,100円から（ほかは無料）
 const DYES = [
-  { id: 'plain', name: '無地' }, { id: 'stripe', name: 'たてじま' }, { id: 'border', name: 'よこじま' }, { id: 'dot', name: '水玉' },
-  { id: 'check', name: 'チェック' }, { id: 'gingham', name: 'ギンガム' }, { id: 'heart', name: 'ハート' }, { id: 'star', name: 'ほし' }
+  { id: 'plain', name: '無地' }, { id: 'dot', name: '水玉' }, { id: 'nami', name: '青海波', n: 1 }, { id: 'ume', name: 'うめ', n: 1 },
+  { id: 'stripe', name: 'たてじま', m: 2 }, { id: 'border', name: 'よこじま', m: 2 }, { id: 'check', name: 'チェック', m: 2 },
+  { id: 'gingham', name: 'ギンガム', m: 2 }, { id: 'heart', name: 'ハート', m: 2 }, { id: 'star', name: 'ほし', m: 2 }
 ];
 
 // ぬい撮りの背景。h は、絵の高さのうち、床の奥のふちがある所（上から）。m は月額メンバーのおまけ
 const BGS = [
   { id: 'shop',   name: 'お店' },
+  { id: 'hatsuhi', name: '初日の出', h: 0.47, n: 1 },
   { id: 'bed',    name: 'ベッド', h: 0.56 }, { id: 'window', name: '窓辺', h: 0.56 }, { id: 'park', name: '公園', h: 0.47 }, { id: 'cafe', name: 'カフェ', h: 0.59 },
   { id: 'star',   name: '星空', h: 0.5, m: 1 }, { id: 'sakura', name: '桜', h: 0.55, m: 1 }, { id: 'beach', name: '海辺', h: 0.45, m: 1 }, { id: 'snow', name: '雪の夜', h: 0.48, m: 1 }
+];
+
+// 踊り（曲に合わせて動く。動き方は index.html の danceOf）。m はメンバーのおまけ
+const DANCES = [
+  { id: 'yura', name: 'ゆらゆら' }, { id: 'aruku', name: 'てくてく' }, { id: 'te', name: '手をふる' },
+  { id: 'pyon', name: 'ぴょんぴょん', m: 1 }, { id: 'twist', name: 'ツイスト', m: 1 },
+  { id: 'kuru', name: 'くるくる', m: 2 }, { id: 'nori', name: 'ノリノリ', m: 2 }
+];
+// ぬいぐるみの部屋。f は、かべと床のさかい目の高さ（絵の高さを1として）
+const ROOMS = [
+  { id: 'pink', name: '子ども部屋', f: 0.668 }, { id: 'wasitu', name: '和室', f: 0.593 }, { id: 'umi', name: '海の部屋', f: 0.62 },
+  { id: 'tree', name: '木の上の家', f: 0.655, m: 1 }, { id: 'okasi', name: 'おかしの家', f: 0.625, m: 1 },
+  { id: 'siro', name: 'お城', f: 0.572, m: 2 }, { id: 'utyu', name: '宇宙船', f: 0.585, m: 2 }
 ];
 
 // 糸の色
@@ -70,19 +86,29 @@ const PARTS = [
   { id: 'cheek',  name: 'ほっぺ',   size: 40, pair: 1 },
   { id: 'ribbon', name: 'リボン',   size: 62, pair: 0 },
   { id: 'heart',  name: 'ハート',   size: 34, pair: 0 },
+  // お正月（無料。n: 1 = 「新」の印）
+  { id: 'mikan',  name: 'みかん',   size: 64, pair: 0, n: 1 },
+  { id: 'kagami', name: '鏡もち',   size: 120, pair: 0, acc: 1, n: 1 },
+  { id: 'shime',  name: 'しめ飾り', size: 100, pair: 0, acc: 1, n: 1 },
+  { id: 'ougi',   name: 'おうぎ',   size: 90, pair: 0, acc: 1, n: 1 },
+  // 小物のうち2つは、無料でためせる
+  { id: 'beret',  name: 'ベレー帽', size: 110, pair: 0, acc: 1 },
+  { id: 'glasses', name: 'めがね',  size: 120, pair: 0, acc: 1 },
   // 月額メンバーのおまけ。m: 1 = 月550円から（限定の部品）、2 = 月1,100円から（小物。たおす角度も変えられる）
   { id: 'star',   name: 'ほし',     size: 40, pair: 0, m: 1 },
   { id: 'flower', name: 'おはな',   size: 44, pair: 0, m: 1 },
   { id: 'kira',   name: 'キラ目',   size: 30, pair: 1, m: 1 },
   { id: 'patch',  name: 'つぎあて', size: 46, pair: 0, m: 1 },
   { id: 'pom',    name: 'ぽんぽん', size: 40, pair: 0, m: 1 },
-  { id: 'beret',  name: 'ベレー帽', size: 110, pair: 0, m: 2, acc: 1 },
   { id: 'straw',  name: 'むぎわら', size: 140, pair: 0, m: 2, acc: 1 },
   { id: 'crown',  name: 'おうかん', size: 90, pair: 0, m: 2, acc: 1 },
-  { id: 'glasses', name: 'めがね',  size: 120, pair: 0, m: 2, acc: 1 },
   { id: 'bag',    name: 'リュック', size: 120, pair: 0, m: 2, acc: 1 },
   { id: 'tag',    name: '名札',     size: 80, pair: 0, m: 2, acc: 1 },
-  { id: 'bowtie', name: 'ネクタイ', size: 70, pair: 0, m: 2, acc: 1 }
+  { id: 'bowtie', name: 'ネクタイ', size: 70, pair: 0, m: 2, acc: 1 },
+  { id: 'muffler', name: 'マフラー', size: 170, pair: 0, m: 2, acc: 1 },
+  { id: 'tsubasa', name: 'つばさ',  size: 210, pair: 0, m: 2, acc: 1 },
+  { id: 'ransel', name: 'ランドセル', size: 130, pair: 0, m: 2, acc: 1 },
+  { id: 'mant',   name: 'マント',   size: 230, pair: 0, m: 2, acc: 1 }
 ];
 
 // 紙の色（白い絵が見えるように。1つ目が最初の色）
@@ -168,4 +194,11 @@ const TIPS = [
     { t: '鼻先は「とがらす」', s: '広さを小さくして長押しすると、とがった鼻や口ばしになります。', pics: [['toga0', 'そのまま'], ['toga1', 'とがらす', 'ok']] },
     { t: 'しっぱいしても大丈夫', s: '「もどす」で1つ前にもどれます。できあがった後も、お店の「なおす」で、絵から直せます。', pics: [] }
   ] }
+];
+
+// 「メンバーのおまけ」に並べる物。[見本の名前（tools/build_tips.py）, 名前]。押せない物を押した時も、ここの絵を出す
+const MEMBER = [
+  { m: 1, name: 'おやつプラン', yen: '月550円', more: ['棚に12体まで並べられる（無料は6体）', 'できあがりの画像に「★ サポーター」の印'], list: [['r_tree', '木の上の家'], ['r_okasi', 'おかしの家'], ['w_pyon', 'ぴょんぴょん'], ['w_twist', 'ツイスト'], ['c_boa', 'ボア'], ['c_denim', 'デニム'], ['c_felt', 'フェルト'], ['b_sakura', '桜'], ['b_star', '星空'], ['b_beach', '海辺'], ['b_snow', '雪の夜'], ['p_star', 'ほし'], ['p_flower', 'おはな'], ['p_kira', 'キラ目'], ['p_patch', 'つぎあて'], ['p_pom', 'ぽんぽん'], ['n_kujira', 'くじら'], ['n_risu', 'りす'], ['n_yuni', 'ユニコーン']] },
+  { m: 2, name: 'ごはんプラン', yen: '月1,100円', more: ['おやつプランのおまけも、全部使える', '作った服をクローゼットにしまって、ほかの子にも着せられる', '棚の子も、あとから着せかえできる'], list: [['r_siro', 'お城'], ['r_utyu', '宇宙船'], ['w_kuru', 'くるくる'], ['w_nori', 'ノリノリ'], ['p_mant', 'マント'], ['p_crown', 'おうかん'], ['p_tsubasa', 'つばさ'], ['p_ransel', 'ランドセル'], ['p_muffler', 'マフラー'], ['p_straw', 'むぎわら'], ['p_bag', 'リュック'], ['p_bowtie', 'ネクタイ'], ['p_tag', '名札'], ['d_stripe', 'しまの服'], ['d_gingham', 'ギンガム'], ['d_heart', 'ハートの服'], ['c_satin', 'サテン'], ['c_corduroy', 'コーデュロイ'], ['c_knit', 'ニット'], ['c_velour', 'ベロア'], ['c_quilt', 'キルト']] },
+  { m: 3, name: 'ごちそうプラン', yen: '月3,300円', more: ['ごはん・おやつプランのおまけも、全部使える', '月に1つ、ほしい物をリクエストできる'], list: [] }
 ];
