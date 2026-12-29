@@ -1190,8 +1190,10 @@ function photo(c, w, h) {
 
 /* ---- 棚に残す ---- */
 let rack = []; try { rack = JSON.parse(localStorage.getItem('nui-rack') || '[]'); } catch (e) {}
-function saveItem() { if (!S.item) return false; if (!S.item.thumb) S.item.thumb = thumb(); const i = rack.findIndex(r => r.id === S.item.id); if (i < 0 && rack.length >= cap()) { fillNote(); document.body.classList.add('full'); return false; } document.body.classList.remove('full'); if (i >= 0) rack[i] = S.item; else rack.unshift(S.item); for (let k = 0; k < 12; k++) { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); break; } catch (e) { if (rack.length <= 1) break; rack.pop(); } } return true; }
-const putRack = () => { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); } catch (e) {} };
+function saveItem() { if (!S.item) return false; if (!S.item.thumb) S.item.thumb = thumb(); const i = rack.findIndex(r => r.id === S.item.id); if (i < 0 && rack.length >= cap()) { fillNote(); document.body.classList.add('full'); return false; } if (i >= 0) rack[i] = S.item; else rack.unshift(S.item);
+  // 端末の空きが足りない時は、古い子を消さずに知らせる。ほかに手放せる子がいない時だけ、そのまま進む
+  if (!putRack() && rack.length > 1) { if (i < 0) rack.shift(); fillNote(true); document.body.classList.add('full'); return false; } document.body.classList.remove('full'); return true; }
+const putRack = () => { try { localStorage.setItem('nui-rack', JSON.stringify(rack)); return true; } catch (e) { return false; } };
 function thumb(low) {
   const n = S.nui; n.dance(null); if (S.dk) { n.u.uSquash.value = 1; n.place(S.t); } const vis = [shop.visible, past.visible, desk.visible, catcher.visible]; shop.visible = past.visible = desk.visible = catcher.visible = false; const keep = [n.group.rotation.clone(), n.group.position.clone()]; n.group.rotation.set(0, 0, 0); n.group.position.set(0, n.low, 0); const c = new THREE.PerspectiveCamera(20, 1, 0.1, 50), al = sizeAll(n), m = Math.max(al.w, al.h) + 0.3 + (low ? 0.1 : 0), d = m / (2 * Math.tan(10 * Math.PI / 180)); c.position.set(0, m / 2 + 0.1, d); c.lookAt(0, m / 2 - 0.15, 0);
   const big = photo(c, 640, 640); n.group.rotation.copy(keep[0]); n.group.position.copy(keep[1]); const o = NUI.mk(320, 320), og2 = o.getContext('2d'); og2.imageSmoothingQuality = 'high'; og2.drawImage(big, 0, 0, 320, 320); [shop.visible, past.visible, desk.visible, catcher.visible] = vis; let u = o.toDataURL('image/webp', 0.85); if (!u.startsWith('data:image/webp')) u = o.toDataURL('image/png'); return { u, m };
@@ -1207,7 +1209,7 @@ $('rack').onclick = e => {
   const d = e.target.closest('[data-i]'); if (!d) return; const i = +d.dataset.i, x = e.target.closest('.x');
   if ($('rack').classList.contains('del')) { if (!x) return; if (!x.classList.contains('ask')) { $('rack').querySelectorAll('.x.ask').forEach(b => { b.classList.remove('ask'); b.textContent = '×'; }); x.classList.add('ask'); x.textContent = '手放す？'; sfx('pick', 0.6); return; }
     const gone = rack.splice(i, 1)[0]; putRack(); sfx('undo', 0.6); if (S.item && gone && S.item.id === gone.id) { S.item = null; S.from = 'title'; }
-    if (document.body.classList.contains('full') && S.item && saveItem()) { openShelf(S.from); $('rackTip').textContent = '今の子を棚にしまいました'; return; } openShelf(S.from, rack.length > 0); return; }
+    if (document.body.classList.contains('full') && S.item && saveItem()) { openShelf(S.from); $('rackTip').textContent = '今の子を棚にしまいました'; return; } openShelf(S.from, rack.length > 0); if (S.item && document.body.classList.contains('full')) $('rackTip').textContent = 'まだ空きが足りません。もう1体えらんでね'; return; }
   revive(rack[i]);
 };
 $('rack').addEventListener('click', e => { if (e.target.closest('.lk')) lockNote('', '棚の7体目から', 1); });
@@ -1472,7 +1474,7 @@ $('share').onclick = async () => {
 
 // 棚に並べられる数：無料は6体、おやつプラン（月550円）から12体（多い時も、今いる子は消さない）
 addEventListener('gh-member', () => { if (document.body.classList.contains('full') && S.item && S.scr === 'shop') saveItem(); });
-const cap = () => lvl() >= 1 ? 12 : 6, fillNote = () => { $('fullTxt').textContent = lvl() < 1 ? `棚がいっぱい（${cap()}体）。おやつプランなら12体まで` : `棚がいっぱい（${cap()}体）で、この子はまだ棚にいません`; };
+const cap = () => lvl() >= 1 ? 12 : 6, fillNote = low => { $('fullTxt').textContent = low ? '端末の空きが足りなくて、棚にしまえません' : lvl() < 1 ? `棚がいっぱい（${cap()}体）。おやつプランなら12体まで` : `棚がいっぱい（${cap()}体）で、この子はまだ棚にいません`; };
 // 棚のみんなで1枚（並べて撮った写し）
 async function groupCard() {
   await needKanji(); const W = 1080, H = 1350, c = NUI.mk(W, H), g = c.getContext('2d'), list = rack.slice(0, 12), n = list.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), top = 190, bot = 1240, rh = (bot - top) / rows, cw = (W - 80) / cols, sz = Math.min(rh - 40, cw - 10);
