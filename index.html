@@ -170,6 +170,8 @@
   #btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; } #btns { flex-wrap: nowrap; gap: 6px; } #btns button { padding: 11px 10px; font-size: 13px; white-space: nowrap; } #btns .main { font-size: 15px; padding: 12px 15px; }
   #after { display: flex; flex-direction: column; gap: 8px; width: 100%; opacity: 0; transition: opacity .3s .15s; } body.carded #after { opacity: 1; }
   #msg { font-size: 12px; text-align: center; min-height: 0; }
+  /* イベントの広告（期間中だけ。できた！の画面のボタンのすぐ下） */
+  #evAd { display: none; width: 100%; max-width: 440px; align-self: center; margin: 5px 0 2px; border-radius: 14px; overflow: hidden; background: #23243a; color: #f4eee3; text-decoration: none; box-shadow: 0 5px 14px #5a2f3a55; } #evAd.on { display: block; } #evAd img { display: block; width: 100%; height: auto; } #evAd span { display: block; padding: 5px 4px 6px; font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; font-weight: 700; font-size: 11px; line-height: 1.3; text-align: center; letter-spacing: -.02em; }
 
   /* たな */
   #shelf { background: #f6dcd8; pointer-events: auto; } #shelf h2 { font: 20px "RnPop"; margin: 8px 0 10px; }
@@ -409,6 +411,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
     <div id="after">
       <div id="fullNote"><span id="fullTxt"></span><button id="fullOpen">棚で1体手放す</button></div>
       <div id="btns"><button id="again" class="main">もう1つ作る</button><button id="save">画像を保存</button><button id="share">Xでシェア</button><button id="toShelf2">たな</button></div>
+      <a id="evAd" href="https://gunhana.com/event/" target="_blank" rel="noopener"><img src="assets/event_ad.jpg?v=3" width="1080" height="371" alt="支援16万6000円突破で、堀大輔が祝う！ イベントを見る"><span>突破したら、本人にお祝い動画を依頼します</span></a>
       <button class="mbBtn" id="mbLine"></button>
       <div id="msg"></div>
       <div class="links"><a class="gh-howto-open" href="#gh-howto">遊び方とコツ</a><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a><a href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a></div>
@@ -947,7 +950,7 @@ const bx = new THREE.Box3(); function sizeAll(n) {
 // 見せたい物が、ボタンや札に隠れない所に入るようにカメラを置く（top/bottom は隠れる高さ）
 function frame(now) {
   const n = S.nui, all = n && S.scr === 'shop' ? sizeAll(n) : n, w = (n ? all.w : 2) + 0.35, h = (n ? all.h : 2) + 0.3, t = Math.tan(cam.fov * Math.PI / 360);
-  let top = 56, bot = 120; if (S.scr === 'make') { top = 102; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { const a = $('after').querySelector('.links'); top = n && all.h > n.h + 0.06 ? 62 : 26; bot = (a.offsetTop + a.offsetHeight - $('card').offsetTop) + 40; const sh = $('shop'); $('shopGap').style.height = Math.max(120, sh.clientHeight - (bot - 40) - 9 - 18 - 30) + 'px'; } if (S.scr === 'shop' && $('dancelist').classList.contains('on')) top = $('dancelist').offsetTop + $('dancelist').offsetHeight + 4; if (S.scr === 'title') { const tr = $('titleRack'); top = document.body.classList.contains('has') ? tr.offsetTop + tr.offsetHeight + 8 : 30; bot = Math.max(130, $('title').clientHeight - $('tagline').offsetTop + 6); }
+  let top = 56, bot = 120; if (S.scr === 'make') { top = 102; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { const ad = $('evAd'), a = !ad.classList.contains('on') ? $('after').querySelector('.links') : $('shop').clientHeight < 640 ? $('btns') : ad; top = n && all.h > n.h + 0.06 ? 62 : 26; bot = (a.offsetTop + a.offsetHeight - $('card').offsetTop) + 40; const sh = $('shop'); $('shopGap').style.height = Math.max(120, sh.clientHeight - (bot - 40) - 9 - 18 - 30) + 'px'; } if (S.scr === 'shop' && $('dancelist').classList.contains('on')) top = $('dancelist').offsetTop + $('dancelist').offsetHeight + 4; if (S.scr === 'title') { const tr = $('titleRack'); top = document.body.classList.contains('has') ? tr.offsetTop + tr.offsetHeight + 8 : 30; bot = Math.max(130, $('title').clientHeight - $('tagline').offsetTop + 6); }
   const free = Math.max(120, vh - top - bot), d = Math.max(h * vh / free / (2 * t), w / (2 * t * cam.aspect)) + 0.2 + (n ? n.front * 0.55 : 0), per = 2 * t * d / vh; S.room = e => e * vh / free / (2 * t) + 0.2 + (n ? n.front * 0.55 : 0); S.mid = h / 2 - 0.1;
   C.td = d; C.tx = 0; C.ty = h / 2 - 0.1 + (top - bot) / 2 * per; C.tup = S.scr === 'make' ? 0 : S.scr === 'title' ? 0.15 : 0.42; if (now) { C.d = C.td; C.y = C.ty; C.up = C.tup; }
   cam.setViewOffset;
@@ -1239,6 +1242,8 @@ function openMember(o) {
   draw(); drawMember(); $('mb').classList.add('on'); $('mbBody').scrollTop = 0; needMb().then(draw); if (window.ghTrack) ghTrack('member_open', { from: o ? o.key || 'rack' : S.scr });
 }
 $('mbTitle').onclick = $('mbLine').onclick = () => { sfx('pick', 0.8); openMember(); }; $('mbX').onclick = () => { $('mb').classList.remove('on'); sfx('btn', 0.6); }; $('mb').onclick = e => { if (e.target === $('mb')) $('mb').classList.remove('on'); };
+if (Date.now() >= Date.parse('2026-12-28T20:00:00+09:00') && Date.now() <= Date.parse('2027-02-28T23:59:59+09:00')) $('evAd').classList.add('on');   // イベントの期間（gunhana-support.js の EVENT と同じ）。早くしめきる時はここも直す
+$('evAd').addEventListener('click', e => { e.stopPropagation(); if (window.ghTrack) ghTrack('support', { type: 'event_ad' }); });
 $('mbTop').addEventListener('click', () => { if (window.ghTrack) ghTrack('support', { type: 'month_title' }); });
 $('mbJoin').addEventListener('click', () => { if (window.ghTrack) ghTrack('support', { type: 'month' }); });
 const MB_LINES = ['★ おうかんやマントも、着せられます', '★ 桜や海辺でも、写真がとれます', '★ デニムやニットでも、作れます', '★ つばさも、つけられます', '★ お城や宇宙船の部屋でも、暮らせます', '★ くるくる回る踊りも、覚えます'];
