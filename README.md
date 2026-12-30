@@ -91,4 +91,11 @@
 | ぬい撮りの背景9枚（bgs.js） | このゲームのために画像生成AIで作成（tools/codex_bg.py、プロンプトは手元の 背景のプロンプト.md。公開はしていない） | このゲームの物 | — |
 | 部屋の絵7枚と最初の家具（rooms.js） | 部屋の絵は、このゲームのために画像生成AIで作成。家具の絵は自作 | このゲームの物 | — |
 | 書体 Mochiy Pop One / Zen Maru Gothic / Hachi Maru Pop | 各プロジェクトの作者 | SIL OFL 1.1 | Google Fonts |
+| 中国語・韓国語の書体：ZCOOL KuaiLe・Noto Sans SC／Jua・Poor Story・Nanum Gothic（`lang/`。使う字だけ取り出し） | 各プロジェクトの作者 | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl |
 | three.js r160 | three.js authors | MIT | https://threejs.org/ |
+
+## 英語・中国語・韓国語（2026-12-30）
+
+- 言葉は `lang/`（元は `アプリ/tools/lang/dict/rakugaki-nui/_make.py`。直したら `tools/lang/build.py rakugaki-nui`）。棚の保存は日本語のままで、見せる時に訳す。
+- 自動の名前・ひとことは訳し、使う人が書いた物は訳さない（`scenes.js` の `nameOf` `lineOf` `asIs`）。
+- 最初の画面の題名は、ほかの言語でも同じしくみでぬいぐるみにする（`index.html` の `title()`）。

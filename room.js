@@ -79,7 +79,7 @@ function drawRoom(g, W, H, ui, V = viewOf(W, H, ui ? 0.72 : 0.95)) {
     if (!k.on || held) shade(g, x, y - w * 0.01, w * 0.42 * (1 + lie * 0.25) / (1 + up / w * 1.2), 0.36 / (1 + up / w * 2)); puppet(g, k.im, x - side * lie * w * 0.34, y - up - lie * w * 0.17, w, foot, o);
     if (k.love > 0) { const a = Math.min(1, k.love * 1.5); g.fillStyle = `rgba(242,104,138,${a})`; heart(g, x, y - w * foot * 0.98 - (1.8 - k.love) * w * 0.12, w * 0.07); }
     if (ui && RM.sel === k) ring(x, y - up, w * 0.86, w * foot * 0.96);
-    if (ui && k.name > 0) tag(k.r.name, x, y - w * foot - V.w * 0.03, Math.min(1, k.name * 3));
+    if (ui && k.name > 0) tag(nameOf(k.r), x, y - w * foot - V.w * 0.03, Math.min(1, k.name * 3));
   };
   const tag = (s, x, y, a) => { const fs = V.w * 0.042; g.save(); g.globalAlpha = a; g.font = `${fs}px "RnHand"`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(s).width + fs * 1.1; x = clamp(x, w / 2 + 6, W - w / 2 - 6); y = Math.max(fs, y); g.translate(x, y); g.rotate(-0.025); g.shadowColor = '#5a2f3a55'; g.shadowBlur = 8; g.fillStyle = '#fff7c9'; g.fillRect(-w / 2, -fs * 0.8, w, fs * 1.6); g.shadowColor = 'transparent'; g.fillStyle = '#5a3f38'; g.fillText(s, 0, fs * 0.08); g.restore(); };
   RM.items.filter(wallQ).forEach(item); RM.items.filter(q => !wallQ(q) && q.flat).forEach(item);
@@ -148,7 +148,7 @@ function band(g, W, y, h) { g.fillStyle = '#f4c3cb'; g.fillRect(0, y, W, h); g.f
 function roomShot() { const W = 1080, GH = 1370, c = NUI.mk(W, 1440), g = c.getContext('2d'), p = NUI.mk(W, GH); drawRoom(p.getContext('2d'), W, GH, false); g.drawImage(p, 0, 0); band(g, W, GH, 70); return c; }
 $('rmPhoto').onclick = async () => {
   sfx('btn', 0.6); await fontReady; const b = await new Promise(ok => roomShot().toBlob(ok, 'image/jpeg', 0.92)), file = new File([b], 'rakugaki-nui-heya.jpg', { type: 'image/jpeg' });
-  if (touch() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: 'ぬいぐるみの部屋\n#らくがきぬい' + (pageUrl() ? '\n' + pageUrl() : '') }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (touch() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: tr('ぬいぐるみの部屋\n#らくがきぬい') + (pageUrl() ? '\n' + pageUrl() : '') }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const url = URL.createObjectURL(b); if (touch()) { $('viewImg').src = url; $('viewer').style.display = 'flex'; return; } const a = document.createElement('a'); a.href = url; a.download = 'rakugaki-nui-heya.jpg'; a.click();
 };
 if (!MOV_TYPE) $('rmMov').style.display = 'none';

@@ -1,4 +1,10 @@
 // らくがきぬい：調整する数値（CFG）と、ことば
+// ほかの言語の時（lang/lang.js）：値は日本語のまま持ち、見せる時に訳す。使う人が書いた名前とひとことは、訳さない（間に幅0の印をはさむと、辞書の言葉と同じにならない。見た目は変わらない）
+const LG = window.ghLang ? ghLang.id : 'ja', tr = s => LG === 'ja' ? s : ghLang.T(s);
+const asIs = s => LG === 'ja' || !/[\u3040-\u30ff\u3400-\u9fff\u3005]/.test(s) ? s : ['', ...String(s).replace(/\u200b/g, ''), ''].join('\u200b');
+const autoOf = (it, k) => !!it && (it[k] === (it.idea || {})[k] || it[k] === WORDS.blank[k]);   // 書かずに、店の言葉のまま
+const nameOf = it => it ? autoOf(it, 'name') ? tr(it.name) : asIs(it.name) : '', lineOf = it => autoOf(it, 'line') ? tr(it.line) : asIs(it.line);
+const nameShort = it => { const auto = autoOf(it, 'name'), n = auto ? tr(it.name) : it.name, max = LG === 'en' ? 18 : 10, t = n.length > max ? n.slice(0, max) + '…' : n; return auto ? t : asIs(t); };
 const CFG = {
   volume: 0.5,          // 効果音全体の大きさ
   danceVolume: 0.42,   // 踊りの曲の大きさ
@@ -164,7 +170,7 @@ const POP = {
 
 const WORDS = {
   blank: { name: 'なまえなし', line: 'ひとこと、書いてね' },
-  share: (name, price, cloth) => `落書きが、ぬいぐるみになりました。\n「${name}」${price}\n#らくがきぬい`,
+  share: (name, price, cloth) => LG !== 'ja' ? tr('落書きが、ぬいぐるみになりました。') + '\n' + { en: '"', zh: '“', ko: "'" }[LG] + name.replace(/\u200b/g, '') + { en: '" ', zh: '”', ko: "' " }[LG] + tr(price) + '\n' + tr('#らくがきぬい') : `落書きが、ぬいぐるみになりました。\n「${name}」${price}\n#らくがきぬい`,
   empty: 'まず、なにか描いてね',
   tooSmall: 'もうすこし大きく描いてね',
   tips: ['線でぐるっとかこむと、中までぬいぐるみになるよ', 'パーツの目をつけると、ぐっとぬいぐるみっぽくなるよ']
