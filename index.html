@@ -44,7 +44,7 @@
   /* いま何番めか（絵の画面と、わたの画面の上に、いつも出る） */
   .fresh, #dpat button, #closetBtn { position: relative; } .fresh::after { content: "新"; position: absolute; top: 2px; right: 2px; font: 800 9px/1 sans-serif; color: #fff; background: #f58a3c; border-radius: 99px; padding: 3px 4px; }
   /* 月額メンバーの案内 */
-  .mbBtn { align-self: center; padding: 7px 15px; font-size: 13px; line-height: 1.3; color: #c25a12; background: #fff6ea; border: 2px solid #ff8a3d; border-radius: 999px; box-shadow: 0 2px 6px #5a331c33; } #mbLine { font-size: 12px; padding: 5px 13px; max-width: 100%; } body.member #mbLine, body.member #mbTop, #mb .gh-mem-join { display: none; } .mbRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } #mbTop { text-decoration: none; }
+  .mbBtn { align-self: center; padding: 7px 15px; font-size: 13px; line-height: 1.3; color: #c25a12; background: #fff6ea; border: 2px solid #ff8a3d; border-radius: 999px; box-shadow: 0 2px 6px #5a331c33; } #mbLine { font-size: 12px; padding: 5px 13px; max-width: 100%; } body.member #mbLine, #mb .gh-mem-join { display: none; } .mbRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } #mbTop { text-decoration: none; }
   #mb { z-index: 8; } #mb > div { max-height: 100%; display: flex; flex-direction: column; padding: 13px 10px 10px; } #mbBody { flex: 0 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } #mb h2 { margin-bottom: 8px; color: #c25a12; }
   #mbOne { display: none; align-items: center; gap: 10px; text-align: left; background: #ffe9d2; border-radius: 16px; padding: 8px 10px; margin-bottom: 9px; } #mbOne.on { display: flex; } #mbOne img { width: 112px; height: 112px; flex: none; border-radius: 12px; background: #fffaf2; object-fit: contain; } #mbOne p { margin: 0; font-size: 13px; line-height: 1.55; } #mbOne b { display: block; font: 16px/1.4 "RnPop"; color: #5a3f38; margin-bottom: 3px; }
   .mbPlan { background: #fdf0e2; border-radius: 16px; padding: 10px 8px; margin-bottom: 9px; } .mbPlan h3 { font: 15px "RnPop"; margin: 0 0 7px; color: #c25a12; } .mbPlan h3 small { font-size: 12px; margin-left: 6px; color: #7a5a48; } .mbPlan > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 5px; } .mbPlan figure { margin: 0; } .mbPlan img { display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; background: #fffaf2; object-fit: contain; } .mbPlan figcaption { font-size: 10.5px; line-height: 1.25; margin-top: 2px; white-space: nowrap; letter-spacing: -.05em; } .mbPlan ul { margin: 8px 0 0; padding: 0 0 0 1.3em; text-align: left; font-size: 12px; line-height: 1.55; }
@@ -194,6 +194,8 @@
   @media (max-height: 640px) { .big > button, #cloths button { height: 38px; } .rw.up > button { height: 40px; } .up .dot { height: 21px; } .up .ib svg, .up .dot svg { width: 19px; height: 19px; } .up .dot i { transform: scale(.85); } .rw > button { height: 32px; } #line2 button, #fillTip { height: 32px; line-height: 30px; } .panel { gap: 5px; padding: 6px; } #mpanel { padding-top: 0; min-height: 166px; } #mtabs { margin: 0 -6px; } #paint { gap: 6px; } #colors { gap: 4px 6px; } #colors i { max-width: 27px; } #parts { min-height: 146px; } #plist button { height: 56px; } #plist canvas { width: 32px; height: 32px; } #side { gap: 5px; } #side .tool { flex-basis: 42px; } .tool svg, .tool i { width: 19px; height: 19px; } button.main { padding: 9px 26px; font-size: 17px; } #line { font-size: 14px; margin: 5px 4px 2px; } #orig { width: 58px; height: 64px; top: -62px; } }
   @media (max-width: 410px) { #steps button { flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.1; } #steps b { width: 15px; height: 15px; font-size: 10.5px; line-height: 15px; } }
   @media (max-width: 350px) { #steps button { font-size: 10px; } .panel button, .big > button { letter-spacing: -.08em; font-size: 11.5px; } .big > button { font-size: 12px; } .gapL { margin-left: 2px; } #line2 { gap: 3px; } #line2 .wd { flex-basis: 25px; } #line2 button { font-size: 11px; } #plist { gap: 3px; } #plist button { font-size: 9px; } #note { font-size: 11px; padding: 6px 9px; } #how b { font-size: 11px; padding: 5px 7px; letter-spacing: -.04em; } #btns { gap: 4px; } #btns button { padding: 10px 7px; font-size: 12px; } #btns .main { font-size: 13px; padding: 10px 10px; } }
+  /* 題名より上の細い帯（イベントの案内・月額メンバー）の分だけ、下げる */
+  body[data-s=title] #mute, body[data-s=title] #kotsuBtn { top: calc(max(8px, env(safe-area-inset-top)) + var(--gh-top, 0px)); } #titleRack { margin-top: var(--gh-top, 0px); }
 </style>
 </head>
 <body data-s="title">
@@ -365,9 +367,10 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
   <div id="bgimg"></div>
   <canvas id="gl"></canvas>
   <div id="title" class="scr">
+    <div data-gh-member data-gh-top></div>
     <div id="titleRack"></div><p id="tagline">描いた絵が、ぬいぐるみになる</p><div class="row"><button id="start" class="main">描きはじめる</button><button id="toShelf1">たな</button><button id="toRoom1">部屋</button></div>
     <div class="links"><a class="gh-howto-open" href="#gh-howto">遊び方とコツ</a><a href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
-    <div data-gh-lang style="margin-top:8px"></div><div data-gh-notice></div><div class="mbRow"><a class="mbBtn" id="mbTop" href="https://ofuse.me/gunhana_games?tab=memberships" target="_blank" rel="noopener">メンバーになる</a><button class="mbBtn" id="mbTitle">★ メンバーのおまけ</button></div>
+    <div data-gh-lang style="margin-top:8px"></div><div class="mbRow"><button class="mbBtn" id="mbTitle">★ メンバーのおまけ</button></div>
   </div>
   <div id="steps"><button data-g="1"><b>1</b>絵をかく</button><button data-g="2"><b>2</b>目や耳をつける</button><button data-g="3"><b>3</b>わたを入れる</button><p>くっつける物をかく</p></div>
   <div id="draw" class="scr">
@@ -954,11 +957,12 @@ const bx = new THREE.Box3(); function sizeAll(n) {
 // 見せたい物が、ボタンや札に隠れない所に入るようにカメラを置く（top/bottom は隠れる高さ）
 function frame(now) {
   const n = S.nui, all = n && S.scr === 'shop' ? sizeAll(n) : n, w = (n ? all.w : 2) + 0.35, h = (n ? all.h : 2) + 0.3, t = Math.tan(cam.fov * Math.PI / 360);
-  let top = 56, bot = 120; if (S.scr === 'make') { top = 102; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { const ad = $('evAd'), a = !ad.classList.contains('on') ? $('after').querySelector('.links') : $('shop').clientHeight < 640 ? $('btns') : ad; top = n && all.h > n.h + 0.06 ? 62 : 26; bot = (a.offsetTop + a.offsetHeight - $('card').offsetTop) + 40; const sh = $('shop'); $('shopGap').style.height = Math.max(120, sh.clientHeight - (bot - 40) - 9 - 18 - 30) + 'px'; } if (S.scr === 'shop' && $('dancelist').classList.contains('on')) top = $('dancelist').offsetTop + $('dancelist').offsetHeight + 4; if (S.scr === 'title') { const tr = $('titleRack'); top = document.body.classList.contains('has') ? tr.offsetTop + tr.offsetHeight + 8 : 30; bot = Math.max(130, $('title').clientHeight - $('tagline').offsetTop + 6); }
+  let top = 56, bot = 120; if (S.scr === 'make') { top = 102; bot = $('stuffRow').offsetHeight + 24; } if (S.scr === 'shop') { const ad = $('evAd'), a = !ad.classList.contains('on') ? $('after').querySelector('.links') : $('shop').clientHeight < 640 ? $('btns') : ad; top = n && all.h > n.h + 0.06 ? 62 : 26; bot = (a.offsetTop + a.offsetHeight - $('card').offsetTop) + 40; const sh = $('shop'); $('shopGap').style.height = Math.max(120, sh.clientHeight - (bot - 40) - 9 - 18 - 30) + 'px'; } if (S.scr === 'shop' && $('dancelist').classList.contains('on')) top = $('dancelist').offsetTop + $('dancelist').offsetHeight + 4; if (S.scr === 'title') { const tr = $('titleRack'); top = document.body.classList.contains('has') ? tr.offsetTop + tr.offsetHeight + 8 : 30 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gh-top')) || 0); bot = Math.max(130, $('title').clientHeight - $('tagline').offsetTop + 6); }
   const free = Math.max(120, vh - top - bot), d = Math.max(h * vh / free / (2 * t), w / (2 * t * cam.aspect)) + 0.2 + (n ? n.front * 0.55 : 0), per = 2 * t * d / vh; S.room = e => e * vh / free / (2 * t) + 0.2 + (n ? n.front * 0.55 : 0); S.mid = h / 2 - 0.1;
   C.td = d; C.tx = 0; C.ty = h / 2 - 0.1 + (top - bot) / 2 * per; C.tup = S.scr === 'make' ? 0 : S.scr === 'title' ? 0.15 : 0.42; if (now) { C.d = C.td; C.y = C.ty; C.up = C.tup; }
   cam.setViewOffset;
 }
+addEventListener('gh-top', () => { if (S.scr === 'title') frame(true); });   // 題名より上の帯が出たら、題字の場所を合わせ直す
 function setCam() { const f = S.fit || 1, y = (S.mid || 0) + (C.y - (S.mid || 0)) * f; cam.position.set(C.x, y + C.up, C.d * f); cam.lookAt(C.x, y, 0); if (S.scr === 'shop' && S.bg !== 'shop') placeBg(); }
 /* ---- ぬい撮りの背景 ---- */
 let bgData = null, bgLast = ''; const BGIMG = {};
@@ -1254,7 +1258,6 @@ function openMember(o) {
 $('mbTitle').onclick = $('mbLine').onclick = () => { sfx('pick', 0.8); openMember(); }; $('mbX').onclick = () => { $('mb').classList.remove('on'); sfx('btn', 0.6); }; $('mb').onclick = e => { if (e.target === $('mb')) $('mb').classList.remove('on'); };
 if (Date.now() >= Date.parse('2026-12-28T20:00:00+09:00') && Date.now() <= Date.parse('2027-02-28T23:59:59+09:00')) $('evAd').classList.add('on');   // イベントの期間（gunhana-support.js の EVENT と同じ）。早くしめきる時はここも直す
 $('evAd').addEventListener('click', e => { e.stopPropagation(); if (window.ghTrack) ghTrack('support', { type: 'event_ad' }); });
-$('mbTop').addEventListener('click', () => { if (window.ghTrack) ghTrack('support', { type: 'month_title' }); });
 $('mbJoin').addEventListener('click', () => { if (window.ghTrack) ghTrack('support', { type: 'month' }); });
 const MB_LINES = ['★ おうかんやマントも、着せられます', '★ 桜や海辺でも、写真がとれます', '★ デニムやニットでも、作れます', '★ つばさも、つけられます', '★ お城や宇宙船の部屋でも、暮らせます', '★ くるくる回る踊りも、覚えます'];
 
