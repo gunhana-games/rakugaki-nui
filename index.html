@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<script src="lang/lang.js?v=b38eeaf"></script>
+<script src="lang/lang.js?v=24bb3a0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>らくがきぬい</title>
 <!-- 検索やSNSで表示される説明・カード画像（公開先：https://gunhana.com/rakugaki-nui/） -->
@@ -1257,6 +1257,7 @@ function openMember(o) {
 }
 $('mbTitle').onclick = $('mbLine').onclick = () => { sfx('pick', 0.8); openMember(); }; $('mbX').onclick = () => { $('mb').classList.remove('on'); sfx('btn', 0.6); }; $('mb').onclick = e => { if (e.target === $('mb')) $('mb').classList.remove('on'); };
 if (Date.now() >= Date.parse('2026-12-28T20:00:00+09:00') && Date.now() <= Date.parse('2027-02-28T23:59:59+09:00')) $('evAd').classList.add('on');   // イベントの期間（gunhana-support.js の EVENT と同じ）。早くしめきる時はここも直す
+if (Date.now() <= Date.parse('2027-01-31T23:59:59+09:00')) { const i = $('evAd').querySelector('img'); i.src = 'assets/event_ad_sale.jpg?v=1'; i.alt = '支援8万2500円突破で、堀大輔が祝う！ イベントを見る'; }   // 堀大輔さんの新春セールの間は、目標が8万2500円（gunhana-support.js の EV_SALE と同じ日時）
 $('evAd').addEventListener('click', e => { e.stopPropagation(); if (window.ghTrack) ghTrack('support', { type: 'event_ad' }); });
 $('mbJoin').addEventListener('click', () => { if (window.ghTrack) ghTrack('support', { type: 'month' }); });
 const MB_LINES = ['★ おうかんやマントも、着せられます', '★ 桜や海辺でも、写真がとれます', '★ デニムやニットでも、作れます', '★ つばさも、つけられます', '★ お城や宇宙船の部屋でも、暮らせます', '★ くるくる回る踊りも、覚えます'];
